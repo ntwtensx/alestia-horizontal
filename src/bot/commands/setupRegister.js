@@ -81,7 +81,6 @@ function buildComponentsV2(thumbnailUrl) {
         gallery.addItems((mediaGalleryItem) =>
           mediaGalleryItem
             .setURL('https://i.ibb.co/Zzh6kh46/2.gif')
-            .setSpoiler(true)
         )
       )
       .addSectionComponents((section) =>
