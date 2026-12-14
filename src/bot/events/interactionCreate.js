@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 const {
   EmbedBuilder,
   ActionRowBuilder,
@@ -6,6 +7,14 @@ const {
   MessageFlags
 } = require('discord.js');
 const theme = require('../../config/theme');
+const memory = require('../../utils/sharedMemory');
+
+// false (แนะนำ/ปลอดภัย) = ส่งแบบเห็นคนเดียว (Ephemeral) แล้วถอดปุ่มลิงก์ทิ้งทันทีที่กดเปิดเว็บ
+// true = ส่งในห้องแชทแบบปกติแล้วสั่งลบข้อความหายวับทันทีที่กดเปิดเว็บ (และลบอัตโนมัติใน 45 วิ)
+const DELETE_MESSAGE_COMPLETELY = false;
+const LINK_EXPIRE_MS = DELETE_MESSAGE_COMPLETELY ? 45 * 1000 : 90 * 1000;
+
+if (!memory.activeRegisterLinks) memory.activeRegisterLinks = new Map();
 
 module.exports = {
   name: 'interactionCreate',
@@ -27,14 +36,24 @@ module.exports = {
           });
         }
 
-        const personalUrl = `${theme.publicUrl}/register?id=${interaction.user.id}`;
+        const userId = interaction.user.id;
+
+        const prevEntry = memory.activeRegisterLinks.get(userId);
+        if (prevEntry) {
+          memory.activeRegisterLinks.delete(userId);
+          await prevEntry.consume('replaced').catch(() => null);
+        }
+
+        const rtoken = crypto.randomBytes(8).toString('hex');
+        const personalUrl = `${theme.publicUrl}/register?id=${userId}&rtoken=${rtoken}`;
+
         const embed = new EmbedBuilder()
           .setColor(theme.colors.pastelPink)
-          .setTitle(`🪪 จุดลงทะเบียนบัตรสมาชิก ${theme.serverName} Cafe`)
+          .setTitle(`🪪 ลิงก์ลงทะเบียนส่วนตัวของ ${interaction.user.displayName}`)
           .setDescription(
-            `สวัสดีค่ะคุณ **${interaction.user.displayName}** 🌸\n` +
-              `กดปุ่มด้านล่างเพื่อเปิดหน้าลงทะเบียนส่วนตัวของคุณได้เลยค่ะ (ระบบดึงโปรไฟล์ให้เรียบร้อยแล้ว)\n\n` +
-              `✨ **เมื่อบันทึกสำเร็จจะได้รับ:** <@&${memberRoleId}> และ <@&${pinRoleId}>`
+            `กดปุ่มด้านล่างเพื่อเข้าหน้าสมัครบัตรสมาชิกในนามของคุณได้เลยค่ะ (ระบบดึงโปรไฟล์ให้อัตโนมัติ)\n` +
+              `✨ **รับทันทีเมื่อบันทึก:** <@&${memberRoleId}> และ <@&${pinRoleId}>\n` +
+              `-# เมื่อกดเปิดหน้าเว็บแล้ว ข้อความลิงก์นี้จะถูกเคลียร์ทันทีค่ะ`
           )
           .setThumbnail(interaction.user.displayAvatarURL({ extension: 'png', size: 256 }))
           .setFooter({ text: theme.footerText });
@@ -45,11 +64,53 @@ module.exports = {
           .setStyle(ButtonStyle.Link)
           .setURL(personalUrl);
 
-        return interaction.reply({
+        const replyPayload = {
           embeds: [embed],
-          components: [new ActionRowBuilder().addComponents(linkBtn)],
-          flags: MessageFlags.Ephemeral
-        });
+          components: [new ActionRowBuilder().addComponents(linkBtn)]
+        };
+        if (!DELETE_MESSAGE_COMPLETELY) {
+          replyPayload.flags = MessageFlags.Ephemeral;
+        }
+
+        await interaction.reply(replyPayload);
+
+        let consumed = false;
+        const entry = {
+          rtoken,
+          timer: null,
+          async consume(reason = 'opened') {
+            if (consumed) return;
+            consumed = true;
+            if (entry.timer) clearTimeout(entry.timer);
+            if (memory.activeRegisterLinks.get(userId) === entry) {
+              memory.activeRegisterLinks.delete(userId);
+            }
+
+            if (DELETE_MESSAGE_COMPLETELY) {
+              await interaction.deleteReply().catch(() => null);
+              return;
+            }
+
+            const doneText =
+              reason === 'opened'
+                ? '✅ เปิดหน้าลงทะเบียนส่วนตัวเรียบร้อยแล้วค่ะ (ซ่อนลิงก์แล้ว กด *Dismiss message* เพื่อปิดได้ทันที)'
+                : reason === 'replaced'
+                  ? '🔄 สร้างลิงก์ลงทะเบียนใบใหม่ให้ด้านล่างแล้วค่ะ'
+                  : '⏳ ลิงก์ลงทะเบียนหมดอายุแล้ว กรุณากดปุ่มรับบัตรสมาชิกใหม่อีกครั้งค่ะ';
+
+            await interaction
+              .editReply({ content: doneText, embeds: [], components: [] })
+              .catch(() => null);
+          }
+        };
+
+        entry.timer = setTimeout(() => {
+          entry.consume('expired').catch(() => null);
+        }, LINK_EXPIRE_MS);
+        if (typeof entry.timer.unref === 'function') entry.timer.unref();
+
+        memory.activeRegisterLinks.set(userId, entry);
+        return;
       }
       return;
     }

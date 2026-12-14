@@ -7,5 +7,6 @@ module.exports = {
   pendingUnmuteUsers: new Set(),
   cafeVerifiedUsers: new Set(),
   gatekeeperBounceUsers: new Set(),
-  activeDeductions: new Map()
+  activeDeductions: new Map(),
+  activeRegisterLinks: new Map()
 };

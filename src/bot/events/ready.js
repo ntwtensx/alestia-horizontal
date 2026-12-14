@@ -75,7 +75,7 @@ module.exports = {
       console.error('❌ [Slash Error]:', err.message);
     }
 
-    // 4. ตรวจและคงชุดปุ่มลงทะเบียนสมาชิก 2 ปุ่มให้ตรงกับ /setup-register
+    // 4. ตรวจและคงปุ่มลงทะเบียนสมาชิก (ปุ่มเดียว) ให้ตรงกับ /setup-register
     try {
       const { registerChannelId, registerMessageId, registerButtonEmoji, registerButtonLabel } =
         theme.discordConfig;
@@ -84,19 +84,14 @@ module.exports = {
       if (channel?.isTextBased()) {
         const targetMsg = await channel.messages.fetch(registerMessageId).catch(() => null);
         if (targetMsg && targetMsg.author.id === client.user.id) {
-          const directLinkBtn = new ButtonBuilder()
+          const singleRegisterBtn = new ButtonBuilder()
+            .setCustomId('alestia_open_register')
             .setLabel(registerButtonLabel)
             .setEmoji(registerButtonEmoji)
-            .setStyle(ButtonStyle.Link)
-            .setURL(`${theme.publicUrl}/register`);
-
-          const autoIdBtn = new ButtonBuilder()
-            .setCustomId('alestia_open_register')
-            .setLabel('รับลิงก์กรอก ID อัตโนมัติ')
-            .setStyle(ButtonStyle.Secondary);
+            .setStyle(ButtonStyle.Primary);
 
           await targetMsg.edit({
-            components: [new ActionRowBuilder().addComponents(directLinkBtn, autoIdBtn)]
+            components: [new ActionRowBuilder().addComponents(singleRegisterBtn)]
           });
         }
       }

@@ -3,6 +3,7 @@ const cors = require('cors');
 const mongoose = require('mongoose');
 const fs = require('fs');
 const path = require('path');
+const memory = require('../utils/sharedMemory');
 
 let theme = {};
 try {
@@ -95,7 +96,6 @@ function createWebServer(botClient) {
   const registeredApiLinks = [];
   const failedRouteFiles = [];
 
-  // 1. จุดเช็กสถานะ Keep-Alive สำหรับ Koyeb และ Cron-job
   app.get('/health', (req, res) => {
     res.set('Cache-Control', 'no-store');
     res.status(200).json({
@@ -113,7 +113,6 @@ function createWebServer(botClient) {
     label: 'Keep-Alive / Cron-job'
   });
 
-  // 2. โหลด API ทั้งหมดจาก src/api/routes/ อัตโนมัติ
   const routesPath = path.join(__dirname, 'routes');
   if (fs.existsSync(routesPath)) {
     const routeFiles = fs.readdirSync(routesPath).filter((file) => file.endsWith('.js'));
@@ -135,7 +134,6 @@ function createWebServer(botClient) {
     }
   }
 
-  // 3. เสิร์ฟไฟล์หน้าเว็บจาก src/public/ (รูปแบบ Wildcard รองรับ Express 5)
   const publicPath = path.join(__dirname, '../public');
   const registerHtmlFile = path.join(publicPath, 'register.html');
   const dashboardHtmlFile = path.join(publicPath, 'dashboard.html');
@@ -145,7 +143,6 @@ function createWebServer(botClient) {
     app.use(express.static(publicPath));
   }
 
-  // หน้าสมุดเมนูพิเศษ (/menu)
   app.get(['/menu', '/menu/*splat'], (req, res) => {
     res.set('Cache-Control', 'no-store');
     if (fs.existsSync(menuHtmlFile)) return res.sendFile(menuHtmlFile);
@@ -156,9 +153,21 @@ function createWebServer(botClient) {
     registeredWebLinks.push({ path: '/menu', label: 'หน้าสมุดเมนูพิเศษ & คัดลอกออเดอร์ด่วน' });
   }
 
-  // หน้าลงทะเบียนบัตรสมาชิก (/register)
   app.get(['/register', '/register/*splat'], (req, res) => {
     res.set('Cache-Control', 'no-store');
+
+    const uid = String(req.query?.id || '').trim();
+    const rtoken = String(req.query?.rtoken || '').trim();
+    const ua = String(req.get('user-agent') || '');
+    const isPreviewBot = /Discordbot|Twitterbot|facebookexternalhit|Slackbot/i.test(ua);
+
+    if (uid && rtoken && !isPreviewBot && memory.activeRegisterLinks) {
+      const pendingLink = memory.activeRegisterLinks.get(uid);
+      if (pendingLink && pendingLink.rtoken === rtoken) {
+        pendingLink.consume('opened').catch(() => null);
+      }
+    }
+
     if (fs.existsSync(registerHtmlFile)) return res.sendFile(registerHtmlFile);
     res.status(404).send('⚠️ ไม่พบไฟล์ src/public/register.html');
   });
@@ -167,7 +176,6 @@ function createWebServer(botClient) {
     registeredWebLinks.push({ path: '/register', label: 'หน้าลงทะเบียนบัตรสมาชิกโฮโลแกรม' });
   }
 
-  // หน้าบอร์ดสมุดบันทึก & ใบเสร็จคาเฟ่ + ทำเนียบสมาชิก (/, /members)
   app.get(['/', '/members'], (req, res) => {
     res.set('Cache-Control', 'no-store');
     if (fs.existsSync(dashboardHtmlFile)) return res.sendFile(dashboardHtmlFile);
@@ -182,7 +190,6 @@ function createWebServer(botClient) {
     );
   }
 
-  // ตัวจัดการ Error กลางสำหรับ Express 5 (ป้องกันหลุด Stack Trace)
   app.use((err, req, res, next) => {
     console.error('❌ [Express Error]:', err?.message || err);
     if (res.headersSent) return next(err);
@@ -193,7 +200,6 @@ function createWebServer(botClient) {
     });
   });
 
-  // 4. ฟังก์ชันพิมพ์สรุปลิงก์ทั้งหมดลงใน Console
   app.getBaseUrl = resolveBaseUrl;
   app.printStartupSummary = (port = process.env.PORT || 8000) => {
     const baseUrl = resolveBaseUrl(port);
