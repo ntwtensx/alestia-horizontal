@@ -1,4 +1,10 @@
-const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
+const {
+  EmbedBuilder,
+  ActionRowBuilder,
+  ButtonBuilder,
+  ButtonStyle,
+  MessageFlags
+} = require('discord.js');
 const theme = require('../../config/theme');
 
 module.exports = {
@@ -6,7 +12,8 @@ module.exports = {
   once: false,
   async execute(interaction, client) {
     if (interaction.isButton()) {
-      const { registerMessageId, memberRoleId, pinRoleId, registerButtonEmoji, registerButtonLabel } = theme.discordConfig;
+      const { registerMessageId, memberRoleId, pinRoleId, registerButtonEmoji, registerButtonLabel } =
+        theme.discordConfig;
       const isRegisterBtn =
         interaction.message?.id === registerMessageId ||
         interaction.customId === 'alestia_open_register' ||
@@ -16,7 +23,7 @@ module.exports = {
         if (interaction.member?.roles?.cache?.has(memberRoleId)) {
           return interaction.reply({
             content: `🪪 คุณมีบัตรสมาชิก <@&${memberRoleId}> อยู่แล้วค่ะ (สงวนสิทธิ์ลงทะเบียนเฉพาะผู้ที่ยังไม่มีบัตรสมาชิกนะคะ)`,
-            ephemeral: true
+            flags: MessageFlags.Ephemeral
           });
         }
 
@@ -26,8 +33,8 @@ module.exports = {
           .setTitle(`🪪 จุดลงทะเบียนบัตรสมาชิก ${theme.serverName} Cafe`)
           .setDescription(
             `สวัสดีค่ะคุณ **${interaction.user.displayName}** 🌸\n` +
-            `กดปุ่มด้านล่างเพื่อเปิดหน้าลงทะเบียนส่วนตัวของคุณได้เลยค่ะ (ระบบดึงโปรไฟล์ให้เรียบร้อยแล้ว)\n\n` +
-            `✨ **เมื่อบันทึกสำเร็จจะได้รับ:** <@&${memberRoleId}> และ <@&${pinRoleId}>`
+              `กดปุ่มด้านล่างเพื่อเปิดหน้าลงทะเบียนส่วนตัวของคุณได้เลยค่ะ (ระบบดึงโปรไฟล์ให้เรียบร้อยแล้ว)\n\n` +
+              `✨ **เมื่อบันทึกสำเร็จจะได้รับ:** <@&${memberRoleId}> และ <@&${pinRoleId}>`
           )
           .setThumbnail(interaction.user.displayAvatarURL({ extension: 'png', size: 256 }))
           .setFooter({ text: theme.footerText });
@@ -41,7 +48,7 @@ module.exports = {
         return interaction.reply({
           embeds: [embed],
           components: [new ActionRowBuilder().addComponents(linkBtn)],
-          ephemeral: true
+          flags: MessageFlags.Ephemeral
         });
       }
       return;
@@ -54,9 +61,13 @@ module.exports = {
     try {
       await command.execute(interaction, client);
     } catch (err) {
-      const msg = { content: `🍓 ระบบขัดข้องชั่วคราว ลองใหม่อีกครั้งนะคะ`, ephemeral: true };
-      if (interaction.replied || interaction.deferred) await interaction.followUp(msg);
-      else await interaction.reply(msg);
+      console.error('❌ [Interaction Command Error]:', err?.message || err);
+      const msg = {
+        content: `🍓 ระบบขัดข้องชั่วคราว ลองใหม่อีกครั้งนะคะ`,
+        flags: MessageFlags.Ephemeral
+      };
+      if (interaction.replied || interaction.deferred) await interaction.followUp(msg).catch(() => null);
+      else await interaction.reply(msg).catch(() => null);
     }
   }
 };

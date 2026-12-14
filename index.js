@@ -4,18 +4,43 @@ if (ffmpegPath) {
   process.env.FFMPEG_PATH = ffmpegPath;
 }
 
-const { Events } = require('discord.js');
+const mongoose = require('mongoose');
+const { Events, PermissionFlagsBits } = require('discord.js');
+const { getVoiceConnection } = require('@discordjs/voice');
 const connectDB = require('./src/config/db');
 const botModule = require('./src/bot/botClient');
 const createWebServer = require('./src/api/server');
+const theme = require('./src/config/theme');
 
-const PORT = process.env.PORT || 8000;
+const PORT = Number(process.env.PORT) || 8000;
+
+const REQUIRED_BOT_PERMISSIONS = (
+  PermissionFlagsBits.ViewChannel |
+  PermissionFlagsBits.SendMessages |
+  PermissionFlagsBits.ManageMessages |
+  PermissionFlagsBits.EmbedLinks |
+  PermissionFlagsBits.ReadMessageHistory |
+  PermissionFlagsBits.AddReactions |
+  PermissionFlagsBits.UseExternalEmojis |
+  PermissionFlagsBits.Connect |
+  PermissionFlagsBits.Speak |
+  PermissionFlagsBits.MuteMembers |
+  PermissionFlagsBits.MoveMembers |
+  PermissionFlagsBits.ManageRoles
+).toString();
+
+let httpServer = null;
+let discordClient = null;
+let isShuttingDown = false;
+let hasPrintedIdentity = false;
 
 function printBotIdentityUrls(client, baseUrl) {
-  if (!client?.user) return;
+  if (!client?.user || hasPrintedIdentity) return;
+  hasPrintedIdentity = true;
+
   const botId = client.user.id;
   const botTag = client.user.tag || client.user.username;
-  const inviteUrl = `https://discord.com/oauth2/authorize?client_id=${botId}&permissions=8&scope=bot%20applications.commands`;
+  const inviteUrl = `https://discord.com/oauth2/authorize?client_id=${botId}&permissions=${REQUIRED_BOT_PERMISSIONS}&scope=bot%20applications.commands`;
   const avatarUrl = client.user.displayAvatarURL({ extension: 'png', size: 256 });
   const guildCount = client.guilds?.cache?.size || 0;
 
@@ -27,6 +52,48 @@ function printBotIdentityUrls(client, baseUrl) {
   console.log(`   🔗 Bot Invite:   ${inviteUrl}`);
   console.log(`   🖼️  Bot Avatar:   ${avatarUrl}`);
   console.log(`════════════════════════════════════════════════════════════════\n`);
+}
+
+async function gracefulShutdown(signal, exitCode = 0) {
+  if (isShuttingDown) return;
+  isShuttingDown = true;
+  console.log(`\n🛑 [Shutdown] ได้รับสัญญาณ ${signal} กำลังปิดระบบอย่างปลอดภัย...`);
+
+  const forceTimer = setTimeout(() => {
+    console.warn('⚠️ [Shutdown] ปิดระบบเกินเวลาที่กำหนด บังคับปิดโปรเซสทันที');
+    process.exit(exitCode || 1);
+  }, 5000);
+  if (typeof forceTimer.unref === 'function') forceTimer.unref();
+
+  try {
+    const targetGuildId = theme.discordConfig?.guildId;
+    const voiceConn = targetGuildId ? getVoiceConnection(targetGuildId) : null;
+    if (voiceConn) {
+      voiceConn.destroy();
+    }
+  } catch (_) {}
+
+  try {
+    if (httpServer) {
+      await new Promise((resolve) => httpServer.close(resolve));
+    }
+  } catch (_) {}
+
+  try {
+    if (discordClient) {
+      await discordClient.destroy();
+    }
+  } catch (_) {}
+
+  try {
+    if (mongoose.connection.readyState !== 0) {
+      await mongoose.connection.close(false);
+    }
+  } catch (_) {}
+
+  clearTimeout(forceTimer);
+  console.log('✅ [Shutdown] ปิดการเชื่อมต่อทั้งหมดเรียบร้อยแล้ว');
+  process.exit(exitCode);
 }
 
 async function startHorizontalCafe() {
@@ -41,27 +108,27 @@ async function startHorizontalCafe() {
     }
 
     // 2. เตรียมตัวบอท Alestia
-    const client =
+    discordClient =
       typeof botModule === 'function'
         ? await botModule()
         : botModule.createBotClient
         ? await botModule.createBotClient()
         : botModule.client || botModule;
 
-    // 3. เปิดระบบ Web Server สำหรับหน้าบอร์ดใบเสร็จ (/) หน้าลงทะเบียน (/register) และ Health Check (/health)
-    const app = createWebServer(client);
+    // 3. เปิดระบบ Web Server
+    const app = createWebServer(discordClient);
     const baseUrl = typeof app.getBaseUrl === 'function' ? app.getBaseUrl(PORT) : `http://localhost:${PORT}`;
 
-    app.listen(PORT, '0.0.0.0', () => {
+    httpServer = app.listen(PORT, '0.0.0.0', () => {
       console.log(`🌐 [Web Server] เปิดให้บริการที่พอร์ต ${PORT} เรียบร้อยแล้ว!`);
       if (typeof app.printStartupSummary === 'function') {
         app.printStartupSummary(PORT);
       }
     });
 
-    // 4. แสดง URL ของบอทและสถานะทันทีเมื่อเชื่อมต่อ Discord สำเร็จ
-    client.once(Events.ClientReady, () => {
-      printBotIdentityUrls(client, baseUrl);
+    // 4. แสดง URL ของบอทครั้งเดียวเมื่อเชื่อมต่อ Discord สำเร็จ
+    discordClient.once(Events.ClientReady, (readyClient) => {
+      printBotIdentityUrls(readyClient, baseUrl);
     });
 
     // 5. ล็อกอินบอทเข้าสู่ Discord
@@ -69,22 +136,24 @@ async function startHorizontalCafe() {
     if (!token) {
       console.error('❌ [Bot Error] ไม่พบค่า DISCORD_TOKEN ใน Environment Variables!');
     } else {
-      await client.login(token);
-      if (client.isReady()) {
-        printBotIdentityUrls(client, baseUrl);
-      }
+      await discordClient.login(token);
     }
   } catch (err) {
     console.error('❌ [Startup Error]:', err);
+    process.exit(1);
   }
 }
 
+process.on('SIGINT', () => gracefulShutdown('SIGINT', 0));
+process.on('SIGTERM', () => gracefulShutdown('SIGTERM', 0));
+
 process.on('unhandledRejection', (err) => {
-  console.warn('⚠️ [Unhandled Rejection]:', err?.message || err);
+  console.error('⚠️ [Unhandled Rejection]:', err?.stack || err?.message || err);
 });
 
 process.on('uncaughtException', (err) => {
-  console.warn('⚠️ [Uncaught Exception]:', err?.message || err);
+  console.error('💥 [Uncaught Exception]:', err?.stack || err?.message || err);
+  gracefulShutdown('uncaughtException', 1);
 });
 
 startHorizontalCafe();

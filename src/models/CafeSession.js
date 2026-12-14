@@ -41,8 +41,4 @@ const cafeSessionSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-if (mongoose.models && mongoose.models.CafeSession) {
-  delete mongoose.models.CafeSession;
-}
-
-module.exports = mongoose.model('CafeSession', cafeSessionSchema);
+module.exports = mongoose.models.CafeSession || mongoose.model('CafeSession', cafeSessionSchema);

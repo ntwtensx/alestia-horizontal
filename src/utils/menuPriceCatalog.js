@@ -673,7 +673,7 @@ module.exports = {
       await CafeEvent.findOneAndUpdate(
         { category: 'drink', text: cleanName },
         { $set: { price: -1 } },
-        { upsert: true, new: true }
+        { upsert: true, returnDocument: 'after' }
       );
       return { ok: true, name: cleanName, isUpdate: alreadyInMystery };
     } catch (err) {

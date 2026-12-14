@@ -1,9 +1,16 @@
+const { PermissionFlagsBits } = require('discord.js');
 const priceCatalog = require('../../utils/menuPriceCatalog');
 const memory = require('../../utils/sharedMemory');
 const voiceTracker = require('../modules/voiceTracker');
 const theme = require('../../config/theme');
 
 const CAFE_CHANNEL_ID = theme.discordConfig?.cafeVoiceChannelId || '995629374722297946';
+
+function hasCafeStaffPermission(message) {
+  const perms = message?.member?.permissions;
+  if (!perms) return false;
+  return perms.has(PermissionFlagsBits.ManageGuild) || perms.has(PermissionFlagsBits.Administrator);
+}
 
 module.exports = {
   name: 'messageCreate',
@@ -27,9 +34,13 @@ module.exports = {
     }
 
     // ==========================================
-    // 🌈 2. คำสั่งจัดการเมนูพิเศษ (!cafe add / !cafe remove)
+    // 🌈 2. คำสั่งจัดการเมนูพิเศษ (!cafe add / !cafe remove — เฉพาะผู้ดูแลระบบ)
     // ==========================================
     if (!/^!cafe(?:\s+|$)/i.test(content)) return;
+
+    if (!hasCafeStaffPermission(message)) {
+      return message.reply('🔐 คำสั่ง `!cafe` สงวนไว้สำหรับผู้ดูแลเซิร์ฟเวอร์ (Manage Server) เท่านั้นค่ะ');
+    }
 
     const args = content.replace(/^!cafe/i, '').trim();
     const [subCmd, ...rest] = args.split(/\s+/);
@@ -37,7 +48,7 @@ module.exports = {
 
     if (!subCmd || subCmd.toLowerCase() === 'help') {
       return message.reply(
-        '🌈 **คำสั่งจัดการเมนูพิเศษ:**\n`!cafe add {ชื่อเมนู}` — เพิ่มเมนูระดับ **? • Create one**\n`!cafe remove {ชื่อเมนู}` — ลบเมนูระดับ **? • Create one**'
+        '🌈 **คำสั่งจัดการเมนูพิเศษ (Admin):**\n`!cafe add {ชื่อเมนู}` — เพิ่มเมนูระดับ **? • Create one**\n`!cafe remove {ชื่อเมนู}` — ลบเมนูระดับ **? • Create one**'
       );
     }
 

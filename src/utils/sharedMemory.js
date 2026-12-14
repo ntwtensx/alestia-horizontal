@@ -1,8 +1,11 @@
 module.exports = {
   sessionMsgCache: new Map(),
+  draftSessionEmbeds: new Map(),
   sleepingUsers: new Set(),
   cafeAudioPlayer: null,
   pendingOrders: new Map(),
-  kickedOrderReasons: new Map(),
-  pendingUnmuteUsers: new Set()
+  pendingUnmuteUsers: new Set(),
+  cafeVerifiedUsers: new Set(),
+  gatekeeperBounceUsers: new Set(),
+  activeDeductions: new Map()
 };

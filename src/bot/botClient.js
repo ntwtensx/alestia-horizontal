@@ -7,6 +7,7 @@ function createBotClient() {
     intents: [
       GatewayIntentBits.Guilds,
       GatewayIntentBits.GuildMembers,
+      GatewayIntentBits.GuildPresences,
       GatewayIntentBits.GuildMessages,
       GatewayIntentBits.GuildMessageReactions,
       GatewayIntentBits.GuildVoiceStates,
@@ -24,7 +25,7 @@ function createBotClient() {
   // 1. โหลดไฟล์คำสั่งทั้งหมดจาก src/bot/commands/
   const commandsPath = path.join(__dirname, 'commands');
   if (fs.existsSync(commandsPath)) {
-    const commandFiles = fs.readdirSync(commandsPath).filter(file => file.endsWith('.js'));
+    const commandFiles = fs.readdirSync(commandsPath).filter((file) => file.endsWith('.js'));
     for (const file of commandFiles) {
       const command = require(path.join(commandsPath, file));
       if (command.data && command.execute) {
@@ -37,7 +38,7 @@ function createBotClient() {
   // 2. โหลดไฟล์เหตุการณ์ทั้งหมดจาก src/bot/events/
   const eventsPath = path.join(__dirname, 'events');
   if (fs.existsSync(eventsPath)) {
-    const eventFiles = fs.readdirSync(eventsPath).filter(file => file.endsWith('.js'));
+    const eventFiles = fs.readdirSync(eventsPath).filter((file) => file.endsWith('.js'));
     for (const file of eventFiles) {
       const event = require(path.join(eventsPath, file));
       if (event.once) {

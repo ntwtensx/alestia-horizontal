@@ -1,4 +1,5 @@
 const router = require('express').Router();
+const crypto = require('crypto');
 const CafeSession = require('../../models/CafeSession');
 const UserDB = require('../../models/User');
 const theme = require('../../config/theme');
@@ -14,6 +15,13 @@ const THAI_MONTHS = [
   'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
   'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
 ];
+
+function pinsMatch(a, b) {
+  const bufA = Buffer.from(String(a || ''), 'utf8');
+  const bufB = Buffer.from(String(b || ''), 'utf8');
+  if (bufA.length !== bufB.length || bufA.length === 0) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
+}
 
 function extractMemberPresence(member) {
   if (!member || !member.presence) {
@@ -66,62 +74,87 @@ router.get('/overview', async (req, res) => {
   try {
     const client = req.app.get('bot');
     const requestedDate = String(req.query.date || '').trim();
+    const validSessionMatch = { 'receipts.0': { $exists: true } };
+    const sessionListQuery = requestedDate
+      ? { ...validSessionMatch, dateKey: requestedDate }
+      : validSessionMatch;
 
-    const [allSessions, dbUsers] = await Promise.all([
-      CafeSession.find({}).sort({ createdAt: -1 }).limit(120).lean().catch(() => []),
+    const [lifetimeAgg, calendarAgg, userSpendAgg, recentSessions, dbUsers] = await Promise.all([
+      CafeSession.aggregate([
+        { $match: validSessionMatch },
+        {
+          $group: {
+            _id: null,
+            grandTotalRevenue: { $sum: { $ifNull: ['$totalRevenue', 0] } },
+            grandTotalOrders: { $sum: { $size: { $ifNull: ['$receipts', []] } } },
+            totalSessions: { $sum: 1 }
+          }
+        }
+      ]).catch(() => []),
+      CafeSession.aggregate([
+        { $match: validSessionMatch },
+        {
+          $group: {
+            _id: '$dateKey',
+            revenue: { $sum: { $ifNull: ['$totalRevenue', 0] } },
+            orders: { $sum: { $size: { $ifNull: ['$receipts', []] } } },
+            sessions: { $sum: 1 },
+            hasActive: { $max: { $cond: [{ $eq: ['$isActive', true] }, 1, 0] } }
+          }
+        },
+        { $sort: { _id: -1 } },
+        { $limit: 60 }
+      ]).catch(() => []),
+      CafeSession.aggregate([
+        { $match: validSessionMatch },
+        { $unwind: '$receipts' },
+        { $match: { 'receipts.userId': { $exists: true, $ne: '' } } },
+        {
+          $group: {
+            _id: '$receipts.userId',
+            spent: { $sum: { $ifNull: ['$receipts.totalPrice', 0] } },
+            visits: { $sum: 1 }
+          }
+        }
+      ]).catch(() => []),
+      CafeSession.find(sessionListQuery).sort({ createdAt: -1 }).limit(35).lean().catch(() => []),
       UserDB.find({}).lean().catch(() => [])
     ]);
 
-    // 1. สรุป Heatmap ปฏิทินรายวันและยอดขายสะสมจากทุกเซสชัน
-    const dateStatsMap = new Map();
-    const userSpendMap = new Map();
-    let grandTotalRevenue = 0;
-    let grandTotalOrders = 0;
+    const totals = lifetimeAgg[0] || { grandTotalRevenue: 0, grandTotalOrders: 0, totalSessions: 0 };
+    const userSpendMap = new Map(
+      userSpendAgg.map((u) => [String(u._id), { spent: Number(u.spent || 0), visits: Number(u.visits || 0) }])
+    );
 
-    for (const s of allSessions) {
-      const dKey = s.dateKey || new Date(s.createdAt || Date.now()).toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' });
-      const rev = Number(s.totalRevenue || 0);
-      const receipts = Array.isArray(s.receipts) ? s.receipts : [];
-
-      grandTotalRevenue += rev;
-      grandTotalOrders += receipts.length;
-
-      const prevDateStat = dateStatsMap.get(dKey) || { dateKey: dKey, revenue: 0, orders: 0, sessions: 0, hasActive: false };
-      prevDateStat.revenue += rev;
-      prevDateStat.orders += receipts.length;
-      prevDateStat.sessions += 1;
-      if (s.isActive) prevDateStat.hasActive = true;
-      dateStatsMap.set(dKey, prevDateStat);
-
-      for (const r of receipts) {
-        if (!r.userId) continue;
-        const prevUser = userSpendMap.get(r.userId) || { spent: 0, visits: 0 };
-        prevUser.spent += Number(r.totalPrice || 0);
-        prevUser.visits += 1;
-        userSpendMap.set(r.userId, prevUser);
-      }
-    }
-
-    const calendarDates = Array.from(dateStatsMap.values()).sort((a, b) => b.dateKey.localeCompare(a.dateKey));
-    const activeDateKey = requestedDate || (calendarDates[0]?.dateKey || new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' }));
-
-    const filteredSessions = allSessions
-      .filter(s => !requestedDate || s.dateKey === requestedDate)
-      .slice(0, 35)
-      .map(s => ({
-        _id: String(s._id),
-        dateKey: s.dateKey,
-        isActive: Boolean(s.isActive),
-        startTimeText: s.startTimeText || '',
-        endTimeText: s.endTimeText || '',
-        createdAt: s.createdAt,
-        endedAt: s.endedAt,
-        authorName: s.authorName || 'ลูกค้าคาเฟ่',
-        authorAvatar: s.authorAvatar || 'https://cdn.discordapp.com/embed/avatars/0.png',
-        totalRevenue: Number(s.totalRevenue || 0),
-        logLines: Array.isArray(s.logLines) ? s.logLines : [],
-        receipts: (Array.isArray(s.receipts) ? s.receipts : []).map(decorateReceiptItem)
+    const calendarDates = calendarAgg
+      .filter((d) => d._id)
+      .map((d) => ({
+        dateKey: String(d._id),
+        revenue: Number(d.revenue || 0),
+        orders: Number(d.orders || 0),
+        sessions: Number(d.sessions || 0),
+        hasActive: Boolean(d.hasActive)
       }));
+
+    const activeDateKey =
+      requestedDate ||
+      calendarDates[0]?.dateKey ||
+      new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' });
+
+    const filteredSessions = recentSessions.map((s) => ({
+      _id: String(s._id),
+      dateKey: s.dateKey,
+      isActive: Boolean(s.isActive),
+      startTimeText: s.startTimeText || '',
+      endTimeText: s.endTimeText || '',
+      createdAt: s.createdAt,
+      endedAt: s.endedAt,
+      authorName: s.authorName || 'ลูกค้าคาเฟ่',
+      authorAvatar: s.authorAvatar || 'https://cdn.discordapp.com/embed/avatars/0.png',
+      totalRevenue: Number(s.totalRevenue || 0),
+      logLines: Array.isArray(s.logLines) ? s.logLines : [],
+      receipts: (Array.isArray(s.receipts) ? s.receipts : []).map(decorateReceiptItem)
+    }));
 
     // 2. ข้อมูลสมาชิกและห้องเสียงสดจาก Discord
     const guild = client?.guilds?.cache?.get(TARGET_GUILD_ID) || client?.guilds?.cache?.first();
@@ -131,7 +164,7 @@ router.get('/overview', async (req, res) => {
 
     const cafeChannel = guild?.channels?.cache?.get(CAFE_CHANNEL_ID);
     const liveVoiceMembers = [];
-    const dbUserMap = new Map(dbUsers.filter(u => u.discordId).map(u => [u.discordId, u]));
+    const dbUserMap = new Map(dbUsers.filter((u) => u.discordId).map((u) => [u.discordId, u]));
     const directoryMembers = [];
     let unregisteredCount = 0;
 
@@ -158,7 +191,7 @@ router.get('/overview', async (req, res) => {
         const dbDoc = dbUserMap.get(memberId) || {};
         const spendStat = userSpendMap.get(memberId) || { spent: 0, visits: 0 };
         const topRole = member.roles?.highest;
-        const roleColor = topRole?.hexColor && topRole.hexColor !== '#000000' ? topRole.hexColor : '#F4978E';
+        const roleColor = topRole?.hexColor && topRole.hexColor !== '#000000' ? topRole.hexColor : '#D48A9E';
         const presence = extractMemberPresence(member);
         const cleanNick = (dbDoc.nickname || '').trim().replace(/^คุณ\s*/, '');
 
@@ -170,7 +203,11 @@ router.get('/overview', async (req, res) => {
           inviter: (dbDoc.inviter || '').trim(),
           birthdayDay: dbDoc.birthdayDay || null,
           birthdayMonth: dbDoc.birthdayMonth || null,
-          birthdayText: dbDoc.birthdayText || (dbDoc.birthdayDay && dbDoc.birthdayMonth ? `${dbDoc.birthdayDay} ${THAI_MONTHS[dbDoc.birthdayMonth - 1]}` : ''),
+          birthdayText:
+            dbDoc.birthdayText ||
+            (dbDoc.birthdayDay && dbDoc.birthdayMonth
+              ? `${dbDoc.birthdayDay} ${THAI_MONTHS[dbDoc.birthdayMonth - 1]}`
+              : ''),
           favoriteMenu: dbDoc.favoriteMenu && dbDoc.favoriteMenu !== 'ขอคิดดูก่อน' ? dbDoc.favoriteMenu : '',
           likedMenu1: dbDoc.likedMenu1 && dbDoc.likedMenu1 !== 'ขอคิดดูก่อน' ? dbDoc.likedMenu1 : '',
           likedMenu2: dbDoc.likedMenu2 && dbDoc.likedMenu2 !== 'ขอคิดดูก่อน' ? dbDoc.likedMenu2 : '',
@@ -202,11 +239,18 @@ router.get('/overview', async (req, res) => {
       }
     }
 
-    // จัดอันดับสุลต่าน (พิจารณาจากยอดใช้จ่ายในร้าน + เหรียญในกระเป๋า)
-    const rankedByWealth = [...directoryMembers].sort((a, b) => (b.totalSpent + b.walletBalance) - (a.totalSpent + a.walletBalance));
-    const sultanTopIds = rankedByWealth.slice(0, 3).filter(m => (m.totalSpent + m.walletBalance) > 0).map(m => m.discordId);
+    // นับเฉพาะสมาชิกจริง (ไม่รวมบอทบาริสต้า) สำหรับการ์ด KPI
+    const humanLiveVoiceCount = liveVoiceMembers.filter((v) => !v.isBotBarista).length;
 
-    directoryMembers.forEach(m => {
+    const rankedByWealth = [...directoryMembers].sort(
+      (a, b) => b.totalSpent + b.walletBalance - (a.totalSpent + a.walletBalance)
+    );
+    const sultanTopIds = rankedByWealth
+      .slice(0, 3)
+      .filter((m) => m.totalSpent + m.walletBalance > 0)
+      .map((m) => m.discordId);
+
+    directoryMembers.forEach((m) => {
       const sIdx = sultanTopIds.indexOf(m.discordId);
       m.sultanRank = sIdx !== -1 ? sIdx + 1 : null;
     });
@@ -221,12 +265,12 @@ router.get('/overview', async (req, res) => {
       ok: true,
       activeDateKey,
       stats: {
-        grandTotalRevenue,
-        grandTotalOrders,
-        totalSessions: allSessions.length,
+        grandTotalRevenue: Number(totals.grandTotalRevenue || 0),
+        grandTotalOrders: Number(totals.grandTotalOrders || 0),
+        totalSessions: Number(totals.totalSessions || 0),
         registeredCount: directoryMembers.length,
         unregisteredCount,
-        liveVoiceCount: liveVoiceMembers.length
+        liveVoiceCount: humanLiveVoiceCount
       },
       liveVoiceStage: {
         channelName: cafeChannel?.name || 'Horizontal Cafe Voice',
@@ -242,36 +286,50 @@ router.get('/overview', async (req, res) => {
   }
 });
 
-// รองรับการแก้ไขข้อมูลบัตรสมาชิกด้วยรหัสปลอดภัย PIN 4 หลัก
+// รองรับการแก้ไขข้อมูลบัตรสมาชิกด้วยรหัสปลอดภัย PIN 4 หลัก (ปิดช่องโหว่บัญชีที่ยังไม่มี PIN)
 router.post('/update-member', async (req, res) => {
   try {
-    const { discordId, pin, nickname, birthdayDay, birthdayMonth, favoriteMenu, likedMenu1, likedMenu2 } = req.body || {};
-    if (!discordId || !/^\d{4}$/.test(String(pin || '').trim())) {
+    const { discordId, pin, nickname, birthdayDay, birthdayMonth, favoriteMenu, likedMenu1, likedMenu2 } =
+      req.body || {};
+    const cleanId = String(discordId || '').trim();
+    const providedPin = String(pin || '').trim();
+
+    if (!/^\d{15,21}$/.test(cleanId) || !/^\d{4}$/.test(providedPin)) {
       return res.status(400).json({ ok: false, error: 'กรุณากรอกรหัสปลอดภัย PIN 4 หลักให้ถูกต้องค่ะ 🔐' });
     }
 
-    const userDoc = await UserDB.findOne({ discordId }).lean();
+    const userDoc = await UserDB.findOne({ discordId: cleanId }).lean();
     if (!userDoc) {
       return res.status(404).json({ ok: false, error: 'ไม่พบข้อมูลบัตรสมาชิกของคุณในระบบค่ะ' });
     }
 
     const savedPin = String(userDoc.pin || userDoc.casinoPin || '').trim();
-    if (savedPin && savedPin !== String(pin).trim()) {
+    if (!savedPin) {
+      return res.status(403).json({
+        ok: false,
+        error: 'บัญชีนี้ยังไม่ได้ตั้งรหัส PIN ประจำตัว กรุณาลงทะเบียนผ่านหน้า /register ก่อนนะคะ 🔐'
+      });
+    }
+
+    if (!pinsMatch(savedPin, providedPin)) {
       return res.status(403).json({ ok: false, error: 'รหัสปลอดภัย PIN 4 หลักไม่ถูกต้องค่ะ ❌' });
     }
 
-    const cleanNick = String(nickname || userDoc.nickname || '').trim().replace(/^คุณ\s*/, '').slice(0, 35);
-    const bDay = Number(birthdayDay) || userDoc.birthdayDay || 1;
-    const bMonth = Number(birthdayMonth) || userDoc.birthdayMonth || 1;
-    const birthdayText = `${bDay} ${THAI_MONTHS[Math.max(0, Math.min(11, bMonth - 1))]}`;
+    const cleanNick = String(nickname || userDoc.nickname || '')
+      .trim()
+      .replace(/^คุณ\s*/, '')
+      .slice(0, 35);
+    const bDay = Math.max(1, Math.min(31, Number(birthdayDay) || userDoc.birthdayDay || 1));
+    const bMonth = Math.max(1, Math.min(12, Number(birthdayMonth) || userDoc.birthdayMonth || 1));
+    const birthdayText = `${bDay} ${THAI_MONTHS[bMonth - 1]}`;
 
     const cleanFav = String(favoriteMenu || 'ขอคิดดูก่อน').trim();
     const cleanLike1 = String(likedMenu1 || 'ขอคิดดูก่อน').trim();
     const cleanLike2 = String(likedMenu2 || 'ขอคิดดูก่อน').trim();
-    const likedMenus = [cleanFav, cleanLike1, cleanLike2].filter(m => m && m !== 'ขอคิดดูก่อน');
+    const likedMenus = [cleanFav, cleanLike1, cleanLike2].filter((m) => m && m !== 'ขอคิดดูก่อน');
 
     await UserDB.findOneAndUpdate(
-      { discordId },
+      { discordId: cleanId },
       {
         $set: {
           nickname: cleanNick,
@@ -281,12 +339,10 @@ router.post('/update-member', async (req, res) => {
           favoriteMenu: cleanFav,
           likedMenu1: cleanLike1,
           likedMenu2: cleanLike2,
-          likedMenus,
-          pin: String(pin).trim(),
-          casinoPin: String(pin).trim()
+          likedMenus
         }
       },
-      { new: true }
+      { returnDocument: 'after' }
     );
 
     res.json({ ok: true, message: `อัปเดตบัตรสมาชิกของ "คุณ${cleanNick}" เรียบร้อยแล้วค่ะ ✨` });

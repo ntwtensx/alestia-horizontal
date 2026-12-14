@@ -22,7 +22,7 @@ const {
 const theme = require('../../config/theme');
 const memory = require('../../utils/sharedMemory');
 
-const TARGET_GUILD_ID = theme.discordConfig?.guildId || '995335198470328371';
+const TARGET_GUILD_ID = theme.discordConfig?.guildId || '995310629562875984';
 const CAFE_CHANNEL_ID = theme.discordConfig?.cafeVoiceChannelId || '995629374722297946';
 
 let isReconnecting = false;

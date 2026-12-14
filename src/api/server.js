@@ -32,6 +32,20 @@ function resolveBaseUrl(port = process.env.PORT || 8000) {
   return String(raw).replace(/\/+$/, '');
 }
 
+function buildAllowedOrigins() {
+  const allowed = new Set();
+  const baseUrl = resolveBaseUrl();
+  if (baseUrl) allowed.add(baseUrl);
+
+  String(process.env.CORS_ORIGIN || '')
+    .split(',')
+    .map((o) => o.trim().replace(/\/+$/, ''))
+    .filter(Boolean)
+    .forEach((o) => allowed.add(o));
+
+  return allowed;
+}
+
 function extractRouterEndpoints(basePath, router) {
   const endpoints = [];
   if (!router || !Array.isArray(router.stack)) return endpoints;
@@ -55,9 +69,25 @@ function extractRouterEndpoints(basePath, router) {
 
 function createWebServer(botClient) {
   const app = express();
+  const allowedOrigins = buildAllowedOrigins();
 
-  app.use(cors());
-  app.use(express.json());
+  app.use(
+    cors({
+      origin(origin, callback) {
+        if (!origin) return callback(null, true);
+        const cleanOrigin = origin.replace(/\/+$/, '');
+        if (
+          allowedOrigins.has(cleanOrigin) ||
+          /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(cleanOrigin)
+        ) {
+          return callback(null, true);
+        }
+        return callback(null, false);
+      }
+    })
+  );
+
+  app.use(express.json({ limit: '256kb' }));
   app.set('bot', botClient);
 
   const registeredSystemLinks = [];
@@ -70,8 +100,8 @@ function createWebServer(botClient) {
     res.set('Cache-Control', 'no-store');
     res.status(200).json({
       status: 'AWAKE',
-      botReady: botClient.isReady(),
-      wsPing: botClient.ws?.ping || 0,
+      botReady: Boolean(botClient && typeof botClient.isReady === 'function' && botClient.isReady()),
+      wsPing: botClient?.ws?.ping || 0,
       dbReady: mongoose.connection.readyState === 1,
       uptimeSeconds: Math.floor(process.uptime()),
       timestamp: Date.now()
@@ -83,7 +113,7 @@ function createWebServer(botClient) {
     label: 'Keep-Alive / Cron-job'
   });
 
-  // 2. โหลด API ทั้งหมดจาก src/api/routes/ อัตโนมัติ พร้อมเก็บรายการลิงก์ที่โหลดสำเร็จ
+  // 2. โหลด API ทั้งหมดจาก src/api/routes/ อัตโนมัติ
   const routesPath = path.join(__dirname, 'routes');
   if (fs.existsSync(routesPath)) {
     const routeFiles = fs.readdirSync(routesPath).filter((file) => file.endsWith('.js'));
@@ -105,7 +135,7 @@ function createWebServer(botClient) {
     }
   }
 
-  // 3. เสิร์ฟไฟล์หน้าเว็บจาก src/public/
+  // 3. เสิร์ฟไฟล์หน้าเว็บจาก src/public/ (รูปแบบ Wildcard รองรับ Express 5)
   const publicPath = path.join(__dirname, '../public');
   const registerHtmlFile = path.join(publicPath, 'register.html');
   const dashboardHtmlFile = path.join(publicPath, 'dashboard.html');
@@ -115,8 +145,8 @@ function createWebServer(botClient) {
     app.use(express.static(publicPath));
   }
 
-  // หน้าสมุดเมนูพิเศษสำหรับกดคัดลอกออเดอร์ (/menu)
-  app.get(['/menu', '/menu/*'], (req, res) => {
+  // หน้าสมุดเมนูพิเศษ (/menu)
+  app.get(['/menu', '/menu/*splat'], (req, res) => {
     res.set('Cache-Control', 'no-store');
     if (fs.existsSync(menuHtmlFile)) return res.sendFile(menuHtmlFile);
     res.status(404).send('⚠️ ไม่พบไฟล์ src/public/menu.html');
@@ -127,7 +157,7 @@ function createWebServer(botClient) {
   }
 
   // หน้าลงทะเบียนบัตรสมาชิก (/register)
-  app.get(['/register', '/register/*'], (req, res) => {
+  app.get(['/register', '/register/*splat'], (req, res) => {
     res.set('Cache-Control', 'no-store');
     if (fs.existsSync(registerHtmlFile)) return res.sendFile(registerHtmlFile);
     res.status(404).send('⚠️ ไม่พบไฟล์ src/public/register.html');
@@ -152,7 +182,18 @@ function createWebServer(botClient) {
     );
   }
 
-  // 4. ฟังก์ชันพิมพ์สรุปลิงก์ทั้งหมดที่ทำงานสำเร็จลงใน Console
+  // ตัวจัดการ Error กลางสำหรับ Express 5 (ป้องกันหลุด Stack Trace)
+  app.use((err, req, res, next) => {
+    console.error('❌ [Express Error]:', err?.message || err);
+    if (res.headersSent) return next(err);
+    const status = err?.status || err?.statusCode || 500;
+    return res.status(status).json({
+      ok: false,
+      error: status === 400 ? 'รูปแบบข้อมูลคำขอไม่ถูกต้องค่ะ' : 'เกิดข้อผิดพลาดภายในเซิร์ฟเวอร์ค่ะ'
+    });
+  });
+
+  // 4. ฟังก์ชันพิมพ์สรุปลิงก์ทั้งหมดลงใน Console
   app.getBaseUrl = resolveBaseUrl;
   app.printStartupSummary = (port = process.env.PORT || 8000) => {
     const baseUrl = resolveBaseUrl(port);

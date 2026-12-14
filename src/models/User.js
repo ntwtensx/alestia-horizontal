@@ -2,7 +2,7 @@ const mongoose = require('mongoose');
 
 const userSchema = new mongoose.Schema(
   {
-    discordId: { type: String, required: true, unique: true, index: true },
+    discordId: { type: String, required: true, unique: true },
     name: { type: String, default: '' },
     username: { type: String, default: '' },
     avatarUrl: { type: String, default: '' },
@@ -17,13 +17,11 @@ const userSchema = new mongoose.Schema(
     likedMenus: { type: [String], default: [] },
     walletBalance: { type: Number, default: 0 },
     pin: { type: String, default: '' },
-    casinoPin: { type: String, default: '' }
+    casinoPin: { type: String, default: '' },
+    isRegistered: { type: Boolean, default: false },
+    registeredAt: { type: Date, default: null }
   },
   { timestamps: true }
 );
 
-if (mongoose.models && mongoose.models.User) {
-  delete mongoose.models.User;
-}
-
-module.exports = mongoose.model('User', userSchema);
+module.exports = mongoose.models.User || mongoose.model('User', userSchema);

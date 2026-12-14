@@ -25,8 +25,4 @@ const cafeEventSchema = new mongoose.Schema(
 
 cafeEventSchema.index({ category: 1, text: 1 }, { unique: true });
 
-if (mongoose.models && mongoose.models.CafeEvent) {
-  delete mongoose.models.CafeEvent;
-}
-
-module.exports = mongoose.model('CafeEvent', cafeEventSchema);
+module.exports = mongoose.models.CafeEvent || mongoose.model('CafeEvent', cafeEventSchema);
