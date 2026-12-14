@@ -1,4 +1,4 @@
-const { Events, ActivityType, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
+const { Events, ActivityType } = require('discord.js');
 const theme = require('../../config/theme');
 const memory = require('../../utils/sharedMemory');
 const menuCatalog = require('../../utils/menuPriceCatalog');
@@ -73,30 +73,6 @@ module.exports = {
       }
     } catch (err) {
       console.error('❌ [Slash Error]:', err.message);
-    }
-
-    // 4. ตรวจและคงปุ่มลงทะเบียนสมาชิก (ปุ่มเดียว) ให้ตรงกับ /setup-register
-    try {
-      const { registerChannelId, registerMessageId, registerButtonEmoji, registerButtonLabel } =
-        theme.discordConfig;
-
-      const channel = await client.channels.fetch(registerChannelId).catch(() => null);
-      if (channel?.isTextBased()) {
-        const targetMsg = await channel.messages.fetch(registerMessageId).catch(() => null);
-        if (targetMsg && targetMsg.author.id === client.user.id) {
-          const singleRegisterBtn = new ButtonBuilder()
-            .setCustomId('alestia_open_register')
-            .setLabel(registerButtonLabel)
-            .setEmoji(registerButtonEmoji)
-            .setStyle(ButtonStyle.Primary);
-
-          await targetMsg.edit({
-            components: [new ActionRowBuilder().addComponents(singleRegisterBtn)]
-          });
-        }
-      }
-    } catch (err) {
-      console.warn('⚠️ [Init Button]:', err.message);
     }
   }
 };

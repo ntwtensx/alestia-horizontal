@@ -25,6 +25,7 @@ module.exports = {
         theme.discordConfig;
       const isRegisterBtn =
         interaction.message?.id === registerMessageId ||
+        interaction.customId === 'p_379468692615860226' ||
         interaction.customId === 'alestia_open_register' ||
         interaction.customId.toLowerCase().includes('register');
 
