@@ -7,7 +7,9 @@ const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models
 const PRIMARY_MODEL = (process.env.GEMINI_MODEL || 'gemini-3.8-flash').trim();
 const FALLBACK_MODEL = (process.env.GEMINI_FALLBACK_MODEL || 'gemini-3.5-flash-lite').trim();
 const COOLDOWN_MS = Number(process.env.GEMINI_COOLDOWN_MS) || 5000;
-const REQUEST_TIMEOUT_MS = 22000;
+const PRIMARY_TIMEOUT_MS = Number(process.env.GEMINI_PRIMARY_TIMEOUT_MS) || 15000;
+const FALLBACK_TIMEOUT_MS = Number(process.env.GEMINI_FALLBACK_TIMEOUT_MS) || 15000;
+const ERROR_NOTICE_DELETE_MS = 5000;
 const MAX_HISTORY_TURNS = 8; // เก็บย้อนหลัง 8 ข้อความ (4 คู่ถาม-ตอบ) ต่อคน
 const HISTORY_TTL_MS = 20 * 60 * 1000; // ล้างความจำอัตโนมัติหลังไม่คุย 20 นาที
 const MAX_TRACKED_USERS = 200;
@@ -158,9 +160,9 @@ async function extractImageParts(message) {
   return parts;
 }
 
-async function callGeminiModel({ apiKey, model, systemInstruction, contents }) {
+async function callGeminiModel({ apiKey, model, systemInstruction, contents, timeoutMs = PRIMARY_TIMEOUT_MS }) {
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
     const generationConfig = {
@@ -330,13 +332,18 @@ async function handleAlestiaChat(message, rawPrompt) {
         apiKey,
         model: PRIMARY_MODEL,
         systemInstruction,
-        contents
+        contents,
+        timeoutMs: PRIMARY_TIMEOUT_MS
       });
     } catch (primaryErr) {
       const shouldFallback =
         FALLBACK_MODEL &&
         FALLBACK_MODEL !== PRIMARY_MODEL &&
-        (primaryErr.status === 429 || primaryErr.status === 503 || primaryErr.status === 404);
+        (primaryErr.name === 'AbortError' ||
+          primaryErr.status === 429 ||
+          primaryErr.status === 503 ||
+          primaryErr.status === 404 ||
+          primaryErr.status >= 500);
 
       if (!shouldFallback) throw primaryErr;
 
@@ -347,7 +354,8 @@ async function handleAlestiaChat(message, rawPrompt) {
         apiKey,
         model: FALLBACK_MODEL,
         systemInstruction,
-        contents
+        contents,
+        timeoutMs: FALLBACK_TIMEOUT_MS
       });
     }
 
@@ -371,22 +379,29 @@ async function handleAlestiaChat(message, rawPrompt) {
       }
     }
   } catch (err) {
-    console.error('❌ [AI Barista Error]:', err?.message || err);
-    let friendlyMsg = '☕ อุ๊ย เหมือนสมองอเลสเทียจะสะดุดนิดหน่อย ลองเรียกใหม่อีกทีนะคะ~✦';
-    if (err?.name === 'AbortError') {
-      friendlyMsg = '⏳ อเลสเทียคิดนานไปหน่อยค่ะ ลองถามใหม่อีกทีนะคะ~✦';
-    } else if (err?.status === 429) {
-      friendlyMsg = '☕ คนเรียกอเลสเทียเยอะจังเลยค่ะ พักแป๊บแล้วค่อยเรียกใหม่นะคะ~✦';
-    } else if (err?.status === 401 || err?.status === 403) {
-      friendlyMsg = '🔐 คีย์ `GEMINI_API_KEY` ไม่ถูกต้องหรือไม่มีสิทธิ์ใช้งานค่ะ รบกวนเจ้าของร้านตรวจสอบด้วยนะคะ';
+    if (typingTimer) {
+      clearInterval(typingTimer);
+      typingTimer = null;
     }
 
-    await message
-      .reply({
-        content: friendlyMsg,
-        allowedMentions: { repliedUser: true, parse: [] }
+    console.error('❌ [AI Barista Error]:', err?.message || err);
+
+    // ลบข้อความของผู้ถามออก แล้วส่งข้อความแจ้งเตือนที่จะลบตัวเองใน 5 วินาที
+    await message.delete().catch(() => null);
+
+    const noticeMsg = await message.channel
+      .send({
+        content: `-# <@${userId}>\nอเลสเทียประมวลผลนานเกินไปกับข้อความนี้ ขอลบทิ้งนะ`,
+        allowedMentions: { parse: [] }
       })
       .catch(() => null);
+
+    if (noticeMsg) {
+      const delTimer = setTimeout(() => {
+        noticeMsg.delete().catch(() => null);
+      }, ERROR_NOTICE_DELETE_MS);
+      if (typeof delTimer.unref === 'function') delTimer.unref();
+    }
   } finally {
     if (typingTimer) clearInterval(typingTimer);
     memory.aiInFlight.delete(userId);
