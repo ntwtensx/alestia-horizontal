@@ -100,7 +100,7 @@
       pointer-events: none;
     }
 
-    /* Liquid Glass Surface (ปล่อย overflow: visible เพื่อให้กองหิมะเกาะขอบบนได้สมจริง) */
+    /* Liquid Glass Surface */
     .liquid-glass {
       position: relative;
       background: var(--lg-fill-deep), var(--lg-fill);
@@ -139,7 +139,7 @@
       left: 12px;
       right: 12px;
       width: calc(100% - 24px);
-      height: 18px;
+      height: 17px;
       pointer-events: none;
       z-index: 6;
       filter: drop-shadow(0 3px 5px rgba(10, 16, 30, 0.28));
@@ -162,7 +162,7 @@
       filter: drop-shadow(0 3px 6px rgba(8, 12, 24, 0.30));
     }
 
-    /* โครงสร้างหลักแบบ Wallpaper (ไม่มี Navbar) */
+    /* โครงสร้างหลักแบบ Wallpaper */
     .desktop-shell {
       position: relative;
       z-index: 4;
@@ -171,7 +171,7 @@
       height: 100vh;
     }
 
-    /* ฝั่งซ้าย: 2 แถว (พื้นที่หลัก + แถบห้องเสียงยาวเต็มถึงแชทขวา) */
+    /* ฝั่งซ้าย: พื้นที่หลัก 2 คอลัมน์ + แถบห้องเสียงด้านล่างเต็มความกว้าง */
     .wallpaper-stage {
       position: relative;
       display: grid;
@@ -181,29 +181,187 @@
       gap: 12px;
     }
 
+    /* จัด 2 คอลัมน์ชัดเจน:
+       ซ้าย (กรอบสีแดงบน + อุณหภูมิ + AQI) | ขวา (นาฬิกาตรงกลางโซนขวาตามเส้นเหลือง + ปฏิทินซ้ายล่างตามกรอบสีเขียว) */
     .stage-body {
-      position: relative;
-      display: flex;
-      align-items: flex-end;
+      display: grid;
+      grid-template-columns: clamp(390px, 41%, 480px) minmax(0, 1fr);
+      gap: 16px;
       min-height: 0;
+      align-items: stretch;
     }
 
-    /* นาฬิกาใหญ่กลางจอ + นาฬิกาวงกลมมินิพื้นหลังใสอยู่ข้างบน 00:00 */
-    .clock-hero {
+    .left-widgets-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      min-height: 0;
+      min-width: 0;
+    }
+
+    .right-open-zone {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      min-height: 0;
+      min-width: 0;
+      padding-top: 6px;
+    }
+
+    /* ============================================================
+       กรอบสีแดง: วิดเจ็ต YouTube & สตรีมหน้าจอ (ซ้ายบน เหนืออุณหภูมิ)
+       ============================================================ */
+    .media-stage-card {
+      flex: 1;
+      min-height: 195px;
+      padding: 11px 14px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .media-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .media-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .media-chip-btn {
+      appearance: none;
+      padding: 3px 9px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.20);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-soft);
+      font-size: 0.76rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: background 0.18s, border-color 0.18s, color 0.18s;
+    }
+    .media-chip-btn:hover {
+      background: rgba(245, 190, 124, 0.22);
+      border-color: rgba(245, 190, 124, 0.55);
+      color: var(--text-main);
+    }
+    .media-chip-btn.active {
+      background: rgba(143, 227, 192, 0.24);
+      border-color: rgba(143, 227, 192, 0.55);
+      color: #DCFFF0;
+    }
+    .media-chip-btn.danger:hover {
+      background: rgba(242, 125, 125, 0.24);
+      border-color: rgba(242, 125, 125, 0.55);
+    }
+    .media-chip-btn svg {
+      width: 12px;
+      height: 12px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+    }
+
+    .media-input-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .media-submit-btn {
+      appearance: none;
+      padding: 5.5px 12px;
+      border-radius: 11px;
+      border: 1px solid rgba(245, 190, 124, 0.45);
+      background: rgba(245, 190, 124, 0.24);
+      color: #FFFBF4;
+      font-size: 0.8rem;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.18s;
+    }
+    .media-submit-btn:hover {
+      background: rgba(245, 190, 124, 0.38);
+    }
+
+    .media-viewport {
+      position: relative;
+      flex: 1;
+      min-height: 112px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: rgba(10, 11, 16, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .media-viewport iframe,
+    .media-viewport video {
       position: absolute;
-      top: 6px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 2;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      object-fit: contain;
+      background: #090A0E;
+    }
+
+    .media-idle {
+      text-align: center;
+      padding: 12px 16px;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      line-height: 1.55;
+    }
+    .media-idle strong {
+      color: var(--warm-honey);
+      font-weight: 400;
+    }
+
+    .media-caption-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.76rem;
+      color: var(--text-soft);
+    }
+    .media-caption-bar.hidden { display: none; }
+    .media-caption-title {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+    .media-caption-by {
+      color: var(--warm-honey);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* ============================================================
+       เส้นสีเหลือง: นาฬิกาใหญ่ตรงกลางโซนขวา + นาฬิกาวงกลมมินิพื้นหลังใส
+       ============================================================ */
+    .clock-hero {
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
       user-select: none;
-      pointer-events: none;
+      margin-top: 8px;
     }
 
-    /* นาฬิกาวงกลมมินิพื้นหลังใส 100% */
     .mini-analog-clock {
       width: clamp(58px, 5vw, 72px);
       height: clamp(58px, 5vw, 72px);
@@ -223,7 +381,6 @@
       filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.48));
     }
 
-    /* กล่องครอบ HH:MM ให้สมมาตรตรงกลางเป๊ะ แล้วห้อยวินาทีไว้ทางขวา */
     .clock-time-wrap {
       position: relative;
       display: inline-block;
@@ -261,7 +418,6 @@
       text-shadow: 0 3px 16px rgba(0, 0, 0, 0.48);
     }
 
-    /* ป้ายห้อยอุณหภูมิประเทศไทยใต้เวลาและวันที่ */
     .temp-pendant-wrap {
       display: flex;
       flex-direction: column;
@@ -319,24 +475,12 @@
       color: var(--text-soft);
     }
 
-    /* คอลัมน์ชิดซ้าย: ปฏิทินเล็กอยู่ข้างบนอุณหภูมิชิดซ้าย -> การ์ดอุณหภูมิ -> การ์ด AQI 2 คอลัมน์ */
-    .left-widgets-stack {
-      position: relative;
-      z-index: 3;
-      width: clamp(410px, 46%, 530px);
-      max-height: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 11px;
-      min-width: 0;
-      padding-top: 8px;
-    }
-
-    /* ปฏิทินเล็กๆ ชิดซ้ายข้างบนการ์ดอุณหภูมิ */
+    /* ============================================================
+       กรอบสีเขียว: ปฏิทินเล็กย้ายมาวางชิดซ้ายล่างติดข้างการ์ด AQI
+       ============================================================ */
     .mini-calendar {
-      width: clamp(206px, 16vw, 232px);
-      padding: 11px 13px 10px;
+      width: clamp(216px, 16.5vw, 248px);
+      padding: 12px 14px 11px;
       border-radius: 19px;
       align-self: flex-start;
       user-select: none;
@@ -352,13 +496,13 @@
     }
 
     .cal-month-title {
-      font-size: 0.92rem;
+      font-size: 0.94rem;
       color: #FFF9F0;
       letter-spacing: 0.02em;
     }
 
     .cal-year-tag {
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       color: var(--warm-honey);
     }
 
@@ -370,7 +514,7 @@
     }
 
     .cal-dow {
-      font-size: 0.7rem;
+      font-size: 0.72rem;
       color: var(--text-muted);
       padding-bottom: 2px;
     }
@@ -378,18 +522,18 @@
     .cal-dow.sat { color: rgba(168, 216, 255, 0.88); }
 
     .cal-day {
-      height: 22px;
+      height: 23px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       color: var(--text-soft);
       border-radius: 50%;
     }
     .cal-day.empty { visibility: hidden; }
     .cal-day.sun { color: rgba(255, 206, 218, 0.92); }
     .cal-day.today {
-      width: 22px;
+      width: 23px;
       margin: 0 auto;
       color: #1A1412;
       background: linear-gradient(145deg, #FFE0AD, var(--warm-honey));
@@ -398,10 +542,12 @@
         0 4px 10px rgba(245, 190, 124, 0.45);
     }
 
+    /* การ์ดอุณหภูมิและการ์ด AQI ฝั่งซ้าย */
     .temp-card,
     .aqi-card {
       width: 100%;
-      padding: 12px 15px 10px;
+      flex-shrink: 0;
+      padding: 11px 15px 10px;
       display: flex;
       flex-direction: column;
       gap: 7px;
@@ -435,11 +581,12 @@
       color: var(--text-muted);
     }
 
-    /* ช่องค้นหา Liquid Glass */
     .glass-search {
       position: relative;
       display: flex;
       align-items: center;
+      flex: 1;
+      min-width: 0;
     }
 
     .glass-search svg {
@@ -461,7 +608,7 @@
       background: rgba(14, 13, 18, 0.34);
       box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.22);
       color: var(--text-main);
-      font-size: 0.84rem;
+      font-size: 0.83rem;
       outline: none;
       transition: border-color 0.2s, background 0.2s;
     }
@@ -489,7 +636,6 @@
       color: var(--text-main);
     }
 
-    /* แถบจังหวัดที่ค้นหาแยก */
     .pinned-box {
       display: flex;
       align-items: center;
@@ -506,7 +652,6 @@
     .pinned-sub { font-size: 0.74rem; color: var(--text-soft); }
     .pinned-num { font-size: 1.2rem; color: var(--warm-honey); white-space: nowrap; }
 
-    /* เนื้อหาอุณหภูมิ */
     .temp-main-row {
       display: flex;
       align-items: center;
@@ -515,7 +660,7 @@
     }
 
     .temp-avg-big {
-      font-size: 1.88rem;
+      font-size: 1.85rem;
       line-height: 1;
       color: #FFFBF4;
     }
@@ -531,7 +676,7 @@
       flex-direction: column;
       align-items: flex-end;
       gap: 1px;
-      font-size: 0.8rem;
+      font-size: 0.79rem;
       color: var(--text-soft);
     }
     .cold-lbl { color: var(--winter-ice); }
@@ -549,12 +694,11 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.8rem;
+      font-size: 0.79rem;
       color: var(--text-soft);
     }
     .region-val { color: var(--text-main); }
 
-    /* เนื้อหา AQI แบ่ง 2 คอลัมน์พร้อมกัน */
     .aqi-split {
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -570,18 +714,18 @@
       min-width: 0;
     }
     .aqi-col:first-child {
-      padding-right: 12px;
+      padding-right: 11px;
       border-right: 1px solid var(--lg-border-soft);
     }
     .aqi-col:last-child {
-      padding-left: 12px;
+      padding-left: 11px;
     }
 
     .aqi-col-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 0.8rem;
+      font-size: 0.79rem;
       margin-bottom: 2px;
     }
     .aqi-col-head.high { color: var(--warm-rose); }
@@ -589,12 +733,12 @@
 
     .aqi-row {
       display: grid;
-      grid-template-columns: 20px minmax(0, 1fr) auto;
+      grid-template-columns: 18px minmax(0, 1fr) auto;
       align-items: center;
-      gap: 6px;
-      padding: 2px 6px;
+      gap: 5px;
+      padding: 2px 5px;
       border-radius: 8px;
-      font-size: 0.8rem;
+      font-size: 0.79rem;
       cursor: pointer;
       transition: background 0.16s;
     }
@@ -610,7 +754,7 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      font-size: 0.8rem;
+      font-size: 0.79rem;
       white-space: nowrap;
     }
     .aqi-dot {
@@ -620,7 +764,7 @@
       flex-shrink: 0;
     }
 
-    /* แถบห้องเสียงคาเฟ่: เหลือแค่ไอคอนหูฟัง + ยาวเต็มความกว้างไปจนชนแชทขวา */
+    /* แถบห้องเสียงคาเฟ่: เหลือแค่ไอคอนหูฟัง + ยาวเต็มความกว้างชนแชทขวา */
     .voice-strip {
       width: 100%;
       padding: 8px 14px;
@@ -748,7 +892,7 @@
       stroke-width: 1.7;
     }
 
-    /* แถบขวาสุด: Live Feed เต็มความสูง (มีหิมะเกาะขอบบน) */
+    /* แถบขวาสุด: Live Feed เต็มความสูง */
     .live-sidebar {
       position: relative;
       display: flex;
@@ -835,7 +979,7 @@
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
-    /* 1) แชทคุย & AI อเลสเทีย = กล่องความคิด (Thought Bubble) */
+    /* แชทคุย & AI = กล่องความคิด (Thought Bubble) */
     .thought-row {
       display: flex;
       align-items: flex-start;
@@ -987,7 +1131,7 @@
       border: 1px solid rgba(255, 255, 255, 0.20);
     }
 
-    /* 2) แจ้งเตือนคนเข้า-ออก = กล่องข้อความแจ้งเตือน (Notice Box) */
+    /* แจ้งเตือนเข้า-ออก = กล่องข้อความแจ้งเตือน (Notice Box) */
     .notice-box {
       padding: 10px 13px;
       border-radius: 12px;
@@ -1079,7 +1223,7 @@
       color: var(--warm-honey);
     }
 
-    /* โมดอลปรับภาพพื้นหลัง (Liquid Glass) */
+    /* โมดอลปรับภาพพื้นหลัง */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -1134,9 +1278,10 @@
     @media (max-width: 1120px) {
       html, body { overflow: auto; height: auto; }
       .desktop-shell { grid-template-columns: 1fr; height: auto; }
-      .stage-body { flex-direction: column; align-items: stretch; gap: 16px; }
-      .clock-hero { position: relative; top: auto; left: auto; transform: none; padding-top: 6px; }
-      .left-widgets-stack { width: 100%; max-height: none; }
+      .stage-body { grid-template-columns: 1fr; }
+      .right-open-zone { order: -1; gap: 16px; }
+      .mini-calendar { align-self: center; }
+      .media-viewport { min-height: 220px; }
       .aqi-split { grid-template-columns: 1fr; gap: 10px; }
       .aqi-col:first-child { padding-right: 0; border-right: none; border-bottom: 1px solid var(--lg-border-soft); padding-bottom: 8px; }
       .aqi-col:last-child { padding-left: 0; }
@@ -1166,63 +1311,61 @@
   <canvas id="snow-canvas"></canvas>
 
   <main class="desktop-shell">
-    <!-- พื้นที่หลักฝั่งซ้ายแบบ Wallpaper Desktop (ไม่มี Navbar) -->
+    <!-- พื้นที่หลักฝั่งซ้ายแบบ Wallpaper Desktop -->
     <section class="wallpaper-stage">
       <div class="stage-body">
-        <!-- กลางบน: นาฬิกาวงกลมมินิพื้นหลังใส -> เวลา 00:00 สมมาตร -> วันที่ -> ห้อยอุณหภูมิประเทศไทย -->
-        <header class="clock-hero">
-          <div class="mini-analog-clock" aria-label="นาฬิกาวงกลมมินิพื้นหลังใส">
-            <svg class="analog-svg" viewBox="0 0 120 120">
-              <circle cx="60" cy="60" r="54" fill="none" stroke="rgba(255,251,245,0.62)" stroke-width="2" />
-              <!-- ขีดชั่วโมงหลัก 12, 3, 6, 9 -->
-              <line x1="60" y1="11" x2="60" y2="19" stroke="rgba(255,251,245,0.95)" stroke-width="2.6" stroke-linecap="round" />
-              <line x1="109" y1="60" x2="101" y2="60" stroke="rgba(255,251,245,0.95)" stroke-width="2.6" stroke-linecap="round" />
-              <line x1="60" y1="109" x2="60" y2="101" stroke="rgba(255,251,245,0.95)" stroke-width="2.6" stroke-linecap="round" />
-              <line x1="11" y1="60" x2="19" y2="60" stroke="rgba(255,251,245,0.95)" stroke-width="2.6" stroke-linecap="round" />
-              <!-- จุดชั่วโมงรอง -->
-              <g id="analogMinorTicks"></g>
-              <!-- เข็มชั่วโมง นาที วินาที -->
-              <line id="handHour" x1="60" y1="60" x2="60" y2="33" stroke="#FFFBF5" stroke-width="3.8" stroke-linecap="round" />
-              <line id="handMinute" x1="60" y1="60" x2="60" y2="21" stroke="rgba(255,251,245,0.95)" stroke-width="2.6" stroke-linecap="round" />
-              <line id="handSecond" x1="60" y1="69" x2="60" y2="18" stroke="#F5BE7C" stroke-width="1.6" stroke-linecap="round" />
-              <circle cx="60" cy="60" r="3.6" fill="#FFFBF5" />
-              <circle cx="60" cy="60" r="1.6" fill="#F5BE7C" />
-            </svg>
-          </div>
-
-          <div class="clock-time-wrap">
-            <span class="clock-hm" id="clockHM">--:--</span>
-            <span class="clock-sec" id="clockSec">:00</span>
-          </div>
-          <div class="clock-date" id="clockDate">กำลังโหลดเวลาประเทศไทย...</div>
-          <div class="temp-pendant-wrap">
-            <div class="temp-pendant-stem"></div>
-            <div class="temp-pendant">
-              <svg viewBox="0 0 24 24"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>
-              <span>ประเทศไทย</span>
-              <span class="temp-pendant-val" id="clockHangTemp">--°C</span>
-              <span class="temp-pendant-sep"></span>
-              <span class="temp-pendant-sub" id="clockHangAqi">AQI --</span>
-            </div>
-          </div>
-        </header>
-
-        <!-- คอลัมน์ซ้าย: ปฏิทินเล็กชิดซ้ายข้างบนอุณหภูมิ -> อุณหภูมิประเทศไทย -> AQI 2 คอลัมน์ -->
+        <!-- คอลัมน์ซ้าย: วิดเจ็ต YouTube/สตรีมจอ (กรอบสีแดง) -> อุณหภูมิ -> AQI -->
         <div class="left-widgets-stack">
-          <!-- ปฏิทินเล็กๆ เดือนล่าสุด + วงวันล่าสุด (มีหิมะเกาะขอบบน) -->
-          <section class="liquid-glass mini-calendar" aria-label="ปฏิทินเดือนปัจจุบัน">
-            <svg class="snow-cap" viewBox="0 0 220 20" preserveAspectRatio="none" aria-hidden="true">
-              <path d="M0,11 C16,2 40,2 62,8 C86,14 114,3 144,6 C172,9 196,2 220,10 L220,14 C202,16 184,12 162,15 C136,19 112,11 82,14 C56,17 28,11 0,14 Z" fill="url(#snowGradBack)" />
-              <path d="M0,10 C18,1 46,1 70,7 C92,12 118,2 146,5 C174,8 198,2 220,9 C216,13 206,12 198,14 C191,16 187,12 178,12 C166,12 158,17 148,14 C138,11 124,13 114,15 C104,17 98,11 86,11 C74,11 66,16 56,14 C44,12 34,15 22,12 C14,10 6,13 0,10 Z" fill="url(#snowGradMain)" />
+          <!-- กรอบสีแดง: วิดเจ็ต YouTube ที่ส่งขึ้นหน้าเว็บได้ + ปุ่มแชร์จอ -->
+          <section class="liquid-glass media-stage-card" aria-label="วิดเจ็ต YouTube และสตรีมจอ">
+            <svg class="snow-cap" viewBox="0 0 480 20" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M0,10 C38,2 84,2 132,8 C182,14 232,3 284,6 C340,9 390,2 440,7 C458,9 470,5 480,10 L480,14 C452,17 420,12 388,15 C348,19 306,11 260,15 C216,18 170,12 122,15 C78,18 38,11 0,14 Z" fill="url(#snowGradBack)" />
+              <path d="M0,9 C40,1 88,1 136,7 C184,13 234,2 288,5 C342,8 394,1 444,6 C460,8 472,5 480,9 C472,13 456,12 442,15 C428,17 416,12 400,12 C382,12 370,17 354,14 C338,11 320,13 304,16 C290,18 278,11 260,12 C240,13 226,17 208,14 C190,11 170,14 152,16 C136,18 124,11 106,12 C86,13 70,16 52,13 C34,10 18,14 0,9 Z" fill="url(#snowGradMain)" />
             </svg>
-            <div class="cal-head">
-              <span class="cal-month-title" id="calMonthTitle">เดือน</span>
-              <span class="cal-year-tag" id="calYearTag">2026</span>
+
+            <div class="media-head">
+              <div class="card-title">
+                <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14" rx="3"/><polygon points="10,8.5 16,11 10,13.5" fill="currentColor" stroke="none"/></svg>
+                <span>YouTube / จอสตรีม</span>
+              </div>
+              <div class="media-actions">
+                <button class="media-chip-btn" id="screenShareBtn" type="button" title="ดึงหน้าจอหรือแท็บเบราว์เซอร์มาแสดงในกรอบนี้">
+                  <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+                  <span id="screenShareLabel">แชร์จอ</span>
+                </button>
+                <button class="media-chip-btn danger" id="clearMediaBtn" type="button" title="ปิดวิดีโอหรือหยุดสตรีม">ปิด</button>
+              </div>
             </div>
-            <div class="cal-grid" id="calGrid"></div>
+
+            <div class="media-input-row">
+              <div class="glass-search">
+                <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                <input
+                  type="text"
+                  class="glass-input"
+                  style="padding-right:12px;"
+                  id="ytUrlInput"
+                  placeholder="วางลิงก์ YouTube ส่งขึ้นจอ (หรือพิมพ์ !yt ในห้องคาเฟ่)"
+                  autocomplete="off"
+                />
+              </div>
+              <button class="media-submit-btn" id="ytSendBtn" type="button">ส่งขึ้นจอ</button>
+            </div>
+
+            <div class="media-viewport" id="mediaViewport">
+              <div class="media-idle">
+                วางลิงก์ <strong>YouTube</strong> หรือพิมพ์ <strong>!yt &lt;ลิงก์&gt;</strong> ในห้องคาเฟ่<br />
+                เพื่อส่งวิดีโอขึ้นจอให้ทุกคนดูพร้อมกัน หรือกด <strong>แชร์จอ</strong>
+              </div>
+            </div>
+
+            <div class="media-caption-bar hidden" id="mediaCaptionBar">
+              <span class="media-caption-title" id="mediaCaptionTitle">-</span>
+              <span class="media-caption-by" id="mediaCaptionBy">-</span>
+            </div>
           </section>
 
-          <!-- อุณหภูมิประเทศไทย (มีหิมะเกาะขอบบน) -->
+          <!-- อุณหภูมิประเทศไทย -->
           <article class="liquid-glass temp-card">
             <svg class="snow-cap" viewBox="0 0 480 20" preserveAspectRatio="none" aria-hidden="true">
               <path d="M0,10 C34,2 78,2 122,8 C170,14 218,3 272,6 C328,9 378,2 426,7 C448,9 466,5 480,10 L480,14 C454,17 424,12 392,15 C352,19 312,11 268,15 C222,18 176,12 128,15 C84,18 42,11 0,14 Z" fill="url(#snowGradBack)" />
@@ -1271,7 +1414,7 @@
             <div class="region-grid" id="regionTempGrid"></div>
           </article>
 
-          <!-- ดัชนีคุณภาพอากาศ (มีหิมะเกาะขอบบน + ค้นหาข้างบน + แสดง 2 คอลัมน์พร้อมกัน) -->
+          <!-- ดัชนีคุณภาพอากาศ (ค้นหาข้างบน + 2 คอลัมน์พร้อมกัน) -->
           <article class="liquid-glass aqi-card">
             <svg class="snow-cap" viewBox="0 0 480 20" preserveAspectRatio="none" aria-hidden="true">
               <path d="M0,10 C42,3 92,1 146,7 C198,13 246,3 302,7 C354,11 412,2 480,10 L480,14 C446,16 408,12 368,15 C322,19 278,11 232,14 C182,18 134,11 86,15 C52,17 24,12 0,14 Z" fill="url(#snowGradBack)" />
@@ -1324,9 +1467,59 @@
             </div>
           </article>
         </div>
+
+        <!-- คอลัมน์ขวา: นาฬิกาขยับมาอยู่กึ่งกลางพื้นที่ว่างฝั่งขวา (เส้นสีเหลือง) + ปฏิทินเล็กวางข้าง AQI (กรอบสีเขียว) -->
+        <div class="right-open-zone">
+          <header class="clock-hero">
+            <div class="mini-analog-clock" aria-label="นาฬิกาวงกลมมินิพื้นหลังใส">
+              <svg class="analog-svg" viewBox="0 0 120 120">
+                <circle cx="60" cy="60" r="54" fill="none" stroke="rgba(255,251,245,0.62)" stroke-width="2" />
+                <line x1="60" y1="11" x2="60" y2="19" stroke="rgba(255,251,245,0.95)" stroke-width="2.6" stroke-linecap="round" />
+                <line x1="109" y1="60" x2="101" y2="60" stroke="rgba(255,251,245,0.95)" stroke-width="2.6" stroke-linecap="round" />
+                <line x1="60" y1="109" x2="60" y2="101" stroke="rgba(255,251,245,0.95)" stroke-width="2.6" stroke-linecap="round" />
+                <line x1="11" y1="60" x2="19" y2="60" stroke="rgba(255,251,245,0.95)" stroke-width="2.6" stroke-linecap="round" />
+                <g id="analogMinorTicks"></g>
+                <line id="handHour" x1="60" y1="60" x2="60" y2="33" stroke="#FFFBF5" stroke-width="3.8" stroke-linecap="round" />
+                <line id="handMinute" x1="60" y1="60" x2="60" y2="21" stroke="rgba(255,251,245,0.95)" stroke-width="2.6" stroke-linecap="round" />
+                <line id="handSecond" x1="60" y1="69" x2="60" y2="18" stroke="#F5BE7C" stroke-width="1.6" stroke-linecap="round" />
+                <circle cx="60" cy="60" r="3.6" fill="#FFFBF5" />
+                <circle cx="60" cy="60" r="1.6" fill="#F5BE7C" />
+              </svg>
+            </div>
+
+            <div class="clock-time-wrap">
+              <span class="clock-hm" id="clockHM">--:--</span>
+              <span class="clock-sec" id="clockSec">:00</span>
+            </div>
+            <div class="clock-date" id="clockDate">กำลังโหลดเวลาประเทศไทย...</div>
+            <div class="temp-pendant-wrap">
+              <div class="temp-pendant-stem"></div>
+              <div class="temp-pendant">
+                <svg viewBox="0 0 24 24"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>
+                <span>ประเทศไทย</span>
+                <span class="temp-pendant-val" id="clockHangTemp">--°C</span>
+                <span class="temp-pendant-sep"></span>
+                <span class="temp-pendant-sub" id="clockHangAqi">AQI --</span>
+              </div>
+            </div>
+          </header>
+
+          <!-- กรอบสีเขียว: ปฏิทินเล็กวางข้างการ์ด AQI เหนือแถบห้องเสียง -->
+          <section class="liquid-glass mini-calendar" aria-label="ปฏิทินเดือนปัจจุบัน">
+            <svg class="snow-cap" viewBox="0 0 220 20" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M0,11 C16,2 40,2 62,8 C86,14 114,3 144,6 C172,9 196,2 220,10 L220,14 C202,16 184,12 162,15 C136,19 112,11 82,14 C56,17 28,11 0,14 Z" fill="url(#snowGradBack)" />
+              <path d="M0,10 C18,1 46,1 70,7 C92,12 118,2 146,5 C174,8 198,2 220,9 C216,13 206,12 198,14 C191,16 187,12 178,12 C166,12 158,17 148,14 C138,11 124,13 114,15 C104,17 98,11 86,11 C74,11 66,16 56,14 C44,12 34,15 22,12 C14,10 6,13 0,10 Z" fill="url(#snowGradMain)" />
+            </svg>
+            <div class="cal-head">
+              <span class="cal-month-title" id="calMonthTitle">เดือน</span>
+              <span class="cal-year-tag" id="calYearTag">2026</span>
+            </div>
+            <div class="cal-grid" id="calGrid"></div>
+          </section>
+        </div>
       </div>
 
-      <!-- แถบล่างสุดยาวเต็มพื้นที่ถึงแชทขวา (มีหิมะเกาะบางๆ ด้านบน) -->
+      <!-- แถบล่างสุดยาวเต็มพื้นที่ถึงแชทขวา -->
       <footer class="liquid-glass voice-strip">
         <svg class="snow-cap cap-slim" viewBox="0 0 960 16" preserveAspectRatio="none" aria-hidden="true">
           <path d="M0,8 C72,1 148,1 228,6 C312,11 404,2 492,5 C586,8 672,1 764,6 C838,10 902,2 960,8 C944,12 918,10 894,13 C864,15 836,10 802,11 C766,12 738,14 704,11 C664,8 624,13 582,13 C540,13 504,9 462,11 C416,13 378,14 338,11 C294,8 252,13 208,13 C166,13 130,9 88,11 C54,13 24,12 0,8 Z" fill="url(#snowGradMain)" />
@@ -1355,7 +1548,7 @@
       </footer>
     </section>
 
-    <!-- แถบขวาสุด: Live Feed เต็มความสูง (มีหิมะเกาะขอบบน) -->
+    <!-- แถบขวาสุด: Live Feed เต็มความสูง -->
     <aside class="live-sidebar">
       <svg class="snow-cap cap-sidebar" viewBox="0 0 390 18" preserveAspectRatio="none" aria-hidden="true">
         <path d="M0,0 L390,0 L390,8 C368,14 342,8 318,12 C292,16 268,9 240,11 C210,13 188,16 162,11 C134,6 108,14 80,13 C52,12 26,15 0,9 Z" fill="url(#snowGradMain)" />
@@ -1436,12 +1629,8 @@
         const cfg = await cfgRes.json().catch(() => ({}));
         const sdkNs = window.DiscordEmbeddedSDK;
 
-        if (!sdkNs || typeof sdkNs.DiscordSDK !== 'function' || !cfg.clientId) {
-          console.warn('[Discord Activity] ไม่พบ SDK หรือ clientId');
-          return;
-        }
+        if (!sdkNs || typeof sdkNs.DiscordSDK !== 'function' || !cfg.clientId) return;
 
-        // รองรับการแมป Google Fonts ใน Discord Developer Portal (ถ้าตั้งค่าไว้)
         if (typeof sdkNs.patchUrlMappings === 'function') {
           try {
             sdkNs.patchUrlMappings([
@@ -1453,9 +1642,7 @@
 
         discordSdkInstance = new sdkNs.DiscordSDK(cfg.clientId);
         await discordSdkInstance.ready();
-        console.log('🎮 [Discord Activity] เชื่อมต่อ Embedded App SDK พร้อมแสดงผลแล้ว!');
 
-        // หากตั้งค่า DISCORD_CLIENT_SECRET ไว้แล้ว จะช่วย Authenticate ให้อัตโนมัติแบบไม่บล็อกหน้าจอ
         if (cfg.oauthEnabled) {
           try {
             const { code } = await discordSdkInstance.commands.authorize({
@@ -1481,6 +1668,7 @@
       }
     }
     bootstrapDiscordActivity();
+
     // =========================================================================
     // 1. นาฬิกาวงกลมมินิพื้นหลังใส + นาฬิกาดิจิทัลสมมาตร + ปฏิทินเดือนล่าสุด
     // =========================================================================
@@ -1582,7 +1770,159 @@
     setInterval(updateClocksAndCalendar, 1000);
 
     // =========================================================================
-    // 2. หิมะตกแบบละมุน 3 ระยะความลึก + ตั้งค่าพื้นหลัง
+    // 2. วิดเจ็ต YouTube ซิงก์กลาง + แชร์หน้าจอบนเว็บหลัก
+    // =========================================================================
+    let localScreenStream = null;
+    let currentSharedMediaKey = '';
+
+    const mediaViewport = document.getElementById('mediaViewport');
+    const mediaCaptionBar = document.getElementById('mediaCaptionBar');
+    const mediaCaptionTitle = document.getElementById('mediaCaptionTitle');
+    const mediaCaptionBy = document.getElementById('mediaCaptionBy');
+    const screenShareBtn = document.getElementById('screenShareBtn');
+    const screenShareLabel = document.getElementById('screenShareLabel');
+    const ytUrlInput = document.getElementById('ytUrlInput');
+
+    if (IS_DISCORD_ACTIVITY) {
+      screenShareBtn.style.display = 'none';
+    }
+
+    function renderIdleMedia() {
+      mediaViewport.innerHTML =
+        '<div class="media-idle">วางลิงก์ <strong>YouTube</strong> หรือพิมพ์ <strong>!yt &lt;ลิงก์&gt;</strong> ในห้องคาเฟ่<br />เพื่อส่งวิดีโอขึ้นจอให้ทุกคนดูพร้อมกัน' +
+        (IS_DISCORD_ACTIVITY ? '' : ' หรือกด <strong>แชร์จอ</strong>') +
+        '</div>';
+      mediaCaptionBar.classList.add('hidden');
+    }
+
+    function stopLocalScreenShare(resetView = true) {
+      if (localScreenStream) {
+        localScreenStream.getTracks().forEach((t) => t.stop());
+        localScreenStream = null;
+      }
+      screenShareBtn.classList.remove('active');
+      screenShareLabel.textContent = 'แชร์จอ';
+      if (resetView && !currentSharedMediaKey) {
+        renderIdleMedia();
+      }
+    }
+
+    function applySharedMedia(media) {
+      if (localScreenStream) return;
+
+      if (!media || media.type !== 'youtube' || !media.videoId) {
+        if (currentSharedMediaKey !== '') {
+          currentSharedMediaKey = '';
+          renderIdleMedia();
+        }
+        return;
+      }
+
+      const key = `${media.videoId}:${media.startedAt || 0}`;
+      if (key === currentSharedMediaKey) return;
+      currentSharedMediaKey = key;
+
+      const elapsedSec = media.startedAt
+        ? Math.max(0, Math.floor((Date.now() - Number(media.startedAt)) / 1000))
+        : 0;
+      const startParam = elapsedSec > 3 ? `&start=${elapsedSec}` : '';
+      const embedUrl = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(media.videoId)}?autoplay=1&rel=0&modestbranding=1${startParam}`;
+
+      mediaViewport.innerHTML =
+        `<iframe src="${embedUrl}" title="YouTube Live Widget" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+      mediaCaptionTitle.textContent = media.title || 'วิดีโอ YouTube';
+      mediaCaptionBy.textContent = `ส่งโดย ${media.requestedBy || 'สมาชิกคาเฟ่'}`;
+      mediaCaptionBar.classList.remove('hidden');
+    }
+
+    async function submitYouTubeLink() {
+      const url = ytUrlInput.value.trim();
+      if (!url) return;
+
+      const btn = document.getElementById('ytSendBtn');
+      const prevText = btn.textContent;
+      btn.textContent = 'กำลังส่ง...';
+      btn.disabled = true;
+
+      try {
+        if (localScreenStream) stopLocalScreenShare(false);
+        const res = await fetch('/api/liveboard/media', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url, requestedBy: 'หน้าจอ Live Board' })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          alert(data.error || 'ส่งลิงก์ YouTube ไม่สำเร็จ กรุณาตรวจสอบลิงก์ค่ะ');
+        } else {
+          ytUrlInput.value = '';
+          applySharedMedia(data.activeMedia);
+        }
+      } catch (_) {
+        alert('เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จค่ะ');
+      } finally {
+        btn.textContent = prevText;
+        btn.disabled = false;
+      }
+    }
+
+    document.getElementById('ytSendBtn').addEventListener('click', submitYouTubeLink);
+    ytUrlInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') submitYouTubeLink();
+    });
+
+    screenShareBtn.addEventListener('click', async () => {
+      if (localScreenStream) {
+        stopLocalScreenShare(true);
+        return;
+      }
+
+      if (!navigator.mediaDevices || typeof navigator.mediaDevices.getDisplayMedia !== 'function') {
+        alert('เบราว์เซอร์นี้ไม่รองรับการแชร์หน้าจอค่ะ');
+        return;
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getDisplayMedia({
+          video: { frameRate: { ideal: 30, max: 60 } },
+          audio: true
+        });
+        localScreenStream = stream;
+        currentSharedMediaKey = '';
+
+        const videoEl = document.createElement('video');
+        videoEl.srcObject = stream;
+        videoEl.autoplay = true;
+        videoEl.playsInline = true;
+        videoEl.controls = true;
+
+        mediaViewport.innerHTML = '';
+        mediaViewport.appendChild(videoEl);
+        mediaCaptionTitle.textContent = 'กำลังแสดงหน้าจอที่แชร์บนวิดเจ็ต';
+        mediaCaptionBy.textContent = 'สตรีมจอ (Local)';
+        mediaCaptionBar.classList.remove('hidden');
+
+        screenShareBtn.classList.add('active');
+        screenShareLabel.textContent = 'หยุดแชร์';
+
+        const videoTrack = stream.getVideoTracks()[0];
+        if (videoTrack) {
+          videoTrack.addEventListener('ended', () => stopLocalScreenShare(true));
+        }
+      } catch (_) {}
+    });
+
+    document.getElementById('clearMediaBtn').addEventListener('click', async () => {
+      if (localScreenStream) {
+        stopLocalScreenShare(true);
+      }
+      currentSharedMediaKey = '';
+      renderIdleMedia();
+      await fetch('/api/liveboard/media', { method: 'DELETE' }).catch(() => null);
+    });
+
+    // =========================================================================
+    // 3. หิมะตกแบบละมุน 3 ระยะความลึก + ตั้งค่าพื้นหลัง
     // =========================================================================
     const canvas = document.getElementById('snow-canvas');
     const ctx = canvas.getContext('2d');
@@ -1698,7 +2038,7 @@
     });
 
     // =========================================================================
-    // 3. อุณหภูมิประเทศไทย + คุณภาพอากาศ 2 คอลัมน์พร้อมกัน
+    // 4. อุณหภูมิประเทศไทย + คุณภาพอากาศ 2 คอลัมน์พร้อมกัน
     // =========================================================================
     let envData = null;
     let selectedTempProv = localStorage.getItem('liveboard_temp_prov') || '';
@@ -1884,7 +2224,7 @@
     setInterval(loadEnvironment, 10 * 60 * 1000);
 
     // =========================================================================
-    // 4. Live Feed แสดงทั้งหมดเสมอ: แชทเป็นกล่องความคิด / แจ้งเตือนเป็นกล่องข้อความ
+    // 5. Live Feed แสดงทั้งหมดเสมอ: แชทกล่องความคิด / แจ้งเตือนกล่องข้อความ
     // =========================================================================
     const MAX_CLIENT_EVENTS = 50;
     let feedEvents = [];
@@ -2027,6 +2367,7 @@
         if (!data.ok) return;
 
         renderCafeSnapshot(data.cafeLive);
+        applySharedMedia(data.activeMedia || null);
 
         if (Array.isArray(data.events)) {
           const seen = new Set(feedEvents.map((e) => e.id));
@@ -2062,6 +2403,11 @@
             }
             renderFeed(true);
           }
+        } catch (_) {}
+      });
+      es.addEventListener('media_update', (e) => {
+        try {
+          applySharedMedia(JSON.parse(e.data));
         } catch (_) {}
       });
       es.addEventListener('presence_refresh', () => loadSnapshot(true));

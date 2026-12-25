@@ -2,11 +2,12 @@ const crypto = require('crypto');
 const theme = require('../config/theme');
 
 const CAFE_CHANNEL_ID = theme.discordConfig?.cafeVoiceChannelId || '995629374722297946';
-const MAX_EVENTS = 50; // เก็บย้อนหลังสูงสุด 50 รายการ
-const MAX_AGE_MS = 3 * 60 * 60 * 1000; // เก็บย้อนหลังไม่เกิน 3 ชั่วโมง
+const MAX_EVENTS = 50;
+const MAX_AGE_MS = 3 * 60 * 60 * 1000;
 
 const events = [];
 const sseClients = new Set();
+let activeMedia = null;
 
 function formatThaiTime(ts) {
   return new Date(ts).toLocaleTimeString('th-TH', {
@@ -16,6 +17,33 @@ function formatThaiTime(ts) {
     second: '2-digit',
     hour12: false
   });
+}
+
+function extractYouTubeVideoId(rawInput) {
+  const input = String(rawInput || '').trim();
+  if (!input) return '';
+  if (/^[a-zA-Z0-9_-]{11}$/.test(input)) return input;
+
+  try {
+    const parsed = new URL(input.startsWith('http') ? input : `https://${input}`);
+    const host = parsed.hostname.replace(/^www\./i, '').toLowerCase();
+
+    if (host === 'youtu.be') {
+      const seg = parsed.pathname.split('/').filter(Boolean)[0] || '';
+      return /^[a-zA-Z0-9_-]{11}$/.test(seg) ? seg : '';
+    }
+
+    if (host === 'youtube.com' || host === 'm.youtube.com' || host === 'music.youtube.com' || host === 'youtube-nocookie.com') {
+      const vParam = parsed.searchParams.get('v') || '';
+      if (/^[a-zA-Z0-9_-]{11}$/.test(vParam)) return vParam;
+
+      const pathMatch = parsed.pathname.match(/^\/(?:embed|shorts|live|v)\/([a-zA-Z0-9_-]{11})/i);
+      if (pathMatch) return pathMatch[1];
+    }
+  } catch (_) {}
+
+  const fallback = input.match(/(?:v=|youtu\.be\/|shorts\/|live\/|embed\/)([a-zA-Z0-9_-]{11})/i);
+  return fallback ? fallback[1] : '';
 }
 
 function pruneOldEvents() {
@@ -45,7 +73,7 @@ function pushEvent(entry) {
   const ts = entry.timestamp || Date.now();
   const normalized = {
     id: entry.id || `${ts}-${crypto.randomBytes(3).toString('hex')}`,
-    type: entry.type || 'chat', // 'chat' | 'ai' | 'join_order' | 'leave'
+    type: entry.type || 'chat',
     channelId: CAFE_CHANNEL_ID,
     timestamp: ts,
     timeText: formatThaiTime(ts),
@@ -121,7 +149,7 @@ function pushCafeJoinOrder({ channelId, userId, userName, avatarUrl, drinkName, 
     userName,
     avatarUrl,
     roleColor: '#8ce0b3',
-    content: `เข้าคาเฟ่และสั่งเมนูเรียบร้อย`,
+    content: 'เข้าคาเฟ่และสั่งเมนูเรียบร้อย',
     meta: {
       drinkName: drinkName || 'เมนูซิกเนเจอร์',
       sweetness: sweetness || 'หวานปกติ',
@@ -147,6 +175,35 @@ function pushCafeLeave({ channelId, userId, userName, avatarUrl, exitReason }) {
   });
 }
 
+function setSharedYouTube({ url, requestedBy = 'สมาชิกคาเฟ่', title = '' }) {
+  const videoId = extractYouTubeVideoId(url);
+  if (!videoId) return null;
+
+  const now = Date.now();
+  activeMedia = {
+    type: 'youtube',
+    videoId,
+    url: `https://www.youtube.com/watch?v=${videoId}`,
+    title: String(title || 'วิดีโอ YouTube ที่ส่งขึ้นจอ').slice(0, 120),
+    requestedBy: String(requestedBy || 'สมาชิกคาเฟ่').slice(0, 60),
+    startedAt: now,
+    updatedAt: now
+  };
+
+  broadcast('media_update', activeMedia);
+  return activeMedia;
+}
+
+function clearSharedMedia() {
+  activeMedia = null;
+  broadcast('media_update', null);
+  return true;
+}
+
+function getSharedMedia() {
+  return activeMedia;
+}
+
 function broadcastPresenceUpdate() {
   broadcast('presence_refresh', { ts: Date.now() });
 }
@@ -165,10 +222,14 @@ module.exports = {
   CAFE_CHANNEL_ID,
   MAX_EVENTS,
   MAX_AGE_MS,
+  extractYouTubeVideoId,
   pushChatMessage,
   pushAiReply,
   pushCafeJoinOrder,
   pushCafeLeave,
+  setSharedYouTube,
+  clearSharedMedia,
+  getSharedMedia,
   broadcastPresenceUpdate,
   getRecentEvents,
   addSseClient

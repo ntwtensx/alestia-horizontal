@@ -16,6 +16,24 @@ function hasCafeStaffPermission(message) {
   return perms.has(PermissionFlagsBits.ManageGuild) || perms.has(PermissionFlagsBits.Administrator);
 }
 
+async function fetchYouTubeTitleQuiet(videoId) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 3000);
+  try {
+    const res = await fetch(
+      `https://www.youtube.com/oembed?url=${encodeURIComponent(`https://www.youtube.com/watch?v=${videoId}`)}&format=json`,
+      { signal: ctrl.signal }
+    );
+    if (!res.ok) return '';
+    const data = await res.json().catch(() => ({}));
+    return String(data?.title || '').trim().slice(0, 120);
+  } catch (_) {
+    return '';
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 module.exports = {
   name: 'messageCreate',
   once: false,
@@ -27,7 +45,7 @@ module.exports = {
     const activeClient = client || message.client;
 
     // ==========================================
-    // 🍯 1. รับระดับความหวานจากสมาชิกที่กำลังรอปลดไมค์ในห้องเสียงคาเฟ่ (ลำดับสูงสุด)
+    // 🍯 1. รับระดับความหวานจากสมาชิกที่กำลังรอปลดไมค์ในห้องเสียงคาเฟ่
     // ==========================================
     if (
       message.channel.id === CAFE_CHANNEL_ID &&
@@ -41,7 +59,50 @@ module.exports = {
     }
 
     // ==========================================
-    // 🌈 2. คำสั่งจัดการเมนูพิเศษ (!cafe add / !cafe remove — เฉพาะผู้ดูแลระบบ)
+    // 📺 2. คำสั่งส่งลิงก์ YouTube ขึ้นหน้าจอ Live Board (!yt <ลิงก์> / !yt stop)
+    // ==========================================
+    if (message.channel.id === CAFE_CHANNEL_ID && /^!(?:yt|watch)(?:\s+|$)/i.test(content)) {
+      const arg = content.replace(/^!(?:yt|watch)/i, '').trim();
+      if (!arg) {
+        return message.reply('📺 พิมพ์ `!yt <ลิงก์ YouTube>` เพื่อส่งวิดีโอขึ้นหน้าจอ Live Board หรือ `!yt stop` เพื่อปิดค่ะ');
+      }
+
+      if (/^(?:stop|off|clear|ปิด)$/i.test(arg)) {
+        liveBoardHub.clearSharedMedia();
+        const doneMsg = await message.reply('📺 ปิดวิดีโอบนหน้าจอ Live Board เรียบร้อยแล้วค่ะ').catch(() => null);
+        if (doneMsg) setTimeout(() => doneMsg.delete().catch(() => null), 6000);
+        return;
+      }
+
+      const videoId = liveBoardHub.extractYouTubeVideoId(arg);
+      if (!videoId) {
+        return message.reply('⚠️ ไม่พบรหัสวิดีโอในลิงก์ YouTube นี้ค่ะ ลองส่งลิงก์เต็มจาก YouTube อีกครั้งนะคะ');
+      }
+
+      const userDoc = await UserDB.findOne({ discordId: message.author.id })
+        .select('nickname')
+        .lean()
+        .catch(() => null);
+      const cleanNick = (userDoc?.nickname || '').trim().replace(/^คุณ\s*/, '');
+      const requester = cleanNick
+        ? `คุณ${cleanNick}`
+        : message.member?.displayName || message.author.displayName || message.author.username;
+
+      const title = (await fetchYouTubeTitleQuiet(videoId)) || 'วิดีโอ YouTube';
+      liveBoardHub.setSharedYouTube({ url: arg, requestedBy: requester, title });
+
+      const okMsg = await message
+        .reply({
+          content: `📺 ส่ง **${title}** ขึ้นจอ Live Board โดย ${requester} เรียบร้อยแล้วค่ะ~✦`,
+          allowedMentions: { repliedUser: true, parse: [] }
+        })
+        .catch(() => null);
+      if (okMsg) setTimeout(() => okMsg.delete().catch(() => null), 7000);
+      return;
+    }
+
+    // ==========================================
+    // 🌈 3. คำสั่งจัดการเมนูพิเศษ (!cafe add / !cafe remove — เฉพาะผู้ดูแลระบบ)
     // ==========================================
     if (/^!cafe(?:\s+|$)/i.test(content)) {
       if (!hasCafeStaffPermission(message)) {
@@ -75,7 +136,7 @@ module.exports = {
     }
 
     // ==========================================
-    // 💬 3. ส่งข้อความแชทสดจากห้องคาเฟ่ (995629374722297946) ขึ้น Live Board
+    // 💬 4. ส่งข้อความแชทสดจากห้องคาเฟ่ (995629374722297946) ขึ้น Live Board
     // ==========================================
     if (message.channel.id === CAFE_CHANNEL_ID) {
       const userDoc = await UserDB.findOne({ discordId: message.author.id })
@@ -91,7 +152,7 @@ module.exports = {
     }
 
     // ==========================================
-    // ✨ 4. ระบบ AI บาริสต้าอเลสเทีย (ทำงานเฉพาะข้อความที่ขึ้นต้นด้วย "อเลสเทีย")
+    // ✨ 5. ระบบ AI บาริสต้าอเลสเทีย (ทำงานเฉพาะข้อความที่ขึ้นต้นด้วย "อเลสเทีย")
     // ==========================================
     if (content) {
       const aiMatch = content.match(ALESTIA_TRIGGER_REGEX);

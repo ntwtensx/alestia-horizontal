@@ -7,7 +7,7 @@ const theme = require('../../config/theme');
 
 const { guildId: TARGET_GUILD_ID, cafeVoiceChannelId: CAFE_CHANNEL_ID } = theme.discordConfig;
 
-const ENV_CACHE_TTL_MS = 15 * 60 * 1000; // อัปเดตสภาพอากาศและ AQI ทุก 15 นาที
+const ENV_CACHE_TTL_MS = 15 * 60 * 1000;
 let envCache = { data: null, updatedAt: 0 };
 let envInFlight = null;
 
@@ -42,6 +42,16 @@ async function fetchJsonTimeout(url, timeoutMs = 12000) {
     return await res.json();
   } finally {
     clearTimeout(timer);
+  }
+}
+
+async function fetchYouTubeTitle(videoId) {
+  try {
+    const url = `https://www.youtube.com/oembed?url=${encodeURIComponent(`https://www.youtube.com/watch?v=${videoId}`)}&format=json`;
+    const data = await fetchJsonTimeout(url, 3500);
+    return String(data?.title || '').trim().slice(0, 120);
+  } catch (_) {
+    return '';
   }
 }
 
@@ -113,13 +123,11 @@ async function getThailandEnvironmentData() {
 
       const all = [...part1, ...part2];
 
-      // จัดอันดับ AQI จากค่าฝุ่น/ดัชนีสูงสุด -> ต่ำสุด (อันดับ 1 = ค่าอากาศสูงสุดในประเทศ)
       const rankedHigh = [...all].sort((a, b) => (b.usAqi - a.usAqi) || (b.pm25 - a.pm25));
       rankedHigh.forEach((p, idx) => {
         p.aqiRankHigh = idx + 1;
       });
 
-      // จัดอันดับอากาศสะอาดสุด (อันดับ 1 = อากาศดีที่สุด)
       const rankedClean = [...all].sort((a, b) => (a.usAqi - b.usAqi) || (a.pm25 - b.pm25));
       rankedClean.forEach((p, idx) => {
         p.aqiRankClean = idx + 1;
@@ -239,7 +247,7 @@ async function buildVoiceAndSessionSnapshot(client) {
   };
 }
 
-// 1. ข้อมูลสภาพอากาศและคุณภาพอากาศ 77 จังหวัด
+// 1. สภาพอากาศและ AQI 77 จังหวัด
 router.get('/environment', async (req, res) => {
   try {
     const data = await getThailandEnvironmentData();
@@ -250,7 +258,7 @@ router.get('/environment', async (req, res) => {
   }
 });
 
-// 2. ข้อมูลเริ่มต้นของ Live Chat + สถานะห้องเสียงคาเฟ่
+// 2. ข้อมูลเริ่มต้นของ Live Chat + สถานะห้องเสียง + คลิป YouTube ที่กำลังเปิดร่วมกัน
 router.get('/snapshot', async (req, res) => {
   try {
     res.set('Cache-Control', 'no-store');
@@ -265,6 +273,7 @@ router.get('/snapshot', async (req, res) => {
         maxHours: Math.round(liveBoardHub.MAX_AGE_MS / (60 * 60 * 1000))
       },
       cafeLive,
+      activeMedia: liveBoardHub.getSharedMedia(),
       events: liveBoardHub.getRecentEvents()
     });
   } catch (err) {
@@ -272,7 +281,28 @@ router.get('/snapshot', async (req, res) => {
   }
 });
 
-// 3. สตรีมเหตุการณ์สดผ่าน Server-Sent Events (SSE)
+// 3. ส่งลิงก์ YouTube ขึ้นวิดเจ็ตกลางบน Live Board ให้ทุกคนดูพร้อมกัน
+router.post('/media', async (req, res) => {
+  const url = String(req.body?.url || '').trim();
+  const requestedBy = String(req.body?.requestedBy || 'สมาชิกหน้าเว็บ').trim().slice(0, 60);
+  const videoId = liveBoardHub.extractYouTubeVideoId(url);
+
+  if (!videoId) {
+    return res.status(400).json({ ok: false, error: 'กรุณาวางลิงก์ YouTube ที่ถูกต้องค่ะ' });
+  }
+
+  const title = (await fetchYouTubeTitle(videoId)) || 'วิดีโอ YouTube';
+  const media = liveBoardHub.setSharedYouTube({ url, requestedBy, title });
+  return res.json({ ok: true, activeMedia: media });
+});
+
+// 4. ปิดวิดีโอ YouTube บนหน้าจอ Live Board
+router.delete('/media', (req, res) => {
+  liveBoardHub.clearSharedMedia();
+  return res.json({ ok: true, activeMedia: null });
+});
+
+// 5. สตรีมเหตุการณ์สดผ่าน SSE
 router.get('/stream', (req, res) => {
   res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
   res.setHeader('Cache-Control', 'no-cache, no-transform');
