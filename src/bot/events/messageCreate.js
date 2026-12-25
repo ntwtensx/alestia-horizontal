@@ -3,6 +3,8 @@ const priceCatalog = require('../../utils/menuPriceCatalog');
 const memory = require('../../utils/sharedMemory');
 const voiceTracker = require('../modules/voiceTracker');
 const aiBarista = require('../modules/aiBarista');
+const liveBoardHub = require('../../utils/liveBoardHub');
+const UserDB = require('../../models/User');
 const theme = require('../../config/theme');
 
 const CAFE_CHANNEL_ID = theme.discordConfig?.cafeVoiceChannelId || '995629374722297946';
@@ -20,7 +22,8 @@ module.exports = {
   async execute(message, client) {
     if (!message || message.author?.bot) return;
     const content = String(message.content || '').trim();
-    if (!content) return;
+    const hasImageAttachment = Boolean(message.attachments?.size);
+    if (!content && !hasImageAttachment) return;
     const activeClient = client || message.client;
 
     // ==========================================
@@ -30,6 +33,7 @@ module.exports = {
       message.channel.id === CAFE_CHANNEL_ID &&
       memory.pendingOrders &&
       memory.pendingOrders.has(message.author.id) &&
+      content &&
       !content.startsWith('!')
     ) {
       await voiceTracker.confirmMemberSweetness(message.author.id, content, activeClient, message);
@@ -71,12 +75,30 @@ module.exports = {
     }
 
     // ==========================================
-    // ✨ 3. ระบบ AI บาริสต้าอเลสเทีย (ทำงานเฉพาะข้อความที่ขึ้นต้นด้วย "อเลสเทีย")
+    // 💬 3. ส่งข้อความแชทสดจากห้องคาเฟ่ (995629374722297946) ขึ้น Live Board
     // ==========================================
-    const aiMatch = content.match(ALESTIA_TRIGGER_REGEX);
-    if (aiMatch) {
-      const prompt = (aiMatch[1] || '').trim();
-      await aiBarista.handleAlestiaChat(message, prompt);
+    if (message.channel.id === CAFE_CHANNEL_ID) {
+      const userDoc = await UserDB.findOne({ discordId: message.author.id })
+        .select('nickname')
+        .lean()
+        .catch(() => null);
+      const cleanNick = (userDoc?.nickname || '').trim().replace(/^คุณ\s*/, '');
+      const liveDisplayName = cleanNick
+        ? `คุณ${cleanNick}`
+        : message.member?.displayName || message.author.displayName || message.author.username;
+
+      liveBoardHub.pushChatMessage(message, liveDisplayName);
+    }
+
+    // ==========================================
+    // ✨ 4. ระบบ AI บาริสต้าอเลสเทีย (ทำงานเฉพาะข้อความที่ขึ้นต้นด้วย "อเลสเทีย")
+    // ==========================================
+    if (content) {
+      const aiMatch = content.match(ALESTIA_TRIGGER_REGEX);
+      if (aiMatch) {
+        const prompt = (aiMatch[1] || '').trim();
+        await aiBarista.handleAlestiaChat(message, prompt);
+      }
     }
   }
 };

@@ -2,6 +2,7 @@ const UserDB = require('../../models/User');
 const memory = require('../../utils/sharedMemory');
 const priceCatalog = require('../../utils/menuPriceCatalog');
 const theme = require('../../config/theme');
+const liveBoardHub = require('../../utils/liveBoardHub');
 
 const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
 const PRIMARY_MODEL = (process.env.GEMINI_MODEL || 'gemini-3.8-flash').trim();
@@ -363,6 +364,15 @@ async function handleAlestiaChat(message, rawPrompt) {
     replyText = replyText.replace(/\bAlestia\b/gi, 'อเลสเทีย');
 
     saveUserHistory(userId, promptText, replyText);
+
+    if (message.channel?.id === liveBoardHub.CAFE_CHANNEL_ID) {
+      liveBoardHub.pushAiReply({
+        channelId: message.channel.id,
+        replyToName: displayName,
+        content: replyText,
+        botUser: message.client?.user
+      });
+    }
 
     const chunks = splitDiscordMessage(replyText);
     for (let i = 0; i < chunks.length; i++) {

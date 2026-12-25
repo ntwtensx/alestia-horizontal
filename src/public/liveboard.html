@@ -1,0 +1,1506 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Horizontal Winter Feast — Live Board ☕❄️</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-custom-url: url('/assets/winter-bg.jpg');
+      --glass-bg: rgba(15, 22, 38, 0.56);
+      --glass-bg-strong: rgba(12, 18, 32, 0.72);
+      --glass-border: rgba(255, 236, 214, 0.16);
+      --glass-highlight: rgba(255, 255, 255, 0.08);
+      --warm-amber: #f5b971;
+      --warm-cocoa: #e29578;
+      --warm-rose: #ffb7c5;
+      --frost-blue: #9fd3f6;
+      --frost-mint: #7ee3c3;
+      --text-main: #f8f4ee;
+      --text-soft: rgba(244, 236, 226, 0.76);
+      --text-muted: rgba(218, 225, 240, 0.55);
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      font-family: 'Prompt', system-ui, -apple-system, sans-serif;
+      color: var(--text-main);
+      background: #0b1220;
+      overflow: hidden;
+    }
+
+    /* ชั้นพื้นหลัง Winter Feast + ช่องใส่ภาพพื้นหลังเอง */
+    .bg-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 18% 85%, rgba(245, 165, 92, 0.28), transparent 46%),
+        radial-gradient(circle at 82% 16%, rgba(125, 188, 245, 0.22), transparent 44%),
+        radial-gradient(circle at 52% 48%, rgba(62, 43, 76, 0.36), transparent 62%),
+        linear-gradient(155deg, #0b1324 0%, #151b33 48%, #241926 100%);
+    }
+
+    .bg-custom-image {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      background-image: var(--bg-custom-url);
+      background-size: cover;
+      background-position: center;
+      opacity: 0.45;
+      transition: opacity 0.4s ease;
+    }
+
+    .bg-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      background:
+        radial-gradient(circle at 50% 50%, rgba(10, 14, 26, 0.14) 20%, rgba(7, 11, 20, 0.72) 100%),
+        linear-gradient(180deg, rgba(10, 14, 26, 0.35) 0%, rgba(16, 12, 22, 0.52) 100%);
+      pointer-events: none;
+    }
+
+    /* แสงไฟอุ่นสไตล์เทศกาลฤดูหนาว (Cozy Bokeh) */
+    .cozy-lights {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .bokeh {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(26px);
+      opacity: 0.25;
+      animation: floatGlow 10s ease-in-out infinite alternate;
+    }
+    .bokeh.b1 { width: 220px; height: 220px; background: #f6b26b; bottom: -40px; left: 6%; }
+    .bokeh.b2 { width: 180px; height: 180px; background: #ff9a9e; top: 8%; left: 32%; animation-delay: -3s; }
+    .bokeh.b3 { width: 260px; height: 260px; background: #89c4f4; top: -60px; right: 30%; animation-delay: -6s; }
+    @keyframes floatGlow {
+      from { transform: translateY(0) scale(1); opacity: 0.22; }
+      to { transform: translateY(-18px) scale(1.08); opacity: 0.34; }
+    }
+
+    /* แคนวาสหิมะตก */
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    /* โครงสร้างหลักแบบ Lo-Fi Stream Dashboard */
+    .dashboard-shell {
+      position: relative;
+      z-index: 4;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 400px;
+      gap: 18px;
+      height: 100vh;
+      padding: 18px;
+    }
+
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px) saturate(135%);
+      -webkit-backdrop-filter: blur(18px) saturate(135%);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      box-shadow:
+        0 14px 36px rgba(0, 0, 0, 0.36),
+        inset 0 1px 0 var(--glass-highlight);
+    }
+
+    /* ฝั่งซ้าย: เวทีหลักและ Widgets */
+    .main-stage {
+      display: grid;
+      grid-template-rows: auto auto minmax(0, 1fr) auto;
+      gap: 16px;
+      min-height: 0;
+    }
+
+    /* แถบบน Lo-Fi Status Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 18px;
+      border-radius: 18px;
+    }
+    .brand-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .live-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #4ade80;
+      box-shadow: 0 0 12px #4ade80;
+      animation: pulseLive 1.8s infinite;
+      flex-shrink: 0;
+    }
+    .live-dot.offline { background: #f87171; box-shadow: 0 0 10px #f87171; animation: none; }
+    @keyframes pulseLive {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.25); }
+    }
+    .brand-title {
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .season-badge {
+      font-size: 0.72rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(245, 185, 113, 0.24), rgba(159, 211, 246, 0.22));
+      border: 1px solid rgba(255, 224, 185, 0.28);
+      color: #ffe8cc;
+      white-space: nowrap;
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .ctrl-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 236, 214, 0.18);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.78rem;
+      padding: 6px 11px;
+      border-radius: 10px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .ctrl-btn:hover {
+      background: rgba(245, 185, 113, 0.2);
+      border-color: rgba(245, 185, 113, 0.45);
+    }
+
+    /* Widget นาฬิกาขนาดใหญ่ */
+    .clock-hero {
+      padding: 20px 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 88% 20%, rgba(245, 185, 113, 0.14), transparent 52%),
+        var(--glass-bg);
+    }
+    .clock-left { display: flex; flex-direction: column; gap: 4px; }
+    .clock-eyebrow {
+      font-size: 0.8rem;
+      color: var(--warm-amber);
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .clock-digits {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: clamp(2.8rem, 5.2vw, 4.75rem);
+      font-weight: 700;
+      line-height: 1.04;
+      letter-spacing: -1.5px;
+      font-variant-numeric: tabular-nums;
+      background: linear-gradient(180deg, #fffdf9 10%, #f9dec1 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 8px 30px rgba(245, 185, 113, 0.16);
+    }
+    .clock-seconds {
+      font-size: 0.46em;
+      opacity: 0.78;
+      margin-left: 4px;
+    }
+    .clock-date {
+      font-size: clamp(1rem, 1.45vw, 1.24rem);
+      font-weight: 500;
+      color: var(--text-soft);
+      margin-top: 2px;
+    }
+    .clock-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+      text-align: right;
+    }
+    .cozy-mood-box {
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 236, 214, 0.12);
+    }
+    .cozy-mood-title {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #ffe3c2;
+    }
+    .cozy-mood-sub {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* แถวกลาง: Widget อุณหภูมิ + Widget คุณภาพอากาศ */
+    .widgets-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      min-height: 0;
+    }
+    .widget-card {
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 0;
+      overflow-y: auto;
+    }
+    .widget-card::-webkit-scrollbar,
+    .chat-stream::-webkit-scrollbar { width: 5px; }
+    .widget-card::-webkit-scrollbar-thumb,
+    .chat-stream::-webkit-scrollbar-thumb {
+      background: rgba(255, 236, 214, 0.22);
+      border-radius: 99px;
+    }
+
+    .widget-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .widget-title {
+      font-size: 0.94rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: #fff6ec;
+    }
+    .widget-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    /* แถบค้นหาจังหวัดแยกอิสระในแต่ละ Widget */
+    .province-search-wrap {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .province-input {
+      flex: 1;
+      min-width: 0;
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 236, 214, 0.18);
+      background: rgba(8, 12, 24, 0.56);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.8rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .province-input:focus {
+      border-color: var(--warm-amber);
+    }
+    .province-input::placeholder { color: var(--text-muted); }
+    .clear-mini-btn {
+      padding: 7px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-soft);
+      font-size: 0.75rem;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .clear-mini-btn:hover { background: rgba(248, 113, 113, 0.22); color: #fff; }
+
+    /* กล่องภาพรวมประเทศไทย (อุณหภูมิ) */
+    .overview-hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 236, 214, 0.11);
+    }
+    .big-metric {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 2.15rem;
+      font-weight: 700;
+      color: #ffe3b8;
+      line-height: 1;
+    }
+    .metric-label { font-size: 0.74rem; color: var(--text-soft); margin-top: 4px; }
+    .extremes-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.75rem;
+      color: var(--text-soft);
+      text-align: right;
+    }
+
+    .region-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+    }
+    .region-chip {
+      padding: 7px 9px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+    }
+    .region-chip strong {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--frost-blue);
+    }
+
+    /* การ์ดจังหวัดที่เลือกค้นหาแยก */
+    .selected-province-box {
+      padding: 11px 13px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, rgba(245, 185, 113, 0.16), rgba(159, 211, 246, 0.12));
+      border: 1px solid rgba(245, 185, 113, 0.36);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .selected-province-box.hidden { display: none; }
+    .sp-name { font-size: 0.9rem; font-weight: 600; color: #fff4e4; }
+    .sp-meta { font-size: 0.73rem; color: var(--text-soft); margin-top: 2px; }
+    .sp-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: #fff;
+      text-align: right;
+    }
+
+    /* Widget อันดับคุณภาพอากาศ (AQI) */
+    .aqi-tabs {
+      display: flex;
+      gap: 6px;
+    }
+    .aqi-tab {
+      flex: 1;
+      padding: 5px 8px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-soft);
+      font-family: inherit;
+      font-size: 0.73rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .aqi-tab.active {
+      background: rgba(245, 185, 113, 0.22);
+      border-color: rgba(245, 185, 113, 0.48);
+      color: #fff;
+      font-weight: 500;
+    }
+
+    .aqi-rank-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .aqi-row {
+      display: grid;
+      grid-template-columns: 30px minmax(0, 1fr) auto auto;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: background 0.18s;
+    }
+    .aqi-row:hover { background: rgba(255, 255, 255, 0.1); }
+    .rank-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 0.74rem;
+      color: var(--warm-amber);
+    }
+    .aqi-prov-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .aqi-pm {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+    .aqi-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      color: #0b1220;
+      min-width: 52px;
+      text-align: center;
+    }
+
+    /* แถบล่าง: สถานะห้องเสียงคาเฟ่สด + ยอดขายรอบปัจจุบัน */
+    .cafe-footer-strip {
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .voice-stage {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+    .voice-avatars {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 2px 0;
+    }
+    .voice-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px 4px 4px;
+      border-radius: 999px;
+      background: rgba(126, 227, 195, 0.14);
+      border: 1px solid rgba(126, 227, 195, 0.3);
+      font-size: 0.76rem;
+      white-space: nowrap;
+    }
+    .voice-chip img {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+    .session-stats {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.8rem;
+      color: var(--text-soft);
+    }
+    .session-stats strong {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--warm-amber);
+    }
+
+    /* แถบขวาสุดเต็มความสูง: Live Chat & Event Feed */
+    .chat-sidebar {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      height: 100%;
+      background: var(--glass-bg-strong);
+      overflow: hidden;
+    }
+    .chat-header {
+      padding: 15px 16px 12px;
+      border-bottom: 1px solid var(--glass-border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .chat-header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .chat-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .channel-pill {
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-soft);
+    }
+    .chat-filters {
+      display: flex;
+      gap: 6px;
+    }
+    .filter-chip {
+      flex: 1;
+      padding: 5px 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-soft);
+      font-family: inherit;
+      font-size: 0.72rem;
+      cursor: pointer;
+    }
+    .filter-chip.active {
+      background: rgba(245, 185, 113, 0.22);
+      border-color: rgba(245, 185, 113, 0.45);
+      color: #fff;
+    }
+
+    .chat-stream {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .empty-feed {
+      margin: auto;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      padding: 20px;
+      line-height: 1.6;
+    }
+
+    /* รูปแบบรายการใน Live Feed แยกตามประเภทพร้อมไทม์สแตมป์ */
+    .feed-item {
+      animation: slideInFeed 0.28s ease-out;
+      border-radius: 14px;
+      padding: 10px 12px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.045);
+    }
+    @keyframes slideInFeed {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .feed-item.type-join_order {
+      background: linear-gradient(135deg, rgba(126, 227, 195, 0.14), rgba(245, 185, 113, 0.12));
+      border-color: rgba(126, 227, 195, 0.34);
+    }
+    .feed-item.type-leave {
+      background: rgba(148, 163, 184, 0.1);
+      border-color: rgba(148, 163, 184, 0.24);
+      padding: 8px 11px;
+    }
+    .feed-item.type-ai {
+      background: linear-gradient(135deg, rgba(255, 183, 197, 0.16), rgba(245, 185, 113, 0.14));
+      border-color: rgba(255, 183, 197, 0.38);
+    }
+
+    .feed-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+    .feed-user {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .feed-avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      object-fit: cover;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    .feed-name {
+      font-size: 0.82rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .feed-badge {
+      font-size: 0.65rem;
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+    .badge-ai { background: rgba(255, 183, 197, 0.25); color: #ffd4df; border: 1px solid rgba(255, 183, 197, 0.4); }
+    .badge-join { background: rgba(126, 227, 195, 0.22); color: #b7f7e0; }
+    .badge-leave { background: rgba(148, 163, 184, 0.25); color: #dbe5f3; }
+
+    .feed-time {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+    .feed-body {
+      font-size: 0.82rem;
+      line-height: 1.5;
+      color: #f3eee8;
+      word-break: break-word;
+      white-space: pre-wrap;
+    }
+    .feed-reply-note {
+      font-size: 0.7rem;
+      color: #ffd7c2;
+      margin-bottom: 3px;
+    }
+    .order-card-detail {
+      margin-top: 4px;
+      font-size: 0.78rem;
+      color: #ffefd9;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .order-price-tag {
+      display: inline-block;
+      margin-top: 4px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--warm-amber);
+      font-weight: 700;
+    }
+    .dc-emoji {
+      width: 1.25em;
+      height: 1.25em;
+      vertical-align: -0.25em;
+      object-fit: contain;
+    }
+    .feed-img {
+      margin-top: 6px;
+      max-width: 100%;
+      max-height: 160px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .chat-footer {
+      padding: 9px 14px;
+      border-top: 1px solid var(--glass-border);
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* โมดอลตั้งค่ารูปพื้นหลังเอง */
+    .bg-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      background: rgba(5, 8, 16, 0.65);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .bg-modal-backdrop.open { display: flex; }
+    .bg-modal {
+      width: 100%;
+      max-width: 440px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .bg-modal h3 { font-size: 1rem; color: #ffe8cc; }
+    .bg-modal p { font-size: 0.78rem; color: var(--text-soft); line-height: 1.5; }
+
+    /* Responsive สำหรับจอเล็ก/แท็บเล็ต */
+    @media (max-width: 1080px) {
+      html, body { overflow: auto; height: auto; }
+      .dashboard-shell {
+        grid-template-columns: 1fr;
+        height: auto;
+      }
+      .widgets-grid { grid-template-columns: 1fr; }
+      .chat-sidebar { height: 560px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-stage"></div>
+  <div class="bg-custom-image" id="bgCustomLayer"></div>
+  <div class="bg-vignette"></div>
+  <div class="cozy-lights">
+    <div class="bokeh b1"></div>
+    <div class="bokeh b2"></div>
+    <div class="bokeh b3"></div>
+  </div>
+  <canvas id="snow-canvas"></canvas>
+
+  <main class="dashboard-shell">
+    <!-- ฝั่งซ้าย: Lo-Fi Stream Widgets -->
+    <section class="main-stage">
+      <!-- Top Bar -->
+      <header class="glass-card topbar">
+        <div class="brand-pill">
+          <span class="live-dot" id="sseDot"></span>
+          <span class="brand-title">Horizontal Cafe • Live Board</span>
+          <span class="season-badge">❄️ Winter Feast Cozy</span>
+        </div>
+        <div class="topbar-actions">
+          <button class="ctrl-btn" id="snowToggleBtn" type="button">❄️ หิมะ: กลาง</button>
+          <button class="ctrl-btn" id="bgConfigBtn" type="button">🖼️ พื้นหลัง</button>
+          <a class="ctrl-btn" href="/">🧾 บอร์ดใบเสร็จ</a>
+          <a class="ctrl-btn" href="/menu">📖 สมุดเมนู</a>
+        </div>
+      </header>
+
+      <!-- Hero Widget: นาฬิกาประเทศไทยขนาดใหญ่ -->
+      <section class="glass-card clock-hero">
+        <div class="clock-left">
+          <div class="clock-eyebrow">
+            <span>🇹🇭 THAILAND STANDARD TIME (GMT+7)</span>
+          </div>
+          <div class="clock-digits" id="clockDigits">--:--<span class="clock-seconds">--</span></div>
+          <div class="clock-date" id="clockDate">กำลังโหลดเวลาประเทศไทย...</div>
+        </div>
+        <div class="clock-right">
+          <div class="cozy-mood-box">
+            <div class="cozy-mood-title" id="cozyMoodTitle">☕ Winter Feast Ambience</div>
+            <div class="cozy-mood-sub" id="cozyMoodSub">หิมะโปรยเบาๆ กับเครื่องดื่มอุ่นๆ ที่ Horizontal</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Middle Row: อุณหภูมิประเทศไทย + คุณภาพอากาศอันดับประเทศไทย -->
+      <section class="widgets-grid">
+        <!-- Widget 1: อุณหภูมิประเทศไทย -->
+        <article class="glass-card widget-card">
+          <div class="widget-head">
+            <div class="widget-title">🌡️ อุณหภูมิประเทศไทย</div>
+            <span class="widget-sub" id="weatherUpdated">กำลังอัปเดต...</span>
+          </div>
+
+          <div class="province-search-wrap">
+            <input
+              type="text"
+              class="province-input"
+              id="tempProvinceInput"
+              list="thProvinceList"
+              placeholder="🔍 ค้นหาจังหวัดเพื่อแสดงอุณหภูมิแยก (77 จังหวัด)..."
+              autocomplete="off"
+            />
+            <button class="clear-mini-btn" id="clearTempProvince" type="button" title="ล้างจังหวัดที่เลือก">ล้าง</button>
+          </div>
+
+          <div class="selected-province-box hidden" id="selectedTempCard">
+            <div>
+              <div class="sp-name" id="spTempName">-</div>
+              <div class="sp-meta" id="spTempMeta">-</div>
+            </div>
+            <div class="sp-value" id="spTempVal">--°C</div>
+          </div>
+
+          <div class="overview-hero">
+            <div>
+              <div class="big-metric" id="thAvgTemp">--°C</div>
+              <div class="metric-label">ค่าเฉลี่ยรวม 77 จังหวัดทั่วไทย</div>
+            </div>
+            <div class="extremes-list" id="thTempExtremes">
+              <span>❄️ เย็นสุด: --</span>
+              <span>🔥 ร้อนสุด: --</span>
+            </div>
+          </div>
+
+          <div class="region-grid" id="regionTempGrid"></div>
+        </article>
+
+        <!-- Widget 2: คุณภาพอากาศ (AQI / PM2.5) อันดับในประเทศไทย -->
+        <article class="glass-card widget-card">
+          <div class="widget-head">
+            <div class="widget-title">🍃 ดัชนีคุณภาพอากาศ (AQI)</div>
+            <span class="widget-sub" id="thAvgAqiLabel">เฉลี่ยไทย: --</span>
+          </div>
+
+          <div class="province-search-wrap">
+            <input
+              type="text"
+              class="province-input"
+              id="aqiProvinceInput"
+              list="thProvinceList"
+              placeholder="🔍 ค้นหาจังหวัดเพื่อดูอันดับ AQI แยก (77 จังหวัด)..."
+              autocomplete="off"
+            />
+            <button class="clear-mini-btn" id="clearAqiProvince" type="button" title="ล้างจังหวัดที่เลือก">ล้าง</button>
+          </div>
+
+          <div class="selected-province-box hidden" id="selectedAqiCard">
+            <div>
+              <div class="sp-name" id="spAqiName">-</div>
+              <div class="sp-meta" id="spAqiMeta">-</div>
+            </div>
+            <div class="sp-value" id="spAqiVal">--</div>
+          </div>
+
+          <div class="aqi-tabs">
+            <button class="aqi-tab active" data-mode="high" type="button">🔥 Top ค่าฝุ่นสูงสุดในไทย</button>
+            <button class="aqi-tab" data-mode="clean" type="button">🌿 Top อากาศดีที่สุดในไทย</button>
+          </div>
+
+          <div class="aqi-rank-list" id="aqiRankList">
+            <div class="widget-sub">กำลังโหลดอันดับคุณภาพอากาศทั่วประเทศไทย...</div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Bottom Strip: สถานะห้องเสียงคาเฟ่สด -->
+      <footer class="glass-card cafe-footer-strip">
+        <div class="voice-stage">
+          <span class="season-badge" id="voiceCountBadge">🎧 ห้องคาเฟ่: 0 คน</span>
+          <div class="voice-avatars" id="voiceAvatars">
+            <span class="widget-sub">ยังไม่มีสมาชิกนั่งอยู่ในห้องเสียงคาเฟ่ตอนนี้</span>
+          </div>
+        </div>
+        <div class="session-stats">
+          <span>ออเดอร์รอบนี้ <strong id="sessionOrders">0</strong> แก้ว</span>
+          <span>ยอดขายรอบนี้ <strong id="sessionRevenue">0</strong> เหรียญ</span>
+        </div>
+      </footer>
+    </section>
+
+    <!-- ฝั่งขวาสุดเต็มแถบ: Live Chat & แจ้งเตือนเข้า-ออกห้องคาเฟ่ -->
+    <aside class="glass-card chat-sidebar">
+      <div class="chat-header">
+        <div class="chat-header-top">
+          <div class="chat-title">💬 Live Chat & Cafe Feed</div>
+          <span class="channel-pill" id="cafeChannelPill">☕ คาเฟ่</span>
+        </div>
+        <div class="chat-filters">
+          <button class="filter-chip active" data-filter="all" type="button">ทั้งหมด</button>
+          <button class="filter-chip" data-filter="chat" type="button">แชท & AI</button>
+          <button class="filter-chip" data-filter="activity" type="button">เข้า-ออกร้าน</button>
+        </div>
+      </div>
+
+      <div class="chat-stream" id="chatStream">
+        <div class="empty-feed">
+          ❄️ กำลังเชื่อมต่อ Live Feed ห้องคาเฟ่...<br />
+          แชท, คำถาม-ตอบ AI อเลสเทีย และการเข้า-ออกร้านจะเด้งขึ้นที่นี่แบบเรียลไทม์
+        </div>
+      </div>
+
+      <div class="chat-footer">
+        <span id="feedStatusText">ห้อง 995629374722297946</span>
+        <span id="feedRetentionText">ย้อนหลังสูงสุด 50 รายการ</span>
+      </div>
+    </aside>
+  </main>
+
+  <datalist id="thProvinceList"></datalist>
+
+  <!-- โมดอลปรับพื้นหลังเอง -->
+  <div class="bg-modal-backdrop" id="bgModalBackdrop">
+    <div class="glass-card bg-modal">
+      <h3>🖼️ ตั้งค่าภาพพื้นหลัง Live Board</h3>
+      <p>
+        วาง URL รูปภาพ/GIF ฤดูหนาวที่ต้องการ (หรือนำไฟล์ภาพชื่อ <code>winter-bg.jpg</code> ไปวางไว้ในโฟลเดอร์ <code>src/public/assets/</code>) โดยเอฟเฟกต์หิมะตกจะยังคงซ้อนอยู่ด้านหน้าอัตโนมัติ
+      </p>
+      <input type="url" class="province-input" id="customBgUrlInput" placeholder="https://example.com/cozy-winter.gif (ว่าง = ใช้ค่าเริ่มต้น)" />
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button class="ctrl-btn" id="resetBgBtn" type="button">รีเซ็ตค่าเดิม</button>
+        <button class="ctrl-btn" id="closeBgBtn" type="button">ปิด</button>
+        <button class="ctrl-btn" id="saveBgBtn" type="button" style="background:rgba(245,185,113,0.28);">บันทึกพื้นหลัง</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. นาฬิกาเวลาประเทศไทย (วัน วันที่ เดือน ปี ค.ศ.)
+    // =========================================================================
+    const TH_DAYS = ['วันอาทิตย์', 'วันจันทร์', 'วันอังคาร', 'วันพุธ', 'วันพฤหัสบดี', 'วันศุกร์', 'วันเสาร์'];
+    const TH_MONTHS = [
+      'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
+      'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
+    ];
+
+    function updateThailandClock() {
+      const now = new Date();
+      const parts = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Bangkok',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        weekday: 'short',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false
+      }).formatToParts(now);
+
+      const map = Object.fromEntries(parts.map((p) => [p.type, p.value]));
+      const wkIndexMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+      const dayName = TH_DAYS[wkIndexMap[map.weekday] ?? 0];
+      const dayNum = Number(map.day);
+      const monthName = TH_MONTHS[Number(map.month) - 1] || '';
+      const yearCE = Number(map.year);
+      const hour = Number(map.hour);
+
+      document.getElementById('clockDigits').innerHTML =
+        `${map.hour}:${map.minute}<span class="clock-seconds">:${map.second}</span>`;
+      document.getElementById('clockDate').textContent =
+        `${dayName}ที่ ${dayNum} ${monthName} ค.ศ. ${yearCE}`;
+
+      const moodTitle = document.getElementById('cozyMoodTitle');
+      const moodSub = document.getElementById('cozyMoodSub');
+      if (hour >= 5 && hour < 12) {
+        moodTitle.textContent = '🌅 Morning Winter Brew';
+        moodSub.textContent = 'อากาศเย็นยามเช้า รับเครื่องดื่มอุ่นๆ สักแก้วไหมคะ';
+      } else if (hour >= 12 && hour < 17) {
+        moodTitle.textContent = '❄️ Cozy Afternoon Feast';
+        moodSub.textContent = 'หิมะโปรยเบาๆ พักจิบชาและฟังเพลงชิลๆ';
+      } else if (hour >= 17 && hour < 22) {
+        moodTitle.textContent = '🕯️ Winter Feast Evening';
+        moodSub.textContent = 'แสงไฟอุ่นๆ ยามเย็น บรรยากาศคาเฟ่ฤดูหนาว';
+      } else {
+        moodTitle.textContent = '🌙 Late Night Lo-Fi Chill';
+        moodSub.textContent = 'ดึกแล้วแต่วงคาเฟ่ยังเปิดไฟอุ่นรออยู่นะคะ';
+      }
+    }
+    updateThailandClock();
+    setInterval(updateThailandClock, 1000);
+
+    // =========================================================================
+    // 2. เอฟเฟกต์หิมะตก (HTML5 Canvas) + ตั้งค่าพื้นหลัง
+    // =========================================================================
+    const snowCanvas = document.getElementById('snow-canvas');
+    const ctx = snowCanvas.getContext('2d');
+    const SNOW_LEVELS = [
+      { label: '❄️ หิมะ: กลาง', count: 95, speed: 1.0 },
+      { label: '🌨️ หิมะ: หนัก', count: 185, speed: 1.45 },
+      { label: '✨ หิมะ: เบา', count: 40, speed: 0.7 },
+      { label: '🌙 หิมะ: ปิด', count: 0, speed: 0 }
+    ];
+    let snowLevelIdx = 0;
+    let flakes = [];
+
+    function resizeSnow() {
+      snowCanvas.width = window.innerWidth;
+      snowCanvas.height = window.innerHeight;
+      rebuildFlakes();
+    }
+
+    function rebuildFlakes() {
+      const cfg = SNOW_LEVELS[snowLevelIdx];
+      flakes = Array.from({ length: cfg.count }, () => ({
+        x: Math.random() * snowCanvas.width,
+        y: Math.random() * snowCanvas.height,
+        r: Math.random() * 2.8 + 0.9,
+        vy: (Math.random() * 0.9 + 0.35) * cfg.speed,
+        vx: (Math.random() - 0.5) * 0.55,
+        sway: Math.random() * Math.PI * 2,
+        alpha: Math.random() * 0.65 + 0.22
+      }));
+    }
+
+    function animateSnow() {
+      ctx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+      const cfg = SNOW_LEVELS[snowLevelIdx];
+      if (cfg.count > 0) {
+        for (const f of flakes) {
+          f.sway += 0.012;
+          f.y += f.vy;
+          f.x += f.vx + Math.sin(f.sway) * 0.35;
+
+          if (f.y > snowCanvas.height + 6) {
+            f.y = -6;
+            f.x = Math.random() * snowCanvas.width;
+          }
+          if (f.x > snowCanvas.width + 6) f.x = -6;
+          if (f.x < -6) f.x = snowCanvas.width + 6;
+
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(248, 252, 255, ${f.alpha})`;
+          ctx.fill();
+        }
+      }
+      requestAnimationFrame(animateSnow);
+    }
+
+    window.addEventListener('resize', resizeSnow);
+    resizeSnow();
+    animateSnow();
+
+    document.getElementById('snowToggleBtn').addEventListener('click', () => {
+      snowLevelIdx = (snowLevelIdx + 1) % SNOW_LEVELS.length;
+      document.getElementById('snowToggleBtn').textContent = SNOW_LEVELS[snowLevelIdx].label;
+      rebuildFlakes();
+    });
+
+    // จัดการพื้นหลังแบบกำหนดเอง
+    const bgLayer = document.getElementById('bgCustomLayer');
+    const bgModal = document.getElementById('bgModalBackdrop');
+    const bgInput = document.getElementById('customBgUrlInput');
+    const savedBg = localStorage.getItem('liveboard_custom_bg') || '';
+    if (savedBg) {
+      bgLayer.style.backgroundImage = `url("${savedBg.replace(/"/g, '%22')}")`;
+      bgInput.value = savedBg;
+    }
+    document.getElementById('bgConfigBtn').addEventListener('click', () => bgModal.classList.add('open'));
+    document.getElementById('closeBgBtn').addEventListener('click', () => bgModal.classList.remove('open'));
+    document.getElementById('saveBgBtn').addEventListener('click', () => {
+      const val = bgInput.value.trim();
+      if (val) {
+        localStorage.setItem('liveboard_custom_bg', val);
+        bgLayer.style.backgroundImage = `url("${val.replace(/"/g, '%22')}")`;
+      } else {
+        localStorage.removeItem('liveboard_custom_bg');
+        bgLayer.style.backgroundImage = '';
+      }
+      bgModal.classList.remove('open');
+    });
+    document.getElementById('resetBgBtn').addEventListener('click', () => {
+      localStorage.removeItem('liveboard_custom_bg');
+      bgInput.value = '';
+      bgLayer.style.backgroundImage = '';
+      bgModal.classList.remove('open');
+    });
+
+    // =========================================================================
+    // 3. ข้อมูลอุณหภูมิและคุณภาพอากาศประเทศไทย (77 จังหวัด + ค้นหาแยกอิสระ)
+    // =========================================================================
+    let envData = null;
+    let aqiMode = 'high'; // 'high' | 'clean'
+    let selectedTempProvName = localStorage.getItem('liveboard_temp_prov') || '';
+    let selectedAqiProvName = localStorage.getItem('liveboard_aqi_prov') || '';
+
+    const tempInput = document.getElementById('tempProvinceInput');
+    const aqiInput = document.getElementById('aqiProvinceInput');
+    if (selectedTempProvName) tempInput.value = selectedTempProvName;
+    if (selectedAqiProvName) aqiInput.value = selectedAqiProvName;
+
+    function findProvince(query) {
+      if (!envData?.provinces || !query) return null;
+      const q = query.trim().toLowerCase();
+      return (
+        envData.provinces.find((p) => p.th.toLowerCase() === q || p.en.toLowerCase() === q) ||
+        envData.provinces.find((p) => p.th.toLowerCase().includes(q) || p.en.toLowerCase().includes(q)) ||
+        null
+      );
+    }
+
+    function renderSelectedTemp() {
+      const card = document.getElementById('selectedTempCard');
+      const p = findProvince(selectedTempProvName);
+      if (!p) {
+        card.classList.add('hidden');
+        return;
+      }
+      card.classList.remove('hidden');
+      document.getElementById('spTempName').textContent = `${p.weatherIcon} จ.${p.th} (ภาค${p.region})`;
+      document.getElementById('spTempMeta').textContent =
+        `${p.weatherLabel} • รู้สึกเหมือน ${p.feelsLike ?? p.temp}°C • ความชื้น ${p.humidity ?? '--'}% • ลม ${p.windSpeed ?? '--'} กม./ชม.`;
+      document.getElementById('spTempVal').textContent = p.temp !== null ? `${p.temp}°C` : '--°C';
+    }
+
+    function renderSelectedAqi() {
+      const card = document.getElementById('selectedAqiCard');
+      const p = findProvince(selectedAqiProvName);
+      if (!p) {
+        card.classList.add('hidden');
+        return;
+      }
+      card.classList.remove('hidden');
+      document.getElementById('spAqiName').textContent = `📍 จ.${p.th} • อันดับ #${p.aqiRankHigh}/${envData.totalProvinces} ของไทย`;
+      document.getElementById('spAqiMeta').textContent =
+        `สถานะ: ${p.aqiInfo.level} • PM2.5: ${p.pm25} µg/m³ • PM10: ${p.pm10} µg/m³`;
+      const valEl = document.getElementById('spAqiVal');
+      valEl.textContent = `AQI ${p.usAqi}`;
+      valEl.style.color = p.aqiInfo.color;
+    }
+
+    function renderAqiRanking() {
+      const container = document.getElementById('aqiRankList');
+      if (!envData) return;
+      const list = aqiMode === 'high' ? envData.topHighAqi : envData.topCleanAqi;
+      container.innerHTML = list
+        .slice(0, 6)
+        .map((p, idx) => {
+          const rankNo = aqiMode === 'high' ? p.aqiRankHigh : idx + 1;
+          return `
+            <div class="aqi-row" data-prov="${escapeHtml(p.th)}">
+              <span class="rank-num">#${rankNo}</span>
+              <span class="aqi-prov-name">จ.${escapeHtml(p.th)} <span style="opacity:0.55;font-size:0.7rem;">(${escapeHtml(p.region)})</span></span>
+              <span class="aqi-pm">PM2.5 ${p.pm25}</span>
+              <span class="aqi-pill" style="background:${p.aqiInfo.color};">${p.usAqi}</span>
+            </div>
+          `;
+        })
+        .join('');
+
+      container.querySelectorAll('.aqi-row').forEach((row) => {
+        row.addEventListener('click', () => {
+          selectedAqiProvName = row.dataset.prov;
+          aqiInput.value = selectedAqiProvName;
+          localStorage.setItem('liveboard_aqi_prov', selectedAqiProvName);
+          renderSelectedAqi();
+        });
+      });
+    }
+
+    async function loadEnvironment() {
+      try {
+        const res = await fetch('/api/liveboard/environment');
+        const data = await res.json();
+        if (!data.ok) return;
+        envData = data;
+
+        // เติมรายชื่อ 77 จังหวัดลง datalist
+        const dl = document.getElementById('thProvinceList');
+        if (dl.children.length === 0) {
+          dl.innerHTML = data.provinces
+            .map((p) => `<option value="${escapeHtml(p.th)}">${escapeHtml(p.en)} (ภาค${escapeHtml(p.region)})</option>`)
+            .join('');
+        }
+
+        const ov = data.thailandOverview;
+        document.getElementById('thAvgTemp').textContent = `${ov.avgTemp}°C`;
+        document.getElementById('weatherUpdated').textContent =
+          `อัปเดต ${new Date(data.updatedAt).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })} น.`;
+
+        const coldestTxt = ov.coldest ? `❄️ เย็นสุด: จ.${escapeHtml(ov.coldest.th)} (${ov.coldest.temp}°C)` : '';
+        const hottestTxt = ov.hottest ? `🔥 ร้อนสุด: จ.${escapeHtml(ov.hottest.th)} (${ov.hottest.temp}°C)` : '';
+        document.getElementById('thTempExtremes').innerHTML = `<span>${coldestTxt}</span><span>${hottestTxt}</span>`;
+
+        document.getElementById('regionTempGrid').innerHTML = (ov.regionalSummary || [])
+          .map((r) => `<div class="region-chip"><span>${escapeHtml(r.region)}</span><strong>${r.avgTemp ?? '--'}°C</strong></div>`)
+          .join('');
+
+        document.getElementById('thAvgAqiLabel').textContent =
+          `เฉลี่ยไทย: AQI ${ov.avgAqi} (${ov.avgAqiInfo?.level || '-'})`;
+
+        renderSelectedTemp();
+        renderSelectedAqi();
+        renderAqiRanking();
+      } catch (err) {
+        console.warn('Environment load failed:', err);
+      }
+    }
+
+    tempInput.addEventListener('input', () => {
+      selectedTempProvName = tempInput.value.trim();
+      localStorage.setItem('liveboard_temp_prov', selectedTempProvName);
+      renderSelectedTemp();
+    });
+    document.getElementById('clearTempProvince').addEventListener('click', () => {
+      selectedTempProvName = '';
+      tempInput.value = '';
+      localStorage.removeItem('liveboard_temp_prov');
+      renderSelectedTemp();
+    });
+
+    aqiInput.addEventListener('input', () => {
+      selectedAqiProvName = aqiInput.value.trim();
+      localStorage.setItem('liveboard_aqi_prov', selectedAqiProvName);
+      renderSelectedAqi();
+    });
+    document.getElementById('clearAqiProvince').addEventListener('click', () => {
+      selectedAqiProvName = '';
+      aqiInput.value = '';
+      localStorage.removeItem('liveboard_aqi_prov');
+      renderSelectedAqi();
+    });
+
+    document.querySelectorAll('.aqi-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.aqi-tab').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        aqiMode = btn.dataset.mode;
+        renderAqiRanking();
+      });
+    });
+
+    loadEnvironment();
+    setInterval(loadEnvironment, 10 * 60 * 1000);
+
+    // =========================================================================
+    // 4. แถบขวาสุด: Live Chat & แจ้งเตือนคนเข้า-ออกห้องคาเฟ่ (SSE Real-Time)
+    // =========================================================================
+    const MAX_CLIENT_EVENTS = 50;
+    let feedEvents = [];
+    let currentFilter = 'all';
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatDiscordContent(rawText) {
+      let safe = escapeHtml(rawText || '');
+      // แปลง Custom Emoji ของ Discord (<a:name:id> หรือ <:name:id>) เป็นภาพจริง
+      safe = safe.replace(/&lt;(a?):([a-zA-Z0-9_]+):(\d{15,21})&gt;/g, (_m, anim, name, id) => {
+        const ext = anim ? 'gif' : 'webp';
+        return `<img class="dc-emoji" src="https://cdn.discordapp.com/emojis/${id}.${ext}?size=48" alt=":${name}:" />`;
+      });
+      // จัดรูปแบบตัวหนา **...**
+      safe = safe.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      return safe;
+    }
+
+    function buildFeedCardHtml(ev) {
+      const avatar = escapeHtml(ev.avatarUrl || 'https://cdn.discordapp.com/embed/avatars/0.png');
+      const name = escapeHtml(ev.userName || 'สมาชิกคาเฟ่');
+      const time = escapeHtml(ev.timeText || '--:--');
+      const color = /^#[0-9a-f]{3,6}$/i.test(ev.roleColor || '') ? ev.roleColor : '#f5c79e';
+
+      if (ev.type === 'join_order') {
+        const m = ev.meta || {};
+        const drinkStr = `${m.drinkName || 'เมนูซิกเนเจอร์'}${m.sweetness ? ' ' + m.sweetness : ''}${m.toppingName ? ' + ' + m.toppingName : ''}`;
+        const dessertHtml = m.dessertName ? `<div>🥐 ขนม: ${escapeHtml(m.dessertName)}</div>` : '';
+        const priceHtml = m.totalPrice ? `<span class="order-price-tag">🪙 ${Number(m.totalPrice).toLocaleString('en-US')} เหรียญทอง</span>` : '';
+
+        return `
+          <div class="feed-item type-join_order">
+            <div class="feed-head">
+              <div class="feed-user">
+                <img class="feed-avatar" src="${avatar}" alt="" />
+                <span class="feed-name" style="color:#b7f7e0;">${name}</span>
+                <span class="feed-badge badge-join">☕ เข้าคาเฟ่</span>
+              </div>
+              <span class="feed-time">${time}</span>
+            </div>
+            <div class="order-card-detail">
+              <div>🥤 สั่ง: <strong>${escapeHtml(drinkStr)}</strong></div>
+              ${dessertHtml}
+              ${priceHtml}
+            </div>
+          </div>
+        `;
+      }
+
+      if (ev.type === 'leave') {
+        return `
+          <div class="feed-item type-leave">
+            <div class="feed-head" style="margin-bottom:0;">
+              <div class="feed-user">
+                <img class="feed-avatar" src="${avatar}" alt="" />
+                <span class="feed-name" style="color:#dbe5f3;">${name}</span>
+                <span class="feed-badge badge-leave">🚪 ออกจากร้าน</span>
+              </div>
+              <span class="feed-time">${time}</span>
+            </div>
+            <div class="feed-body" style="font-size:0.74rem;color:var(--text-muted);margin-top:4px;">${escapeHtml(ev.content)}</div>
+          </div>
+        `;
+      }
+
+      const isAi = ev.type === 'ai';
+      const badgeHtml = isAi ? `<span class="feed-badge badge-ai">✨ AI Barista</span>` : '';
+      const replyHtml = isAi && ev.replyToName
+        ? `<div class="feed-reply-note">↪ ตอบกลับ ${escapeHtml(ev.replyToName)}</div>`
+        : '';
+
+      const imgsHtml = Array.isArray(ev.meta?.attachments)
+        ? ev.meta.attachments.map((a) => `<img class="feed-img" src="${escapeHtml(a.url)}" alt="" />`).join('')
+        : '';
+
+      return `
+        <div class="feed-item type-${isAi ? 'ai' : 'chat'}">
+          <div class="feed-head">
+            <div class="feed-user">
+              <img class="feed-avatar" src="${avatar}" alt="" />
+              <span class="feed-name" style="color:${color};">${name}</span>
+              ${badgeHtml}
+            </div>
+            <span class="feed-time">${time}</span>
+          </div>
+          ${replyHtml}
+          <div class="feed-body">${formatDiscordContent(ev.content)}</div>
+          ${imgsHtml}
+        </div>
+      `;
+    }
+
+    function renderFeed(scrollToBottom = true) {
+      const stream = document.getElementById('chatStream');
+      const filtered = feedEvents.filter((ev) => {
+        if (currentFilter === 'chat') return ev.type === 'chat' || ev.type === 'ai';
+        if (currentFilter === 'activity') return ev.type === 'join_order' || ev.type === 'leave';
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        stream.innerHTML = `
+          <div class="empty-feed">
+            ❄️ ยังไม่มีข้อความหรือการเข้า-ออกคาเฟ่ในช่วงเวลานี้<br />
+            เมื่อมีสมาชิกเข้าห้องเสียงหรือแชทในห้องคาเฟ่จะขึ้นแสดงทันทีค่ะ
+          </div>
+        `;
+        return;
+      }
+
+      stream.innerHTML = filtered.map(buildFeedCardHtml).join('');
+      if (scrollToBottom) {
+        stream.scrollTop = stream.scrollHeight;
+      }
+    }
+
+    function renderCafeLiveStrip(cafeLive) {
+      if (!cafeLive) return;
+      document.getElementById('cafeChannelPill').textContent = cafeLive.channelName || '☕ คาเฟ่';
+      document.getElementById('voiceCountBadge').textContent = `🎧 ห้องคาเฟ่: ${cafeLive.voiceCount || 0} คน`;
+      document.getElementById('sessionOrders').textContent = Number(cafeLive.activeSession?.orderCount || 0).toLocaleString('en-US');
+      document.getElementById('sessionRevenue').textContent = Number(cafeLive.activeSession?.totalRevenue || 0).toLocaleString('en-US');
+
+      const box = document.getElementById('voiceAvatars');
+      const members = Array.isArray(cafeLive.voiceMembers) ? cafeLive.voiceMembers : [];
+      if (members.length === 0) {
+        box.innerHTML = '<span class="widget-sub">ยังไม่มีสมาชิกนั่งอยู่ในห้องเสียงคาเฟ่ตอนนี้</span>';
+      } else {
+        box.innerHTML = members
+          .map(
+            (m) => `
+              <span class="voice-chip">
+                <img src="${escapeHtml(m.avatarUrl)}" alt="" />
+                <span>${escapeHtml(m.displayName)}</span>
+              </span>
+            `
+          )
+          .join('');
+      }
+    }
+
+    async function loadSnapshot(keepScroll = false) {
+      try {
+        const res = await fetch('/api/liveboard/snapshot');
+        const data = await res.json();
+        if (!data.ok) return;
+
+        renderCafeLiveStrip(data.cafeLive);
+        if (data.retention) {
+          document.getElementById('feedRetentionText').textContent =
+            `ย้อนหลังสูงสุด ${data.retention.maxEvents} รายการ (${data.retention.maxHours} ชม.)`;
+        }
+
+        if (Array.isArray(data.events)) {
+          const existingIds = new Set(feedEvents.map((e) => e.id));
+          for (const ev of data.events) {
+            if (!existingIds.has(ev.id)) {
+              feedEvents.push(ev);
+              existingIds.add(ev.id);
+            }
+          }
+          feedEvents.sort((a, b) => a.timestamp - b.timestamp);
+          if (feedEvents.length > MAX_CLIENT_EVENTS) {
+            feedEvents = feedEvents.slice(-MAX_CLIENT_EVENTS);
+          }
+          renderFeed(!keepScroll);
+        }
+      } catch (err) {
+        console.warn('Snapshot failed:', err);
+      }
+    }
+
+    document.querySelectorAll('.filter-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('.filter-chip').forEach((c) => c.classList.remove('active'));
+        chip.classList.add('active');
+        currentFilter = chip.dataset.filter;
+        renderFeed(true);
+      });
+    });
+
+    function connectLiveStream() {
+      const dot = document.getElementById('sseDot');
+      const es = new EventSource('/api/liveboard/stream');
+
+      es.addEventListener('connected', () => {
+        dot.classList.remove('offline');
+      });
+
+      es.addEventListener('feed', (e) => {
+        try {
+          const ev = JSON.parse(e.data);
+          if (!feedEvents.some((x) => x.id === ev.id)) {
+            feedEvents.push(ev);
+            if (feedEvents.length > MAX_CLIENT_EVENTS) {
+              feedEvents = feedEvents.slice(-MAX_CLIENT_EVENTS);
+            }
+            renderFeed(true);
+          }
+        } catch (_) {}
+      });
+
+      es.addEventListener('presence_refresh', () => {
+        loadSnapshot(true);
+      });
+
+      es.onerror = () => {
+        dot.classList.add('offline');
+      };
+    }
+
+    loadSnapshot(false);
+    connectLiveStream();
+    setInterval(() => loadSnapshot(true), 45000);
+  </script>
+</body>
+</html>

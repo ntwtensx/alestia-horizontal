@@ -12,6 +12,7 @@ const UserDB = require('../../models/User');
 const memory = require('../../utils/sharedMemory');
 const priceCatalog = require('../../utils/menuPriceCatalog');
 const theme = require('../../config/theme');
+const liveBoardHub = require('../../utils/liveBoardHub');
 
 const CAFE_CHANNEL_ID = theme.discordConfig?.cafeVoiceChannelId || '995629374722297946';
 const FOOTER_ICON_URL = 'https://i.ibb.co/nMzNwcw0/119111-softbunnyinlove.png';
@@ -826,6 +827,19 @@ async function confirmMemberSweetness(userId, rawSweetnessText, client, memberMe
       if (!memory.activeDeductions) memory.activeDeductions = new Map();
       memory.activeDeductions.set(userId, walletDeducted);
 
+      liveBoardHub.pushCafeJoinOrder({
+        channelId: CAFE_CHANNEL_ID,
+        userId,
+        userName,
+        avatarUrl: actorUser?.avatar,
+        drinkName: rolledMenu.drinkName,
+        sweetness,
+        toppingName: rolledMenu.toppingName,
+        dessertName: rolledMenu.dessertName,
+        totalPrice: rolledMenu.totalPrice
+      });
+      liveBoardHub.broadcastPresenceUpdate();
+
       return true;
     } catch (err) {
       console.error('❌ [confirmMemberSweetness Error]:', err.message);
@@ -1099,6 +1113,15 @@ const processCafeEvent = async (oldState, newState, userName, userDataDB, client
           : movedToOtherVoice
             ? 'ย้ายไปใช้งานห้องเสียงอื่น'
             : 'ออกจากคาเฟ่แล้ว';
+
+        liveBoardHub.pushCafeLeave({
+          channelId: CAFE_CHANNEL_ID,
+          userId,
+          userName,
+          avatarUrl: actorUser?.avatar,
+          exitReason: receipt.exitReason
+        });
+        liveBoardHub.broadcastPresenceUpdate();
       }
     }
 

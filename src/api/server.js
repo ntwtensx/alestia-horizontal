@@ -138,9 +138,23 @@ function createWebServer(botClient) {
   const registerHtmlFile = path.join(publicPath, 'register.html');
   const dashboardHtmlFile = path.join(publicPath, 'dashboard.html');
   const menuHtmlFile = path.join(publicPath, 'menu.html');
+  const liveboardHtmlFile = path.join(publicPath, 'liveboard.html');
 
   if (fs.existsSync(publicPath)) {
     app.use(express.static(publicPath));
+  }
+
+    app.get(['/page/liveboard', '/page/liveboard/*splat', '/liveboard', '/liveboard/*splat'], (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    if (fs.existsSync(liveboardHtmlFile)) return res.sendFile(liveboardHtmlFile);
+    res.status(404).send('⚠️ ไม่พบไฟล์ src/public/liveboard.html');
+  });
+
+  if (fs.existsSync(liveboardHtmlFile)) {
+    registeredWebLinks.push(
+      { path: '/page/liveboard', label: 'หน้า Winter Feast Live Board & Chat สด' },
+      { path: '/liveboard', label: 'ลิงก์ย่อหน้า Live Board' }
+    );
   }
 
   app.get(['/menu', '/menu/*splat'], (req, res) => {
