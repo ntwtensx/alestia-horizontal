@@ -68,6 +68,14 @@ function extractRouterEndpoints(basePath, router) {
   return endpoints;
 }
 
+function isDiscordActivityRequest(req) {
+  return Boolean(
+    req.query?.frame_id ||
+      req.query?.instance_id ||
+      /discordsays\.com/i.test(String(req.get('origin') || req.get('referer') || ''))
+  );
+}
+
 function createWebServer(botClient) {
   const app = express();
   const allowedOrigins = buildAllowedOrigins();
@@ -79,7 +87,9 @@ function createWebServer(botClient) {
         const cleanOrigin = origin.replace(/\/+$/, '');
         if (
           allowedOrigins.has(cleanOrigin) ||
-          /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(cleanOrigin)
+          /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(cleanOrigin) ||
+          /^https:\/\/([a-z0-9-]+\.)?discordsays\.com$/i.test(cleanOrigin) ||
+          /^https:\/\/([a-z0-9-]+\.)?discord\.com$/i.test(cleanOrigin)
         ) {
           return callback(null, true);
         }
@@ -87,6 +97,16 @@ function createWebServer(botClient) {
       }
     })
   );
+
+  // อนุญาตให้ Discord Activity ฝังหน้าเว็บภายใน iframe ได้อย่างถูกต้อง
+  app.use((req, res, next) => {
+    res.removeHeader('X-Frame-Options');
+    res.setHeader(
+      'Content-Security-Policy',
+      "frame-ancestors 'self' https://discord.com https://*.discord.com https://*.discordsays.com;"
+    );
+    next();
+  });
 
   app.use(express.json({ limit: '256kb' }));
   app.set('bot', botClient);
@@ -144,16 +164,19 @@ function createWebServer(botClient) {
     app.use(express.static(publicPath));
   }
 
-    app.get(['/page/liveboard', '/page/liveboard/*splat', '/liveboard', '/liveboard/*splat'], (req, res) => {
-    res.set('Cache-Control', 'no-store');
-    if (fs.existsSync(liveboardHtmlFile)) return res.sendFile(liveboardHtmlFile);
-    res.status(404).send('⚠️ ไม่พบไฟล์ src/public/liveboard.html');
-  });
+  app.get(
+    ['/page/liveboard', '/page/liveboard/*splat', '/liveboard', '/liveboard/*splat', '/activity', '/activity/*splat'],
+    (req, res) => {
+      res.set('Cache-Control', 'no-store');
+      if (fs.existsSync(liveboardHtmlFile)) return res.sendFile(liveboardHtmlFile);
+      res.status(404).send('⚠️ ไม่พบไฟล์ src/public/liveboard.html');
+    }
+  );
 
   if (fs.existsSync(liveboardHtmlFile)) {
     registeredWebLinks.push(
       { path: '/page/liveboard', label: 'หน้า Winter Feast Live Board & Chat สด' },
-      { path: '/liveboard', label: 'ลิงก์ย่อหน้า Live Board' }
+      { path: '/activity', label: 'หน้า Discord Activity (Embedded App SDK)' }
     );
   }
 
@@ -192,6 +215,12 @@ function createWebServer(botClient) {
 
   app.get(['/', '/members'], (req, res) => {
     res.set('Cache-Control', 'no-store');
+
+    // หากถูกเรียกเปิดจาก Discord Activity (มี frame_id / instance_id) ให้แสดง Live Board ทันที
+    if (req.path === '/' && isDiscordActivityRequest(req) && fs.existsSync(liveboardHtmlFile)) {
+      return res.sendFile(liveboardHtmlFile);
+    }
+
     if (fs.existsSync(dashboardHtmlFile)) return res.sendFile(dashboardHtmlFile);
     if (fs.existsSync(registerHtmlFile)) return res.sendFile(registerHtmlFile);
     res.status(200).send('☕ Horizontal Cafe Server is running!');
@@ -199,7 +228,7 @@ function createWebServer(botClient) {
 
   if (fs.existsSync(dashboardHtmlFile)) {
     registeredWebLinks.push(
-      { path: '/', label: 'หน้าหลัก บอร์ดใบเสร็จคาเฟ่' },
+      { path: '/', label: 'หน้าหลัก บอร์ดใบเสร็จคาเฟ่ (และ Activity Auto-Route)' },
       { path: '/members', label: 'หน้าทำเนียบสมาชิกโฮโลแกรม' }
     );
   }

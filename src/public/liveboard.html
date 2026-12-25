@@ -1406,7 +1406,81 @@
     </div>
   </div>
 
+  <script src="/vendor/discord-sdk.bundle.js"></script>
   <script>
+    // =========================================================================
+    // 0. Discord Activities (Embedded App SDK) Bootstrap & Media Proxy
+    // =========================================================================
+    const URL_PARAMS = new URLSearchParams(window.location.search);
+    const IS_DISCORD_ACTIVITY =
+      URL_PARAMS.has('frame_id') ||
+      URL_PARAMS.has('instance_id') ||
+      /\.discordsays\.com$/i.test(window.location.hostname);
+
+    let discordSdkInstance = null;
+
+    function resolveMediaUrl(rawUrl) {
+      const u = String(rawUrl || '').trim();
+      if (!u) return '';
+      if (!IS_DISCORD_ACTIVITY) return u;
+      if (/^https:\/\/(cdn\.discordapp\.com|media\.discordapp\.net|i\.ibb\.co)\//i.test(u)) {
+        return `/api/activity/media?url=${encodeURIComponent(u)}`;
+      }
+      return u;
+    }
+
+    async function bootstrapDiscordActivity() {
+      if (!IS_DISCORD_ACTIVITY) return;
+      try {
+        const cfgRes = await fetch('/api/activity/config');
+        const cfg = await cfgRes.json().catch(() => ({}));
+        const sdkNs = window.DiscordEmbeddedSDK;
+
+        if (!sdkNs || typeof sdkNs.DiscordSDK !== 'function' || !cfg.clientId) {
+          console.warn('[Discord Activity] ไม่พบ SDK หรือ clientId');
+          return;
+        }
+
+        // รองรับการแมป Google Fonts ใน Discord Developer Portal (ถ้าตั้งค่าไว้)
+        if (typeof sdkNs.patchUrlMappings === 'function') {
+          try {
+            sdkNs.patchUrlMappings([
+              { prefix: '/fonts', target: 'fonts.googleapis.com' },
+              { prefix: '/gstatic', target: 'fonts.gstatic.com' }
+            ]);
+          } catch (_) {}
+        }
+
+        discordSdkInstance = new sdkNs.DiscordSDK(cfg.clientId);
+        await discordSdkInstance.ready();
+        console.log('🎮 [Discord Activity] เชื่อมต่อ Embedded App SDK พร้อมแสดงผลแล้ว!');
+
+        // หากตั้งค่า DISCORD_CLIENT_SECRET ไว้แล้ว จะช่วย Authenticate ให้อัตโนมัติแบบไม่บล็อกหน้าจอ
+        if (cfg.oauthEnabled) {
+          try {
+            const { code } = await discordSdkInstance.commands.authorize({
+              client_id: cfg.clientId,
+              response_type: 'code',
+              state: '',
+              prompt: 'none',
+              scope: ['identify']
+            });
+            const tokRes = await fetch('/api/activity/token', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ code })
+            });
+            const tokData = await tokRes.json().catch(() => ({}));
+            if (tokData.ok && tokData.access_token) {
+              await discordSdkInstance.commands.authenticate({ access_token: tokData.access_token });
+            }
+          } catch (_) {}
+        }
+      } catch (err) {
+        console.warn('[Discord Activity Init Warning]:', err?.message || err);
+      }
+    }
+    bootstrapDiscordActivity();
     // =========================================================================
     // 1. นาฬิกาวงกลมมินิพื้นหลังใส + นาฬิกาดิจิทัลสมมาตร + ปฏิทินเดือนล่าสุด
     // =========================================================================
@@ -1584,7 +1658,7 @@
     const savedBg = localStorage.getItem('liveboard_custom_bg') || '';
     const savedOp = localStorage.getItem('liveboard_bg_opacity') || '62';
     if (savedBg) {
-      bgLayer.style.backgroundImage = `url("${savedBg.replace(/"/g, '%22')}")`;
+      bgLayer.style.backgroundImage = `url("${resolveMediaUrl(savedBg).replace(/"/g, '%22')}")`;
       bgInput.value = savedBg;
     }
     bgSlider.value = savedOp;
@@ -1604,7 +1678,7 @@
       const val = bgInput.value.trim();
       if (val) {
         localStorage.setItem('liveboard_custom_bg', val);
-        bgLayer.style.backgroundImage = `url("${val.replace(/"/g, '%22')}")`;
+        bgLayer.style.backgroundImage = `url("${resolveMediaUrl(val).replace(/"/g, '%22')}")`;
       } else {
         localStorage.removeItem('liveboard_custom_bg');
         bgLayer.style.backgroundImage = '';
@@ -1819,14 +1893,14 @@
       let safe = escapeHtml(rawText || '');
       safe = safe.replace(/&lt;(a?):([a-zA-Z0-9_]+):(\d{15,21})&gt;/g, (_m, anim, name, id) => {
         const ext = anim ? 'gif' : 'webp';
-        return `<img class="dc-emoji" src="https://cdn.discordapp.com/emojis/${id}.${ext}?size=48" alt=":${name}:" />`;
+        return `<img class="dc-emoji" src="${escapeHtml(resolveMediaUrl(`https://cdn.discordapp.com/emojis/${id}.${ext}?size=48`))}" alt=":${name}:" />`;
       });
       safe = safe.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
       return safe;
     }
 
     function renderFeedItem(ev) {
-      const avatar = escapeHtml(ev.avatarUrl || 'https://cdn.discordapp.com/embed/avatars/0.png');
+      const avatar = escapeHtml(resolveMediaUrl(ev.avatarUrl || 'https://cdn.discordapp.com/embed/avatars/0.png'));
       const name = escapeHtml(ev.userName || 'สมาชิกคาเฟ่');
       const time = escapeHtml(ev.timeText || '--:--:--');
 
@@ -1887,7 +1961,7 @@
           : '';
 
       const imgs = Array.isArray(ev.meta?.attachments)
-        ? ev.meta.attachments.map((a) => `<img class="feed-img" src="${escapeHtml(a.url)}" alt="" />`).join('')
+        ? ev.meta.attachments.map((a) => `<img class="feed-img" src="${escapeHtml(resolveMediaUrl(a.url))}" alt="" />`).join('')
         : '';
 
       return `
@@ -1937,7 +2011,7 @@
           .map(
             (m) => `
               <span class="voice-chip">
-                <img src="${escapeHtml(m.avatarUrl)}" alt="" />
+                <img src="${escapeHtml(resolveMediaUrl(m.avatarUrl))}" alt="" />
                 <span>${escapeHtml(m.displayName)}</span>
               </span>
             `
@@ -1996,7 +2070,7 @@
 
     loadSnapshot(false);
     connectStream();
-    setInterval(() => loadSnapshot(true), 45000);
+    setInterval(() => loadSnapshot(true), IS_DISCORD_ACTIVITY ? 6000 : 45000);
   </script>
 </body>
 </html>

@@ -22,6 +22,7 @@
   "author": "Captain",
   "license": "ISC",
   "dependencies": {
+    "@discord/embedded-app-sdk": "^2.5.0",
     "@discordjs/voice": "^0.19.2",
     "@emnapi/core": "1.11.3",
     "@emnapi/runtime": "1.11.3",
