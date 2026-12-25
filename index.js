@@ -148,7 +148,12 @@ process.on('SIGINT', () => gracefulShutdown('SIGINT', 0));
 process.on('SIGTERM', () => gracefulShutdown('SIGTERM', 0));
 
 process.on('unhandledRejection', (err) => {
-  console.error('⚠️ [Unhandled Rejection]:', err?.stack || err?.message || err);
+  const msg = err?.message || String(err);
+  if (msg.includes('Cannot perform IP discovery - socket closed')) {
+    console.warn('⚠️ [Voice UDP] ซ็อกเก็ตปิดระหว่างทำ IP discovery (ระบบกำลังจัดการเชื่อมต่อใหม่อัตโนมัติ)');
+    return;
+  }
+  console.error('⚠️ [Unhandled Rejection]:', err?.stack || msg);
 });
 
 process.on('uncaughtException', (err) => {
