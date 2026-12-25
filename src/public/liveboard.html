@@ -24,6 +24,15 @@
       --winter-mint: #8FE3C0;
       --winter-ice: #A8D8FF;
       --radius-xl: 22px;
+
+      /* สัดส่วนเลย์เอาต์: ขอบขวาจอวิดีโอตรงกึ่งกลางปฏิทิน + ล็อกความสูงกันล้นจอ */
+      --env-col-w: clamp(460px, 47%, 610px);
+      --cal-w: clamp(212px, 16vw, 244px);
+      --col-gap: 18px;
+      --media-col-w: min(
+        calc(var(--env-col-w) + var(--col-gap) + (var(--cal-w) / 2)),
+        calc((100vh - 385px) * 1.7778 + 28px)
+      );
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -105,37 +114,93 @@
       padding: 18px 18px 14px 22px; min-height: 0; gap: 12px;
     }
 
-    /* 2 คอลัมน์ฝั่งซ้าย: ซ้าย (เพลง + จอใหญ่กำลังดู + การ์ดสลับอากาศ) | ขวา (นาฬิกา + ปฏิทิน) */
+    /* พื้นที่หลักฝั่งซ้าย: วางนาฬิกาตรึงตำแหน่งเดิม + ดึงชุดเพลงและจอ 16:9 ลงมาชิดแถวล่าง */
     .stage-body {
-      display: grid;
-      grid-template-columns: clamp(460px, 47%, 610px) minmax(0, 1fr);
-      gap: 18px; min-height: 0; align-items: stretch;
-    }
-    .left-display-stack {
-      display: flex; flex-direction: column; gap: 11px;
-      min-height: 0; min-width: 0;
-    }
-    .right-open-zone {
-      display: flex; flex-direction: column;
-      justify-content: space-between; align-items: center;
-      min-height: 0; min-width: 0; padding-top: 6px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      gap: 13px;
+      min-height: 0;
     }
 
     /* ============================================================
-       โซนเขียว: วิดเจ็ตเพลงโคซี่มินิมอล (จานหมุน + ชื่อเพลง-ช่อง ไม่มีภาพวิดีโอ)
+       นาฬิกา: ตรึงไว้ที่ตำแหน่งเดิมเป๊ะ (ไม่ขยับเซ็นเตอร์)
        ============================================================ */
+    .clock-hero {
+      position: absolute;
+      top: 14px;
+      left: calc(var(--env-col-w) + var(--col-gap));
+      right: 0;
+      z-index: 2;
+      display: flex; flex-direction: column; align-items: center; text-align: center;
+      user-select: none; pointer-events: none;
+    }
+    .mini-analog-clock {
+      width: clamp(56px, 4.8vw, 70px); height: clamp(56px, 4.8vw, 70px);
+      margin-bottom: 6px; display: flex; align-items: center; justify-content: center;
+    }
+    .analog-svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 3px 10px rgba(0,0,0,.48)); }
+    .clock-time-wrap { position: relative; display: inline-block; line-height: .92; }
+    .clock-hm {
+      font-family: 'Cherry Bomb One', cursive;
+      font-size: clamp(4rem, 6.8vw, 6.6rem); font-weight: 400; letter-spacing: .02em;
+      color: #FFFBF5;
+      text-shadow: 0 10px 34px rgba(0,0,0,.42), 0 2px 10px rgba(245,190,124,.28);
+      display: block;
+    }
+    .clock-sec {
+      position: absolute; left: calc(100% + 7px); bottom: .14em;
+      font-family: 'Cherry Bomb One', cursive;
+      font-size: clamp(1.45rem, 2.4vw, 2.35rem);
+      color: rgba(255,244,228,.80); text-shadow: 0 4px 16px rgba(0,0,0,.35);
+      white-space: nowrap;
+    }
+    .clock-date {
+      margin-top: 7px; font-size: clamp(1.08rem, 1.4vw, 1.4rem);
+      color: #FFF7EC; text-shadow: 0 3px 16px rgba(0,0,0,.48);
+    }
+    .temp-pendant-wrap { display: flex; flex-direction: column; align-items: center; margin-top: 2px; }
+    .temp-pendant-stem { width: 1.5px; height: 10px; background: linear-gradient(180deg, rgba(255,245,232,.55), rgba(255,245,232,.14)); }
+    .temp-pendant {
+      display: inline-flex; align-items: center; gap: 9px; padding: 5px 16px; border-radius: 999px;
+      background: rgba(255,250,244,.13); backdrop-filter: blur(18px) saturate(155%);
+      border: 1px solid rgba(255,255,255,.26);
+      box-shadow: 0 8px 24px rgba(0,0,0,.26), inset 0 1px 0 rgba(255,255,255,.35);
+      font-size: .92rem; color: var(--text-main);
+    }
+    .temp-pendant svg { width: 15px; height: 15px; stroke: var(--warm-honey); fill: none; stroke-width: 1.8; }
+    .temp-pendant-val { color: var(--warm-honey); font-size: 1rem; }
+    .temp-pendant-sep { width: 4px; height: 4px; border-radius: 50%; background: rgba(255,255,255,.42); }
+    .temp-pendant-sub { font-size: .84rem; color: var(--text-soft); }
+
+    /* ============================================================
+       ชุดการ์ดเพลง + จอวิดีโอ 16:9 (กว้างถึงกึ่งกลางปฏิทินตามเส้นเหลือง)
+       ============================================================ */
+    .upper-media-stack {
+      position: relative;
+      z-index: 3;
+      width: var(--media-col-w);
+      max-width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* การ์ดเพลงโคซี่มินิมอล (ดึงลงมาวางชิดบนจอวิดีโอ 16:9) */
     .music-pill-card {
+      width: 100%;
       padding: 10px 15px;
       border-radius: 20px;
       display: flex; align-items: center; gap: 13px;
       flex-shrink: 0;
     }
     .vinyl-wrap {
-      position: relative; width: 48px; height: 48px; flex-shrink: 0;
+      position: relative; width: 46px; height: 46px; flex-shrink: 0;
       display: flex; align-items: center; justify-content: center;
     }
     .vinyl-disc {
-      width: 48px; height: 48px; border-radius: 50%;
+      width: 46px; height: 46px; border-radius: 50%;
       background:
         radial-gradient(circle at center, #1b161a 0 18%, #f5be7c 19% 30%, #241e26 31% 34%, #151218 35% 47%, #2a2430 48% 50%, #141117 51% 66%, #2c2633 67% 69%, #121016 70% 100%);
       border: 1.5px solid rgba(255,255,255,.26);
@@ -173,26 +238,20 @@
     .music-bars {
       display: flex; align-items: flex-end; gap: 2.5px; height: 16px; flex-shrink: 0; opacity: .35;
     }
-    .music-bars span {
-      width: 3px; height: 4px; border-radius: 99px; background: var(--warm-honey);
-    }
+    .music-bars span { width: 3px; height: 4px; border-radius: 99px; background: var(--warm-honey); }
     .music-bars.active { opacity: .95; }
     .music-bars.active span:nth-child(1) { animation: eqBounce .85s ease-in-out infinite; }
     .music-bars.active span:nth-child(2) { animation: eqBounce .65s ease-in-out .15s infinite; }
     .music-bars.active span:nth-child(3) { animation: eqBounce .95s ease-in-out .3s infinite; }
     @keyframes eqBounce { 0%, 100% { height: 4px; } 50% { height: 16px; } }
 
-    /* ============================================================
-       โซนเหลือง: จอฉายวิดีโอ "กำลังดู" ขนาดใหญ่ (Display Only ไม่มีปุ่ม)
-       ============================================================ */
+    /* จอฉายวิดีโอ "กำลังดู" สัดส่วน 16:9 พอดี ไร้แถบดำบน-ล่าง */
     .watching-card {
-      flex: 1; min-height: 250px;
-      padding: 12px 14px 13px;
-      display: flex; flex-direction: column; gap: 9px;
+      width: 100%;
+      padding: 11px 14px 12px;
+      display: flex; flex-direction: column; gap: 8px;
     }
-    .watching-head {
-      display: flex; align-items: flex-start; gap: 10px; min-width: 0;
-    }
+    .watching-head { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
     .watching-badge {
       display: inline-flex; align-items: center; gap: 6px;
       padding: 3px 10px; border-radius: 999px; flex-shrink: 0; margin-top: 2px;
@@ -216,17 +275,16 @@
     }
 
     .watching-viewport {
-      position: relative; flex: 1; min-height: 185px;
-      border-radius: 15px; overflow: hidden;
-      background: rgba(10,11,16,.48);
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 15px;
+      overflow: hidden;
+      background: rgba(10,11,16,.55);
       border: 1px solid rgba(255,255,255,.15);
     }
-    #videoPlayerMount {
-      position: absolute; inset: 0; width: 100%; height: 100%;
-    }
-    #videoPlayerMount iframe {
-      width: 100%; height: 100%; border: 0; display: block;
-    }
+    #videoPlayerMount { position: absolute; inset: 0; width: 100%; height: 100%; }
+    #videoPlayerMount iframe { width: 100%; height: 100%; border: 0; display: block; }
     .video-idle-overlay {
       position: absolute; inset: 0; z-index: 2;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -240,9 +298,19 @@
     .video-idle-overlay strong { color: var(--warm-honey); font-weight: 400; }
 
     /* ============================================================
-       ซ้ายล่าง: การ์ดสลับอุณหภูมิ ↔ ดัชนีอากาศ (พร้อมแถบเวลานับถอยหลังและแอนิเมชัน)
+       แถวล่าง: การ์ดสลับอุณหภูมิ/AQI + ปฏิทินเล็กวางคู่กันด้านล่าง
        ============================================================ */
+    .bottom-widgets-row {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      display: flex;
+      align-items: flex-end;
+      gap: var(--col-gap);
+    }
+
     .env-rotator-card {
+      width: var(--env-col-w);
       flex-shrink: 0;
       padding: 12px 15px 10px;
       display: flex; flex-direction: column; gap: 8px;
@@ -258,9 +326,7 @@
       transition: opacity .48s ease, transform .48s ease;
       pointer-events: none;
     }
-    .env-slide.active {
-      opacity: 1; transform: translateY(0); pointer-events: auto;
-    }
+    .env-slide.active { opacity: 1; transform: translateY(0); pointer-events: auto; }
 
     .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .card-title { display: inline-flex; align-items: center; gap: 7px; font-size: .94rem; color: var(--text-main); }
@@ -311,75 +377,23 @@
     .aqi-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
 
     /* แถบเวลานับถอยหลังสลับการ์ดอุณหภูมิ ↔ AQI */
-    .rotate-footer {
-      display: flex; align-items: center; gap: 8px;
-      padding-top: 2px;
-    }
+    .rotate-footer { display: flex; align-items: center; gap: 8px; padding-top: 2px; }
     .rotate-dots { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; }
-    .rotate-dot {
-      width: 6px; height: 6px; border-radius: 99px;
-      background: rgba(255,255,255,.25); transition: width .3s ease, background .3s ease;
-    }
+    .rotate-dot { width: 6px; height: 6px; border-radius: 99px; background: rgba(255,255,255,.25); transition: width .3s ease, background .3s ease; }
     .rotate-dot.active { width: 16px; background: var(--warm-honey); }
-    .rotate-bar-track {
-      flex: 1; height: 4px; border-radius: 99px;
-      background: rgba(255,255,255,.12); overflow: hidden;
-    }
+    .rotate-bar-track { flex: 1; height: 4px; border-radius: 99px; background: rgba(255,255,255,.12); overflow: hidden; }
     .rotate-bar-fill {
       height: 100%; width: 100%; border-radius: 99px;
       background: linear-gradient(90deg, var(--winter-ice), var(--warm-honey));
       transform-origin: left center;
     }
 
-    /* ============================================================
-       คอลัมน์ขวา: นาฬิกาสมมาตรกลางพื้นที่ว่าง + ปฏิทินเล็กข้างการ์ดล่าง
-       ============================================================ */
-    .clock-hero {
-      display: flex; flex-direction: column; align-items: center; text-align: center;
-      user-select: none; margin-top: 8px;
-    }
-    .mini-analog-clock {
-      width: clamp(56px, 4.8vw, 70px); height: clamp(56px, 4.8vw, 70px);
-      margin-bottom: 6px; display: flex; align-items: center; justify-content: center;
-    }
-    .analog-svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 3px 10px rgba(0,0,0,.48)); }
-    .clock-time-wrap { position: relative; display: inline-block; line-height: .92; }
-    .clock-hm {
-      font-family: 'Cherry Bomb One', cursive;
-      font-size: clamp(4rem, 6.8vw, 6.6rem); font-weight: 400; letter-spacing: .02em;
-      color: #FFFBF5;
-      text-shadow: 0 10px 34px rgba(0,0,0,.42), 0 2px 10px rgba(245,190,124,.28);
-      display: block;
-    }
-    .clock-sec {
-      position: absolute; left: calc(100% + 7px); bottom: .14em;
-      font-family: 'Cherry Bomb One', cursive;
-      font-size: clamp(1.45rem, 2.4vw, 2.35rem);
-      color: rgba(255,244,228,.80); text-shadow: 0 4px 16px rgba(0,0,0,.35);
-      white-space: nowrap;
-    }
-    .clock-date {
-      margin-top: 7px; font-size: clamp(1.08rem, 1.4vw, 1.4rem);
-      color: #FFF7EC; text-shadow: 0 3px 16px rgba(0,0,0,.48);
-    }
-    .temp-pendant-wrap { display: flex; flex-direction: column; align-items: center; margin-top: 2px; }
-    .temp-pendant-stem { width: 1.5px; height: 10px; background: linear-gradient(180deg, rgba(255,245,232,.55), rgba(255,245,232,.14)); }
-    .temp-pendant {
-      display: inline-flex; align-items: center; gap: 9px; padding: 5px 16px; border-radius: 999px;
-      background: rgba(255,250,244,.13); backdrop-filter: blur(18px) saturate(155%);
-      border: 1px solid rgba(255,255,255,.26);
-      box-shadow: 0 8px 24px rgba(0,0,0,.26), inset 0 1px 0 rgba(255,255,255,.35);
-      font-size: .92rem; color: var(--text-main);
-    }
-    .temp-pendant svg { width: 15px; height: 15px; stroke: var(--warm-honey); fill: none; stroke-width: 1.8; }
-    .temp-pendant-val { color: var(--warm-honey); font-size: 1rem; }
-    .temp-pendant-sep { width: 4px; height: 4px; border-radius: 50%; background: rgba(255,255,255,.42); }
-    .temp-pendant-sub { font-size: .84rem; color: var(--text-soft); }
-
+    /* ปฏิทินเล็กวางข้างการ์ดอากาศ */
     .mini-calendar {
-      width: clamp(212px, 16vw, 244px);
+      width: var(--cal-w);
+      flex-shrink: 0;
       padding: 12px 14px 11px; border-radius: 19px;
-      align-self: flex-start; user-select: none;
+      user-select: none;
     }
     .cal-head {
       display: flex; align-items: center; justify-content: space-between;
@@ -435,7 +449,7 @@
     .mini-orb-btn:hover { transform: translateY(-1px); border-color: var(--warm-honey); background: rgba(245,190,124,.18); }
     .mini-orb-btn svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 1.7; }
 
-    /* ปุ่มปลดล็อกเสียงอัตโนมัติ (แสดงเฉพาะเมื่อเบราว์เซอร์บล็อก Autoplay) */
+    /* ปุ่มปลดล็อกเสียงอัตโนมัติ */
     .audio-unlock-pill {
       position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 25;
       padding: 7px 16px; border-radius: 999px; cursor: pointer;
@@ -540,10 +554,12 @@
     @media (max-width: 1120px) {
       html, body { overflow: auto; height: auto; }
       .desktop-shell { grid-template-columns: 1fr; height: auto; }
-      .stage-body { grid-template-columns: 1fr; }
-      .right-open-zone { order: -1; gap: 16px; }
+      .stage-body { justify-content: flex-start; gap: 16px; }
+      .clock-hero { position: relative; top: auto; left: auto; right: auto; order: -1; }
+      .upper-media-stack { width: 100%; }
+      .bottom-widgets-row { flex-direction: column; align-items: stretch; }
+      .env-rotator-card { width: 100%; }
       .mini-calendar { align-self: center; }
-      .watching-viewport { min-height: 240px; }
       .live-sidebar { height: 540px; border-left: none; border-top: 1px solid rgba(255,255,255,.2); }
     }
   </style>
@@ -577,12 +593,47 @@
   <main class="desktop-shell">
     <section class="wallpaper-stage">
       <div class="stage-body">
-        <!-- คอลัมน์ซ้าย: โซนเขียว (เพลงจานหมุน) -> โซนเหลือง (จอใหญ่กำลังดู) -> การ์ดสลับอุณหภูมิ/AQI -->
-        <div class="left-display-stack">
-          <!-- โซนเขียว: วิดเจ็ตเพลงโคซี่มินิมอล -->
+        <!-- นาฬิกาตรึงตำแหน่งเดิม (ไม่ขยับเซ็นเตอร์) -->
+        <header class="clock-hero">
+          <div class="mini-analog-clock" aria-label="นาฬิกาวงกลมมินิพื้นหลังใส">
+            <svg class="analog-svg" viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="54" fill="none" stroke="rgba(255,251,245,0.62)" stroke-width="2" />
+              <line x1="60" y1="11" x2="60" y2="19" stroke="rgba(255,251,245,0.95)" stroke-width="2.6" stroke-linecap="round" />
+              <line x1="109" y1="60" x2="101" y2="60" stroke="rgba(255,251,245,0.95)" stroke-width="2.6" stroke-linecap="round" />
+              <line x1="60" y1="109" x2="60" y2="101" stroke="rgba(255,251,245,0.95)" stroke-width="2.6" stroke-linecap="round" />
+              <line x1="11" y1="60" x2="19" y2="60" stroke="rgba(255,251,245,0.95)" stroke-width="2.6" stroke-linecap="round" />
+              <g id="analogMinorTicks"></g>
+              <line id="handHour" x1="60" y1="60" x2="60" y2="33" stroke="#FFFBF5" stroke-width="3.8" stroke-linecap="round" />
+              <line id="handMinute" x1="60" y1="60" x2="60" y2="21" stroke="rgba(255,251,245,0.95)" stroke-width="2.6" stroke-linecap="round" />
+              <line id="handSecond" x1="60" y1="69" x2="60" y2="18" stroke="#F5BE7C" stroke-width="1.6" stroke-linecap="round" />
+              <circle cx="60" cy="60" r="3.6" fill="#FFFBF5" />
+              <circle cx="60" cy="60" r="1.6" fill="#F5BE7C" />
+            </svg>
+          </div>
+
+          <div class="clock-time-wrap">
+            <span class="clock-hm" id="clockHM">--:--</span>
+            <span class="clock-sec" id="clockSec">:00</span>
+          </div>
+          <div class="clock-date" id="clockDate">กำลังโหลดเวลาประเทศไทย...</div>
+          <div class="temp-pendant-wrap">
+            <div class="temp-pendant-stem"></div>
+            <div class="temp-pendant">
+              <svg viewBox="0 0 24 24"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>
+              <span>ประเทศไทย</span>
+              <span class="temp-pendant-val" id="clockHangTemp">--°C</span>
+              <span class="temp-pendant-sep"></span>
+              <span class="temp-pendant-sub" id="clockHangAqi">AQI --</span>
+            </div>
+          </div>
+        </header>
+
+        <!-- ชุดบนซ้าย: การ์ดเพลงชิดบนจอวิดีโอ 16:9 (กว้างถึงกึ่งกลางปฏิทินตามเส้นเหลือง) -->
+        <div class="upper-media-stack">
+          <!-- การ์ดเพลงโคซี่มินิมอล -->
           <section class="liquid-glass music-pill-card" aria-label="เพลงที่กำลังเล่น">
-            <svg class="snow-cap cap-slim" viewBox="0 0 480 16" preserveAspectRatio="none" aria-hidden="true">
-              <path d="M0,8 C44,1 96,1 150,6 C206,11 264,2 324,5 C382,8 432,1 480,8 C468,12 448,10 430,13 C408,15 390,10 368,11 C342,12 324,14 300,11 C272,8 244,13 216,13 C188,13 164,9 136,11 C106,13 80,14 54,11 C32,8 14,12 0,8 Z" fill="url(#snowGradMain)" />
+            <svg class="snow-cap cap-slim" viewBox="0 0 640 16" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M0,8 C58,1 128,1 198,6 C272,11 352,2 432,5 C508,8 576,1 640,8 C624,12 598,10 574,13 C544,15 520,10 490,11 C456,12 432,14 400,11 C362,8 326,13 288,13 C250,13 218,9 180,11 C140,13 106,14 72,11 C42,8 18,12 0,8 Z" fill="url(#snowGradMain)" />
             </svg>
             <div class="vinyl-wrap">
               <div class="vinyl-disc idle" id="vinylDisc"></div>
@@ -597,11 +648,11 @@
             <div class="music-bars" id="musicBars"><span></span><span></span><span></span></div>
           </section>
 
-          <!-- โซนเหลือง: จอฉายวิดีโอ "กำลังดู" ขนาดใหญ่ (Display Only) -->
+          <!-- จอฉายวิดีโอ "กำลังดู" สัดส่วน 16:9 ไร้แถบดำ -->
           <section class="liquid-glass watching-card" aria-label="กำลังดู">
-            <svg class="snow-cap" viewBox="0 0 540 20" preserveAspectRatio="none" aria-hidden="true">
-              <path d="M0,10 C42,2 96,2 150,8 C206,14 264,3 324,6 C386,9 442,2 496,7 C516,9 528,5 540,10 L540,14 C508,17 472,12 436,15 C390,19 342,11 292,15 C242,18 190,12 138,15 C88,18 42,11 0,14 Z" fill="url(#snowGradBack)" />
-              <path d="M0,9 C44,1 98,1 154,7 C208,13 266,2 328,5 C388,8 446,1 500,6 C518,8 530,5 540,9 C530,13 514,12 498,15 C482,17 468,12 450,12 C430,12 416,17 398,14 C380,11 360,13 342,16 C326,18 312,11 292,12 C270,13 254,17 234,14 C214,11 192,14 172,16 C154,18 140,11 120,12 C98,13 80,16 60,13 C40,10 20,14 0,9 Z" fill="url(#snowGradMain)" />
+            <svg class="snow-cap" viewBox="0 0 640 20" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M0,10 C50,2 114,2 178,8 C244,14 314,3 384,6 C458,9 524,2 588,7 C612,9 626,5 640,10 L640,14 C602,17 560,12 518,15 C464,19 406,11 348,15 C288,18 226,12 164,15 C104,18 50,11 0,14 Z" fill="url(#snowGradBack)" />
+              <path d="M0,9 C52,1 116,1 182,7 C248,13 316,2 388,5 C460,8 528,1 592,6 C614,8 628,5 640,9 C628,13 610,12 590,15 C572,17 556,12 534,12 C510,12 494,17 472,14 C450,11 426,13 406,16 C386,18 370,11 346,12 C320,13 302,17 278,14 C254,11 228,14 204,16 C182,18 166,11 142,12 C116,13 94,16 70,13 C46,10 24,14 0,9 Z" fill="url(#snowGradMain)" />
             </svg>
 
             <div class="watching-head">
@@ -623,8 +674,10 @@
               </div>
             </div>
           </section>
+        </div>
 
-          <!-- ซ้ายล่าง: การ์ดสลับอุณหภูมิ ↔ ดัชนีคุณภาพอากาศ พร้อมแถบเวลานับถอยหลัง -->
+        <!-- แถวล่าง: การ์ดสลับอุณหภูมิ/AQI คู่กับปฏิทินเล็ก -->
+        <div class="bottom-widgets-row">
           <article class="liquid-glass env-rotator-card" aria-label="สภาพอากาศและดัชนีคุณภาพอากาศประเทศไทย">
             <svg class="snow-cap" viewBox="0 0 540 20" preserveAspectRatio="none" aria-hidden="true">
               <path d="M0,10 C48,3 106,1 168,7 C226,13 280,3 342,7 C402,11 466,2 540,10 L540,14 C502,16 458,12 414,15 C362,19 312,11 260,14 C204,18 150,11 96,15 C58,17 28,12 0,14 Z" fill="url(#snowGradBack)" />
@@ -695,7 +748,6 @@
               </div>
             </div>
 
-            <!-- แถบเวลานับถอยหลังสลับสไลด์ -->
             <div class="rotate-footer">
               <div class="rotate-dots">
                 <span class="rotate-dot active" id="rotDot0"></span>
@@ -706,43 +758,6 @@
               </div>
             </div>
           </article>
-        </div>
-
-        <!-- คอลัมน์ขวา: นาฬิกาสมมาตรตรงกลางโซนขวา + ปฏิทินเล็กข้างการ์ดล่าง -->
-        <div class="right-open-zone">
-          <header class="clock-hero">
-            <div class="mini-analog-clock" aria-label="นาฬิกาวงกลมมินิพื้นหลังใส">
-              <svg class="analog-svg" viewBox="0 0 120 120">
-                <circle cx="60" cy="60" r="54" fill="none" stroke="rgba(255,251,245,0.62)" stroke-width="2" />
-                <line x1="60" y1="11" x2="60" y2="19" stroke="rgba(255,251,245,0.95)" stroke-width="2.6" stroke-linecap="round" />
-                <line x1="109" y1="60" x2="101" y2="60" stroke="rgba(255,251,245,0.95)" stroke-width="2.6" stroke-linecap="round" />
-                <line x1="60" y1="109" x2="60" y2="101" stroke="rgba(255,251,245,0.95)" stroke-width="2.6" stroke-linecap="round" />
-                <line x1="11" y1="60" x2="19" y2="60" stroke="rgba(255,251,245,0.95)" stroke-width="2.6" stroke-linecap="round" />
-                <g id="analogMinorTicks"></g>
-                <line id="handHour" x1="60" y1="60" x2="60" y2="33" stroke="#FFFBF5" stroke-width="3.8" stroke-linecap="round" />
-                <line id="handMinute" x1="60" y1="60" x2="60" y2="21" stroke="rgba(255,251,245,0.95)" stroke-width="2.6" stroke-linecap="round" />
-                <line id="handSecond" x1="60" y1="69" x2="60" y2="18" stroke="#F5BE7C" stroke-width="1.6" stroke-linecap="round" />
-                <circle cx="60" cy="60" r="3.6" fill="#FFFBF5" />
-                <circle cx="60" cy="60" r="1.6" fill="#F5BE7C" />
-              </svg>
-            </div>
-
-            <div class="clock-time-wrap">
-              <span class="clock-hm" id="clockHM">--:--</span>
-              <span class="clock-sec" id="clockSec">:00</span>
-            </div>
-            <div class="clock-date" id="clockDate">กำลังโหลดเวลาประเทศไทย...</div>
-            <div class="temp-pendant-wrap">
-              <div class="temp-pendant-stem"></div>
-              <div class="temp-pendant">
-                <svg viewBox="0 0 24 24"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>
-                <span>ประเทศไทย</span>
-                <span class="temp-pendant-val" id="clockHangTemp">--°C</span>
-                <span class="temp-pendant-sep"></span>
-                <span class="temp-pendant-sub" id="clockHangAqi">AQI --</span>
-              </div>
-            </div>
-          </header>
 
           <section class="liquid-glass mini-calendar" aria-label="ปฏิทินเดือนปัจจุบัน">
             <svg class="snow-cap" viewBox="0 0 220 20" preserveAspectRatio="none" aria-hidden="true">
@@ -828,9 +843,7 @@
       return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
-    // =========================================================================
-    // 1. นาฬิกาวงกลมมินิใส + นาฬิกาดิจิทัลสมมาตร + ปฏิทินเดือนล่าสุด
-    // =========================================================================
+    // 1. นาฬิกาวงกลมมินิใส + นาฬิกาดิจิทัล + ปฏิทินเดือนล่าสุด
     const TH_DAYS = ['วันอาทิตย์','วันจันทร์','วันอังคาร','วันพุธ','วันพฤหัสบดี','วันศุกร์','วันเสาร์'];
     const TH_DOW_SHORT = ['อา','จ','อ','พ','พฤ','ศ','ส'];
     const TH_MONTHS = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
@@ -889,13 +902,9 @@
     updateClocks();
     setInterval(updateClocks, 1000);
 
-    // =========================================================================
     // 2. ระบบเล่น YouTube 2 ฝั่งแยกอิสระ (Video "กำลังดู" + Audio-Only "เพลง")
-    // =========================================================================
-    let ytApiReady = false;
     let audioUnlocked = false;
     const unlockBtn = document.getElementById('audioUnlockBtn');
-
     const deckCtrl = {
       video: { player: null, ready: false, state: null, loadedKey: '', reportedDurFor: '' },
       music: { player: null, ready: false, state: null, loadedKey: '', reportedDurFor: '' }
@@ -948,10 +957,8 @@
       const bars = document.getElementById('musicBars');
 
       if (!st || !st.current) {
-        disc.classList.remove('spinning');
-        disc.classList.add('idle');
-        badge.className = 'music-badge idle';
-        badge.textContent = 'รอคิวเพลง';
+        disc.classList.remove('spinning'); disc.classList.add('idle');
+        badge.className = 'music-badge idle'; badge.textContent = 'รอคิวเพลง';
         titleEl.textContent = 'ยังไม่มีเพลงที่เปิดอยู่';
         chEl.textContent = 'เพิ่มคิวเพลงจากหน้าควบคุม /page/liveset';
         bars.classList.remove('active');
@@ -970,14 +977,10 @@
       const c = deckCtrl[deckName];
       c.state = st || null;
       updateDeckVisualUI(deckName, st);
-
       if (!c.ready || !c.player) return;
 
       if (!st || !st.current) {
-        if (c.loadedKey) {
-          c.loadedKey = '';
-          try { c.player.stopVideo(); } catch (_) {}
-        }
+        if (c.loadedKey) { c.loadedKey = ''; try { c.player.stopVideo(); } catch (_) {} }
         return;
       }
 
@@ -986,21 +989,15 @@
         c.loadedKey = loadKey;
         const startSec = st.current.isLive ? 0 : Math.max(0, Number(st.elapsedSec || 0));
         try {
-          if (st.isPlaying) {
-            c.player.loadVideoById({ videoId: st.current.videoId, startSeconds: startSec });
-          } else {
-            c.player.cueVideoById({ videoId: st.current.videoId, startSeconds: startSec });
-          }
+          if (st.isPlaying) c.player.loadVideoById({ videoId: st.current.videoId, startSeconds: startSec });
+          else c.player.cueVideoById({ videoId: st.current.videoId, startSeconds: startSec });
           applyVolumeToPlayer(deckName);
         } catch (_) {}
       } else {
         try {
           const pState = c.player.getPlayerState();
-          if (st.isPlaying && pState !== YT.PlayerState.PLAYING && pState !== YT.PlayerState.BUFFERING) {
-            c.player.playVideo();
-          } else if (!st.isPlaying && pState === YT.PlayerState.PLAYING) {
-            c.player.pauseVideo();
-          }
+          if (st.isPlaying && pState !== YT.PlayerState.PLAYING && pState !== YT.PlayerState.BUFFERING) c.player.playVideo();
+          else if (!st.isPlaying && pState === YT.PlayerState.PLAYING) c.player.pauseVideo();
           applyVolumeToPlayer(deckName);
         } catch (_) {}
       }
@@ -1012,28 +1009,17 @@
         width: '100%',
         height: '100%',
         playerVars: {
-          autoplay: 1,
-          controls: deckName === 'video' ? 0 : 0,
-          rel: 0,
-          modestbranding: 1,
-          iv_load_policy: 3,
-          playsinline: 1,
+          autoplay: 1, controls: 0, rel: 0, modestbranding: 1, iv_load_policy: 3, playsinline: 1,
           origin: window.location.origin
         },
         events: {
-          onReady() {
-            c.ready = true;
-            if (c.state) syncDeckPlayer(deckName, c.state);
-          },
+          onReady() { c.ready = true; if (c.state) syncDeckPlayer(deckName, c.state); },
           onStateChange(ev) {
             const st = c.state;
             if (!st || !st.current) return;
-
             if (ev.data === YT.PlayerState.PLAYING) {
               try {
-                if (c.player.isMuted() && Number(st.volume || 0) > 0 && !audioUnlocked) {
-                  unlockBtn.classList.add('visible');
-                }
+                if (c.player.isMuted() && Number(st.volume || 0) > 0 && !audioUnlocked) unlockBtn.classList.add('visible');
                 const dur = Math.round(Number(c.player.getDuration() || 0));
                 if (dur > 0 && st.current.durationSec === 0 && c.reportedDurFor !== st.current.id) {
                   c.reportedDurFor = st.current.id;
@@ -1048,20 +1034,16 @@
           },
           onError() {
             const st = c.state;
-            if (st && st.current) {
-              sendDeckReport(deckName, { action: 'ended', itemId: st.current.id });
-            }
+            if (st && st.current) sendDeckReport(deckName, { action: 'ended', itemId: st.current.id });
           }
         }
       });
     }
 
     window.onYouTubeIframeAPIReady = function () {
-      ytApiReady = true;
       createDeckPlayer('video', 'videoPlayerMount');
       createDeckPlayer('music', 'musicPlayerMount');
     };
-
     (function loadYouTubeApi() {
       const tag = document.createElement('script');
       tag.src = 'https://www.youtube.com/iframe_api';
@@ -1075,15 +1057,11 @@
         const c = deckCtrl[name];
         if (!c.ready || !c.player || !c.state?.current) return;
         applyVolumeToPlayer(name);
-        if (c.state.isPlaying) {
-          try { c.player.playVideo(); } catch (_) {}
-        }
+        if (c.state.isPlaying) { try { c.player.playVideo(); } catch (_) {} }
       });
     }
     unlockBtn.addEventListener('click', unlockAudioAll);
-    window.addEventListener('pointerdown', () => {
-      if (!audioUnlocked) unlockAudioAll();
-    }, { once: true });
+    window.addEventListener('pointerdown', () => { if (!audioUnlocked) unlockAudioAll(); }, { once: true });
 
     function applyAllDecks(decksObj) {
       if (!decksObj) return;
@@ -1091,9 +1069,7 @@
       if (decksObj.music) syncDeckPlayer('music', decksObj.music);
     }
 
-    // =========================================================================
-    // 3. การ์ดสลับอุณหภูมิ ↔ ดัชนีคุณภาพอากาศ + แถบเวลานับถอยหลัง + จังหวัดจาก /page/liveset
-    // =========================================================================
+    // 3. การ์ดสลับอุณหภูมิ ↔ ดัชนีคุณภาพอากาศ + แถบเวลานับถอยหลัง
     let envData = null;
     let boardSettings = { tempProvince: '', aqiProvince: '', rotateIntervalSec: 15 };
     let activeSlideIdx = 0;
@@ -1119,9 +1095,8 @@
     function renderPinnedProvinces() {
       const tCard = document.getElementById('selectedTempCard');
       const tp = findProvince(boardSettings.tempProvince);
-      if (!tp) {
-        tCard.classList.add('hidden');
-      } else {
+      if (!tp) tCard.classList.add('hidden');
+      else {
         tCard.classList.remove('hidden');
         document.getElementById('spTempName').textContent = `${tp.th} · ภาค${tp.region}`;
         document.getElementById('spTempMeta').textContent = `${tp.weatherLabel} · รู้สึกเหมือน ${tp.feelsLike ?? tp.temp}°C · ชื้น ${tp.humidity ?? '--'}%`;
@@ -1130,9 +1105,8 @@
 
       const aCard = document.getElementById('selectedAqiCard');
       const ap = findProvince(boardSettings.aqiProvince);
-      if (!ap) {
-        aCard.classList.add('hidden');
-      } else {
+      if (!ap) aCard.classList.add('hidden');
+      else {
         aCard.classList.remove('hidden');
         document.getElementById('spAqiName').textContent = `${ap.th} · อันดับ ${ap.aqiRankHigh}/${envData.totalProvinces} ของไทย`;
         document.getElementById('spAqiMeta').textContent = `ระดับ${ap.aqiInfo.level} · PM2.5 ${ap.pm25} µg/m³`;
@@ -1162,8 +1136,7 @@
 
     function tickEnvRotator(now) {
       const durMs = Math.max(6000, Number(boardSettings.rotateIntervalSec || 15) * 1000);
-      const elapsed = now - slideCycleStart;
-      if (elapsed >= durMs) {
+      if (now - slideCycleStart >= durMs) {
         slideCycleStart = now;
         setActiveEnvSlide(activeSlideIdx + 1);
       }
@@ -1215,9 +1188,7 @@
     loadEnvironment();
     setInterval(loadEnvironment, 10 * 60 * 1000);
 
-    // =========================================================================
     // 4. หิมะตก Canvas + ตั้งค่าภาพพื้นหลัง
-    // =========================================================================
     const canvas = document.getElementById('snow-canvas');
     const ctx = canvas.getContext('2d');
     const SNOW_MODES = [{ count: 95, speed: .9 }, { count: 175, speed: 1.35 }, { count: 42, speed: .65 }, { count: 0, speed: 0 }];
@@ -1281,9 +1252,7 @@
       bgModal.classList.remove('open');
     });
 
-    // =========================================================================
     // 5. Live Feed & SSE Real-Time Sync
-    // =========================================================================
     const MAX_CLIENT_EVENTS = 50;
     let feedEvents = [];
 
