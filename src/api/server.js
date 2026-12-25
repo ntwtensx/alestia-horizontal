@@ -98,7 +98,6 @@ function createWebServer(botClient) {
     })
   );
 
-  // อนุญาตให้ Discord Activity ฝังหน้าเว็บภายใน iframe ได้อย่างถูกต้อง
   app.use((req, res, next) => {
     res.removeHeader('X-Frame-Options');
     res.setHeader(
@@ -159,26 +158,37 @@ function createWebServer(botClient) {
   const dashboardHtmlFile = path.join(publicPath, 'dashboard.html');
   const menuHtmlFile = path.join(publicPath, 'menu.html');
   const liveboardHtmlFile = path.join(publicPath, 'liveboard.html');
+  const livesetHtmlFile = path.join(publicPath, 'liveset.html');
 
   if (fs.existsSync(publicPath)) {
     app.use(express.static(publicPath));
   }
 
+  // จอฉายหลัก (/page/liveboard)
+  app.get(['/page/liveboard', '/page/liveboard/*splat', '/liveboard', '/liveboard/*splat'], (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    if (fs.existsSync(liveboardHtmlFile)) return res.sendFile(liveboardHtmlFile);
+    res.status(404).send('⚠️ ไม่พบไฟล์ src/public/liveboard.html');
+  });
+
+  if (fs.existsSync(liveboardHtmlFile)) {
+    registeredWebLinks.push({ path: '/page/liveboard', label: 'หน้าจอฉาย Winter Live Board (Display Only)' });
+  }
+
+  // หน้าควบคุมรีโมตสำหรับ Discord Activity SDK (/page/liveset และ /activity)
   app.get(
-    ['/page/liveboard', '/page/liveboard/*splat', '/liveboard', '/liveboard/*splat', '/activity', '/activity/*splat'],
+    ['/page/liveset', '/page/liveset/*splat', '/liveset', '/liveset/*splat', '/activity', '/activity/*splat'],
     (req, res) => {
       res.set('Cache-Control', 'no-store');
-      if (fs.existsSync(liveboardHtmlFile)) return res.sendFile(liveboardHtmlFile);
-      res.status(404).send('⚠️ ไม่พบไฟล์ src/public/liveboard.html');
+      if (fs.existsSync(livesetHtmlFile)) return res.sendFile(livesetHtmlFile);
+      res.status(404).send('⏳ กำลังรอติดตั้ง Part 3: src/public/liveset.html');
     }
   );
 
-  if (fs.existsSync(liveboardHtmlFile)) {
-    registeredWebLinks.push(
-      { path: '/page/liveboard', label: 'หน้า Winter Feast Live Board & Chat สด' },
-      { path: '/activity', label: 'หน้า Discord Activity (Embedded App SDK)' }
-    );
-  }
+  registeredWebLinks.push(
+    { path: '/page/liveset', label: 'หน้าควบคุมคิววิดีโอ-เพลง & จังหวัด (Discord Activity Remote)' },
+    { path: '/activity', label: 'ทางเข้า Discord Embedded App SDK' }
+  );
 
   app.get(['/menu', '/menu/*splat'], (req, res) => {
     res.set('Cache-Control', 'no-store');
@@ -216,9 +226,10 @@ function createWebServer(botClient) {
   app.get(['/', '/members'], (req, res) => {
     res.set('Cache-Control', 'no-store');
 
-    // หากถูกเรียกเปิดจาก Discord Activity (มี frame_id / instance_id) ให้แสดง Live Board ทันที
-    if (req.path === '/' && isDiscordActivityRequest(req) && fs.existsSync(liveboardHtmlFile)) {
-      return res.sendFile(liveboardHtmlFile);
+    // เมื่อเปิดจาก Discord Activity ให้เข้าหน้าควบคุม /page/liveset อัตโนมัติ (ไม่มีภาพ/เสียงซ้อน)
+    if (req.path === '/' && isDiscordActivityRequest(req)) {
+      if (fs.existsSync(livesetHtmlFile)) return res.sendFile(livesetHtmlFile);
+      if (fs.existsSync(liveboardHtmlFile)) return res.sendFile(liveboardHtmlFile);
     }
 
     if (fs.existsSync(dashboardHtmlFile)) return res.sendFile(dashboardHtmlFile);
@@ -228,7 +239,7 @@ function createWebServer(botClient) {
 
   if (fs.existsSync(dashboardHtmlFile)) {
     registeredWebLinks.push(
-      { path: '/', label: 'หน้าหลัก บอร์ดใบเสร็จคาเฟ่ (และ Activity Auto-Route)' },
+      { path: '/', label: 'หน้าหลัก บอร์ดใบเสร็จคาเฟ่ (และ Activity Auto-Route -> /page/liveset)' },
       { path: '/members', label: 'หน้าทำเนียบสมาชิกโฮโลแกรม' }
     );
   }
@@ -257,28 +268,20 @@ function createWebServer(botClient) {
       console.log(`🏠 Local URL (ภายใน):    ${localUrl}`);
     }
 
-    console.log(`\n💓 [System & Keep-Alive] (ใช้ลิงก์นี้ตั้ง Cron-job ปลุกบอท)`);
+    console.log(`\n💓 [System & Keep-Alive]`);
     registeredSystemLinks.forEach((item) => {
       console.log(`   ✅ [${item.method.padEnd(4)}] ${baseUrl}${item.path}  (${item.label})`);
     });
 
     console.log(`\n🖥️  [Web Pages] (${registeredWebLinks.length} หน้าพร้อมใช้งาน)`);
-    if (registeredWebLinks.length === 0) {
-      console.log(`   ⚠️ ไม่พบไฟล์หน้าเว็บใน src/public/`);
-    } else {
-      registeredWebLinks.forEach((item) => {
-        console.log(`   ✅ [PAGE] ${baseUrl}${item.path}  — ${item.label}`);
-      });
-    }
+    registeredWebLinks.forEach((item) => {
+      console.log(`   ✅ [PAGE] ${baseUrl}${item.path}  — ${item.label}`);
+    });
 
     console.log(`\n🔌 [API Endpoints] (${registeredApiLinks.length} เส้นทางที่โหลดสำเร็จ)`);
-    if (registeredApiLinks.length === 0) {
-      console.log(`   ⚠️ ไม่พบ API Endpoints`);
-    } else {
-      registeredApiLinks.forEach((item) => {
-        console.log(`   ✅ [${item.method.padEnd(4)}] ${baseUrl}${item.path}  (${item.sourceFile})`);
-      });
-    }
+    registeredApiLinks.forEach((item) => {
+      console.log(`   ✅ [${item.method.padEnd(4)}] ${baseUrl}${item.path}  (${item.sourceFile})`);
+    });
 
     if (failedRouteFiles.length > 0) {
       console.log(`\n⚠️ [Failed Routes] (${failedRouteFiles.length} ไฟล์โหลดไม่สำเร็จ)`);

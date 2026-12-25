@@ -1,6 +1,7 @@
 const router = require('express').Router();
 const provinces = require('../../data/thailandProvinces');
 const liveBoardHub = require('../../utils/liveBoardHub');
+const { fetchYouTubeMeta } = require('../../utils/youtubeMeta');
 const CafeSession = require('../../models/CafeSession');
 const UserDB = require('../../models/User');
 const theme = require('../../config/theme');
@@ -42,16 +43,6 @@ async function fetchJsonTimeout(url, timeoutMs = 12000) {
     return await res.json();
   } finally {
     clearTimeout(timer);
-  }
-}
-
-async function fetchYouTubeTitle(videoId) {
-  try {
-    const url = `https://www.youtube.com/oembed?url=${encodeURIComponent(`https://www.youtube.com/watch?v=${videoId}`)}&format=json`;
-    const data = await fetchJsonTimeout(url, 3500);
-    return String(data?.title || '').trim().slice(0, 120);
-  } catch (_) {
-    return '';
   }
 }
 
@@ -258,7 +249,7 @@ router.get('/environment', async (req, res) => {
   }
 });
 
-// 2. ข้อมูลเริ่มต้นของ Live Chat + สถานะห้องเสียง + คลิป YouTube ที่กำลังเปิดร่วมกัน
+// 2. Snapshot รวมทั้งหมด (แชท + ห้องเสียง + คิว 2 ฝั่ง + การตั้งค่าจังหวัด)
 router.get('/snapshot', async (req, res) => {
   try {
     res.set('Cache-Control', 'no-store');
@@ -273,6 +264,8 @@ router.get('/snapshot', async (req, res) => {
         maxHours: Math.round(liveBoardHub.MAX_AGE_MS / (60 * 60 * 1000))
       },
       cafeLive,
+      decks: liveBoardHub.getAllDecksState(),
+      settings: liveBoardHub.getBoardSettings(),
       activeMedia: liveBoardHub.getSharedMedia(),
       events: liveBoardHub.getRecentEvents()
     });
@@ -281,28 +274,59 @@ router.get('/snapshot', async (req, res) => {
   }
 });
 
-// 3. ส่งลิงก์ YouTube ขึ้นวิดเจ็ตกลางบน Live Board ให้ทุกคนดูพร้อมกัน
-router.post('/media', async (req, res) => {
+// 3. เพิ่มคลิป YouTube เข้าคิวฝั่ง video หรือ music
+router.post('/deck/:deck/add', async (req, res) => {
+  const deckName = req.params.deck === 'music' ? 'music' : 'video';
   const url = String(req.body?.url || '').trim();
-  const requestedBy = String(req.body?.requestedBy || 'สมาชิกหน้าเว็บ').trim().slice(0, 60);
-  const videoId = liveBoardHub.extractYouTubeVideoId(url);
+  const requestedBy = String(req.body?.requestedBy || 'สมาชิกคาเฟ่').trim().slice(0, 60);
 
-  if (!videoId) {
+  const meta = await fetchYouTubeMeta(url);
+  if (!meta) {
     return res.status(400).json({ ok: false, error: 'กรุณาวางลิงก์ YouTube ที่ถูกต้องค่ะ' });
   }
 
-  const title = (await fetchYouTubeTitle(videoId)) || 'วิดีโอ YouTube';
-  const media = liveBoardHub.setSharedYouTube({ url, requestedBy, title });
-  return res.json({ ok: true, activeMedia: media });
+  const result = liveBoardHub.enqueueItem(deckName, { ...meta, requestedBy });
+  return res.json({ ok: true, ...result });
 });
 
-// 4. ปิดวิดีโอ YouTube บนหน้าจอ Live Board
+// 4. ควบคุมฝั่ง video หรือ music (play / pause / toggle / skip / loop / volume / stop / remove / play_now / clear_queue / ended / duration)
+router.post('/deck/:deck/control', (req, res) => {
+  const deckName = req.params.deck === 'music' ? 'music' : 'video';
+  const action = String(req.body?.action || '').trim();
+  if (!action) {
+    return res.status(400).json({ ok: false, error: 'ไม่พบคำสั่งควบคุม' });
+  }
+
+  const decksState = liveBoardHub.controlDeck(deckName, action, req.body || {});
+  return res.json({ ok: true, decks: decksState });
+});
+
+// 5. ตั้งค่าจังหวัดปักหมุดและรอบการสลับการ์ดอุณหภูมิ/AQI (ควบคุมจาก /page/liveset)
+router.post('/settings/provinces', (req, res) => {
+  const updated = liveBoardHub.setBoardSettings({
+    tempProvince: req.body?.tempProvince,
+    aqiProvince: req.body?.aqiProvince,
+    rotateIntervalSec: req.body?.rotateIntervalSec
+  });
+  return res.json({ ok: true, settings: updated });
+});
+
+// 6. คง Endpoint เดิมไว้เผื่อสคริปต์อื่นเรียกใช้
+router.post('/media', async (req, res) => {
+  const url = String(req.body?.url || '').trim();
+  const requestedBy = String(req.body?.requestedBy || 'สมาชิกหน้าเว็บ').trim().slice(0, 60);
+  const meta = await fetchYouTubeMeta(url);
+  if (!meta) return res.status(400).json({ ok: false, error: 'กรุณาวางลิงก์ YouTube ที่ถูกต้องค่ะ' });
+  const result = liveBoardHub.enqueueItem('video', { ...meta, requestedBy });
+  return res.json({ ok: true, activeMedia: result.item, decks: result.decks });
+});
+
 router.delete('/media', (req, res) => {
-  liveBoardHub.clearSharedMedia();
-  return res.json({ ok: true, activeMedia: null });
+  const decksState = liveBoardHub.controlDeck('video', 'stop');
+  return res.json({ ok: true, activeMedia: null, decks: decksState });
 });
 
-// 5. สตรีมเหตุการณ์สดผ่าน SSE
+// 7. สตรีมเหตุการณ์สดผ่าน SSE
 router.get('/stream', (req, res) => {
   res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
   res.setHeader('Cache-Control', 'no-cache, no-transform');

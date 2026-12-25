@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Horizontal Cafe — LiveSet Controller</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Itim&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-base: #121118;
+      --lg-fill: linear-gradient(145deg, rgba(255,252,248,.13) 0%, rgba(255,246,236,.05) 55%, rgba(210,232,255,.08) 100%);
+      --lg-deep: linear-gradient(155deg, rgba(24,22,30,.72) 0%, rgba(18,17,24,.64) 100%);
+      --border: rgba(255,255,255,.18);
+      --border-soft: rgba(255,255,255,.11);
+      --text-main: #FFF9F2;
+      --text-soft: rgba(255,247,238,.82);
+      --text-muted: rgba(255,245,234,.55);
+      --honey: #F5BE7C;
+      --rose: #FFB7C8;
+      --mint: #8FE3C0;
+      --ice: #A8D8FF;
+      --danger: #F28B8B;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100%;
+      font-family: 'Itim', system-ui, -apple-system, sans-serif;
+      color: var(--text-main);
+      background:
+        radial-gradient(ellipse 65% 50% at 10% 90%, rgba(245,174,102,.18), transparent 65%),
+        radial-gradient(ellipse 60% 45% at 88% 8%, rgba(132,190,245,.16), transparent 60%),
+        linear-gradient(160deg, #10131e 0%, #171420 55%, #1c151b 100%);
+      -webkit-font-smoothing: antialiased;
+    }
+    input, button, select { font-family: 'Itim', system-ui, -apple-system, sans-serif; }
+
+    .wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 16px 18px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .glass {
+      background: var(--lg-deep), var(--lg-fill);
+      background-blend-mode: normal, screen;
+      backdrop-filter: blur(22px) saturate(145%);
+      -webkit-backdrop-filter: blur(22px) saturate(145%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 14px 36px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.24);
+    }
+
+    /* แถบหัวควบคุม */
+    .topbar {
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand-left { display: flex; align-items: center; gap: 10px; }
+    .status-dot {
+      width: 9px; height: 9px; border-radius: 50%;
+      background: var(--mint); box-shadow: 0 0 10px rgba(143,227,192,.8);
+    }
+    .status-dot.offline { background: var(--danger); box-shadow: none; }
+    .brand-title { font-size: 1.12rem; color: var(--text-main); }
+    .brand-sub { font-size: .82rem; color: var(--text-muted); }
+
+    .top-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .name-input {
+      width: 170px; padding: 6px 11px; border-radius: 11px;
+      border: 1px solid var(--border-soft); background: rgba(10,10,16,.44);
+      color: var(--text-main); font-size: .86rem; outline: none;
+    }
+    .name-input:focus { border-color: rgba(245,190,124,.6); }
+    .mode-pill {
+      padding: 4px 11px; border-radius: 999px; font-size: .78rem;
+      background: rgba(168,216,255,.14); border: 1px solid rgba(168,216,255,.32); color: #DCF0FF;
+    }
+
+    /* กริด 2 ฝั่งหลัก: จอภาพ (กำลังดู) & เพลง (กำลังเล่นเพลง) */
+    .decks-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      align-items: start;
+    }
+
+    .deck-card {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .deck-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .deck-title-group { display: flex; align-items: center; gap: 9px; }
+    .deck-icon {
+      width: 34px; height: 34px; border-radius: 11px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: rgba(245,190,124,.16); border: 1px solid rgba(245,190,124,.36); color: var(--honey);
+    }
+    .deck-icon.music {
+      background: rgba(143,227,192,.16); border-color: rgba(143,227,192,.36); color: var(--mint);
+    }
+    .deck-icon svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+    .deck-name { font-size: 1.05rem; color: var(--text-main); }
+    .deck-hint { font-size: .78rem; color: var(--text-muted); }
+
+    .state-badge {
+      padding: 3px 10px; border-radius: 999px; font-size: .78rem; white-space: nowrap;
+      background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); color: var(--text-muted);
+    }
+    .state-badge.playing-video { background: rgba(245,190,124,.22); border-color: rgba(245,190,124,.5); color: #FFE8C8; }
+    .state-badge.playing-music { background: rgba(143,227,192,.22); border-color: rgba(143,227,192,.5); color: #D4FCEB; }
+    .state-badge.paused { background: rgba(255,183,200,.18); border-color: rgba(255,183,200,.42); color: #FFE2EA; }
+
+    /* ช่องส่งลิงก์ YouTube */
+    .add-row { display: flex; gap: 7px; }
+    .url-input {
+      flex: 1; min-width: 0; padding: 8px 12px; border-radius: 12px;
+      border: 1px solid var(--border); background: rgba(10,10,16,.46);
+      color: var(--text-main); font-size: .88rem; outline: none;
+    }
+    .url-input:focus { border-color: rgba(245,190,124,.65); background: rgba(10,10,16,.65); }
+    .url-input::placeholder { color: var(--text-muted); }
+
+    .btn-send {
+      appearance: none; padding: 8px 14px; border-radius: 12px; cursor: pointer;
+      border: 1px solid rgba(245,190,124,.52); background: rgba(245,190,124,.24);
+      color: #FFFBF4; font-size: .88rem; white-space: nowrap; transition: background .18s;
+    }
+    .btn-send:hover { background: rgba(245,190,124,.38); }
+    .btn-send.music { border-color: rgba(143,227,192,.52); background: rgba(143,227,192,.22); }
+    .btn-send.music:hover { background: rgba(143,227,192,.36); }
+    .btn-send:disabled { opacity: .5; cursor: wait; }
+
+    /* กล่องแสดงรายการที่กำลังเล่นอยู่ */
+    .now-box {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(10,11,18,.44);
+      border: 1px solid var(--border-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .now-title { font-size: .98rem; color: var(--text-main); line-height: 1.35; word-break: break-word; }
+    .now-meta {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; flex-wrap: wrap; font-size: .82rem; color: var(--text-soft);
+    }
+    .now-channel { color: var(--ice); }
+    .now-by { color: var(--text-muted); }
+
+    .progress-track {
+      width: 100%; height: 6px; border-radius: 99px;
+      background: rgba(255,255,255,.11); overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%; width: 0%; border-radius: 99px;
+      background: linear-gradient(90deg, var(--ice), var(--honey));
+      transition: width .4s linear;
+    }
+    .progress-fill.music { background: linear-gradient(90deg, var(--mint), var(--ice)); }
+
+    .time-row {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; font-size: .82rem; flex-wrap: wrap;
+    }
+    .time-elapsed { color: var(--text-soft); }
+    .time-end { color: var(--honey); }
+
+    /* แผงปุ่มควบคุม + แถบเสียงแยกอิสระ */
+    .controls-row {
+      display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+    }
+    .ctrl-btn {
+      appearance: none; padding: 7px 12px; border-radius: 11px; cursor: pointer;
+      border: 1px solid var(--border-soft); background: rgba(255,255,255,.07);
+      color: var(--text-main); font-size: .85rem;
+      display: inline-flex; align-items: center; gap: 5px;
+      transition: background .16s, border-color .16s;
+    }
+    .ctrl-btn:hover { background: rgba(255,255,255,.15); border-color: rgba(255,255,255,.28); }
+    .ctrl-btn.active { background: rgba(245,190,124,.26); border-color: rgba(245,190,124,.56); color: #FFF7E8; }
+    .ctrl-btn.danger:hover { background: rgba(242,139,139,.22); border-color: rgba(242,139,139,.52); color: #FFDCDC; }
+    .ctrl-btn svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 1.9; }
+
+    .volume-box {
+      display: flex; align-items: center; gap: 10px;
+      padding: 8px 12px; border-radius: 12px;
+      background: rgba(255,255,255,.05); border: 1px solid var(--border-soft);
+      font-size: .84rem; color: var(--text-soft);
+    }
+    .volume-box svg { width: 16px; height: 16px; stroke: var(--honey); fill: none; stroke-width: 1.8; flex-shrink: 0; }
+    .volume-box.music svg { stroke: var(--mint); }
+    .volume-slider { flex: 1; accent-color: var(--honey); cursor: pointer; }
+    .volume-box.music .volume-slider { accent-color: var(--mint); }
+    .volume-val { min-width: 38px; text-align: right; color: var(--text-main); }
+
+    /* รายการคิว */
+    .queue-head {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: .86rem; color: var(--text-soft);
+      padding-top: 2px; border-top: 1px solid var(--border-soft);
+    }
+    .link-clear {
+      appearance: none; border: none; background: transparent;
+      color: var(--text-muted); font-size: .78rem; cursor: pointer;
+    }
+    .link-clear:hover { color: var(--danger); }
+
+    .queue-list {
+      display: flex; flex-direction: column; gap: 7px;
+      max-height: 240px; overflow-y: auto; padding-right: 2px;
+    }
+    .queue-list::-webkit-scrollbar { width: 4px; }
+    .queue-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,.22); border-radius: 99px; }
+
+    .queue-empty {
+      text-align: center; padding: 14px 10px; font-size: .84rem;
+      color: var(--text-muted); border-radius: 12px;
+      border: 1px dashed rgba(255,255,255,.14);
+    }
+
+    .q-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 8px 11px; border-radius: 12px;
+      background: rgba(255,255,255,.05); border: 1px solid var(--border-soft);
+    }
+    .q-left { display: flex; align-items: flex-start; gap: 9px; min-width: 0; flex: 1; }
+    .q-num {
+      min-width: 22px; height: 22px; border-radius: 7px; flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: rgba(255,255,255,.10); font-size: .76rem; color: var(--honey);
+    }
+    .q-info { min-width: 0; flex: 1; }
+    .q-title { font-size: .88rem; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .q-sub { font-size: .76rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .q-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .q-btn {
+      appearance: none; padding: 4px 8px; border-radius: 8px; cursor: pointer;
+      border: 1px solid var(--border-soft); background: rgba(255,255,255,.07);
+      color: var(--text-soft); font-size: .76rem;
+    }
+    .q-btn:hover { background: rgba(245,190,124,.24); color: var(--text-main); }
+    .q-btn.del:hover { background: rgba(242,139,139,.25); color: #FFE2E2; }
+
+    /* แผงคุมจังหวัดปักหมุดและเวลารอบสลับการ์ดอากาศ */
+    .env-panel {
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .env-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 170px;
+      gap: 10px;
+      align-items: end;
+    }
+    .field-group { display: flex; flex-direction: column; gap: 5px; }
+    .field-label { font-size: .82rem; color: var(--text-soft); }
+    .field-inline { display: flex; gap: 6px; }
+    .select-box {
+      width: 100%; padding: 8px 11px; border-radius: 12px;
+      border: 1px solid var(--border); background: rgba(10,10,16,.58);
+      color: var(--text-main); font-size: .86rem; outline: none;
+    }
+    .toast {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 40;
+      padding: 8px 18px; border-radius: 999px;
+      background: rgba(24,22,30,.92); border: 1px solid rgba(245,190,124,.5);
+      color: #FFF9F0; font-size: .88rem; box-shadow: 0 10px 28px rgba(0,0,0,.42);
+      opacity: 0; pointer-events: none; transition: opacity .25s ease;
+    }
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 900px) {
+      .decks-grid { grid-template-columns: 1fr; }
+      .env-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <!-- แถบหัวหน้าควบคุม -->
+    <header class="glass topbar">
+      <div class="brand-left">
+        <span class="status-dot" id="sseDot"></span>
+        <div>
+          <div class="brand-title">Horizontal LiveSet — ศูนย์ควบคุมหน้าจอไลฟ์</div>
+          <div class="brand-sub">ส่งลิงก์ จัดคิว ปรับเสียง และเลือกจังหวัดขึ้นจอ /page/liveboard (ไม่มีการเล่นภาพและเสียงในหน้านี้)</div>
+        </div>
+      </div>
+      <div class="top-right">
+        <span class="mode-pill" id="sdkModePill">Web Controller</span>
+        <input type="text" class="name-input" id="requesterNameInput" placeholder="ชื่อผู้ส่งคิว (ไม่บังคับ)" maxlength="40" />
+      </div>
+    </header>
+
+    <!-- 2 ฝั่งควบคุมแยกอิสระ: จอภาพ (กำลังดู) และ เสียงเพลง (กำลังเล่นเพลง) -->
+    <section class="decks-grid">
+      <!-- 1. ฝั่งจอภาพ (Video Deck) -->
+      <article class="glass deck-card">
+        <div class="deck-head">
+          <div class="deck-title-group">
+            <span class="deck-icon">
+              <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14" rx="3"/><polygon points="10,8.5 16,11 10,13.5" fill="currentColor" stroke="none"/></svg>
+            </span>
+            <div>
+              <div class="deck-name">ควบคุมจอภาพ (กำลังดู)</div>
+              <div class="deck-hint">ลิงก์แรกจะขึ้นฉายทันที ลิงก์ถัดไปจะต่อคิวอัตโนมัติ</div>
+            </div>
+          </div>
+          <span class="state-badge" id="videoStateBadge">ว่าง</span>
+        </div>
+
+        <div class="add-row">
+          <input type="text" class="url-input" id="videoUrlInput" placeholder="วางลิงก์ YouTube เพื่อส่งขึ้นจอ..." autocomplete="off" />
+          <button class="btn-send" id="videoAddBtn" type="button">ส่งขึ้นจอ</button>
+        </div>
+
+        <div class="now-box">
+          <div class="now-title" id="videoNowTitle">ยังไม่มีวิดีโอที่กำลังฉาย</div>
+          <div class="now-meta">
+            <span class="now-channel" id="videoNowChannel">ช่อง: —</span>
+            <span class="now-by" id="videoNowBy"></span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" id="videoProgressFill"></div></div>
+          <div class="time-row">
+            <span class="time-elapsed" id="videoTimeElapsed">00:00 / 00:00</span>
+            <span class="time-end" id="videoTimeEnd">พร้อมรับคิว</span>
+          </div>
+        </div>
+
+        <div class="controls-row">
+          <button class="ctrl-btn" id="videoToggleBtn" type="button">หยุด / เล่น</button>
+          <button class="ctrl-btn" id="videoSkipBtn" type="button">ข้ามคลิป</button>
+          <button class="ctrl-btn" id="videoLoopBtn" type="button">วนซ้ำ: ปิด</button>
+          <button class="ctrl-btn danger" id="videoStopBtn" type="button">ปิดจอ</button>
+        </div>
+
+        <div class="volume-box">
+          <svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          <span>เสียงจอภาพ</span>
+          <input type="range" class="volume-slider" id="videoVolSlider" min="0" max="100" value="80" />
+          <span class="volume-val" id="videoVolVal">80%</span>
+        </div>
+
+        <div class="queue-head">
+          <span id="videoQueueCount">คิวจอภาพถัดไป (0 รายการ)</span>
+          <button class="link-clear" id="videoClearQueueBtn" type="button">ล้างคิวทั้งหมด</button>
+        </div>
+        <div class="queue-list" id="videoQueueList">
+          <div class="queue-empty">ยังไม่มีรายการในคิวจอภาพ</div>
+        </div>
+      </article>
+
+      <!-- 2. ฝั่งเพลง (Music Deck — Audio Only บนจอฉาย) -->
+      <article class="glass deck-card">
+        <div class="deck-head">
+          <div class="deck-title-group">
+            <span class="deck-icon music">
+              <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+            </span>
+            <div>
+              <div class="deck-name">ควบคุมเพลง (เสียงอย่างเดียว)</div>
+              <div class="deck-hint">แสดงเฉพาะชื่อเพลง-ช่องและแผ่นเสียงหมุนบนจอไลฟ์</div>
+            </div>
+          </div>
+          <span class="state-badge" id="musicStateBadge">ว่าง</span>
+        </div>
+
+        <div class="add-row">
+          <input type="text" class="url-input" id="musicUrlInput" placeholder="วางลิงก์ YouTube เพลงเพื่อเปิดหรือเข้าคิว..." autocomplete="off" />
+          <button class="btn-send music" id="musicAddBtn" type="button">เพิ่มเพลง</button>
+        </div>
+
+        <div class="now-box">
+          <div class="now-title" id="musicNowTitle">ยังไม่มีเพลงที่เปิดอยู่</div>
+          <div class="now-meta">
+            <span class="now-channel" id="musicNowChannel">ช่อง: —</span>
+            <span class="now-by" id="musicNowBy"></span>
+          </div>
+          <div class="progress-track"><div class="progress-fill music" id="musicProgressFill"></div></div>
+          <div class="time-row">
+            <span class="time-elapsed" id="musicTimeElapsed">00:00 / 00:00</span>
+            <span class="time-end" id="musicTimeEnd">พร้อมรับคิวเพลง</span>
+          </div>
+        </div>
+
+        <div class="controls-row">
+          <button class="ctrl-btn" id="musicToggleBtn" type="button">หยุด / เล่น</button>
+          <button class="ctrl-btn" id="musicSkipBtn" type="button">ข้ามเพลง</button>
+          <button class="ctrl-btn" id="musicLoopBtn" type="button">วนซ้ำ: ปิด</button>
+          <button class="ctrl-btn danger" id="musicStopBtn" type="button">ปิดเพลง</button>
+        </div>
+
+        <div class="volume-box music">
+          <svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+          <span>เสียงเพลง</span>
+          <input type="range" class="volume-slider" id="musicVolSlider" min="0" max="100" value="55" />
+          <span class="volume-val" id="musicVolVal">55%</span>
+        </div>
+
+        <div class="queue-head">
+          <span id="musicQueueCount">คิวเพลงถัดไป (0 รายการ)</span>
+          <button class="link-clear" id="musicClearQueueBtn" type="button">ล้างคิวทั้งหมด</button>
+        </div>
+        <div class="queue-list" id="musicQueueList">
+          <div class="queue-empty">ยังไม่มีรายการในคิวเพลง</div>
+        </div>
+      </article>
+    </section>
+
+    <!-- แผงคุมจังหวัดปักหมุดบนการ์ดสลับอุณหภูมิ ↔ ดัชนีอากาศ ของ /page/liveboard -->
+    <section class="glass env-panel">
+      <div class="deck-head">
+        <div>
+          <div class="deck-name">ปักหมุดจังหวัดบนการ์ดอุณหภูมิ &amp; ดัชนีอากาศ (/page/liveboard)</div>
+          <div class="deck-hint">เลือกจังหวัดที่ต้องการให้แสดงเด่นบนจอฉาย หรือปล่อยว่างเพื่อแสดงเฉพาะภาพรวมประเทศไทย</div>
+        </div>
+        <button class="btn-send" id="saveEnvSettingsBtn" type="button">อัปเดตขึ้นจอ</button>
+      </div>
+
+      <div class="env-grid">
+        <div class="field-group">
+          <label class="field-label" for="tempProvInput">จังหวัดปักหมุด (หน้าอุณหภูมิ)</label>
+          <div class="field-inline">
+            <input type="text" class="url-input" id="tempProvInput" list="thProvinceList" placeholder="พิมพ์ชื่อจังหวัด (77 จังหวัด)..." autocomplete="off" />
+            <button class="ctrl-btn" id="clearTempProvBtn" type="button">ล้าง</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="aqiProvInput">จังหวัดปักหมุด (หน้าดัชนีอากาศ AQI)</label>
+          <div class="field-inline">
+            <input type="text" class="url-input" id="aqiProvInput" list="thProvinceList" placeholder="พิมพ์ชื่อจังหวัด (77 จังหวัด)..." autocomplete="off" />
+            <button class="ctrl-btn" id="clearAqiProvBtn" type="button">ล้าง</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="rotateSecSelect">รอบสลับการ์ดอัตโนมัติ</label>
+          <select class="select-box" id="rotateSecSelect">
+            <option value="10">ทุก 10 วินาที</option>
+            <option value="15" selected>ทุก 15 วินาที</option>
+            <option value="20">ทุก 20 วินาที</option>
+            <option value="30">ทุก 30 วินาที</option>
+          </select>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <datalist id="thProvinceList"></datalist>
+  <div class="toast" id="toastBox"></div>
+
+  <script src="/vendor/discord-sdk.bundle.js"></script>
+  <script>
+    // =========================================================================
+    // 1. Discord Embedded App SDK Bootstrap (Activity Remote Mode)
+    // =========================================================================
+    const URL_PARAMS = new URLSearchParams(window.location.search);
+    const IS_DISCORD_ACTIVITY =
+      URL_PARAMS.has('frame_id') ||
+      URL_PARAMS.has('instance_id') ||
+      /\.discordsays\.com$/i.test(window.location.hostname);
+
+    const requesterInput = document.getElementById('requesterNameInput');
+    const savedName = localStorage.getItem('liveset_requester_name') || '';
+    if (savedName) requesterInput.value = savedName;
+    requesterInput.addEventListener('input', () => {
+      localStorage.setItem('liveset_requester_name', requesterInput.value.trim());
+    });
+
+    function getRequesterName() {
+      return requesterInput.value.trim() || (IS_DISCORD_ACTIVITY ? 'สมาชิกในห้องเสียง' : 'ผู้ควบคุม LiveSet');
+    }
+
+    async function initDiscordSdk() {
+      if (!IS_DISCORD_ACTIVITY) return;
+      document.getElementById('sdkModePill').textContent = 'Discord Activity SDK';
+      try {
+        const cfgRes = await fetch('/api/activity/config');
+        const cfg = await cfgRes.json().catch(() => ({}));
+        const sdkNs = window.DiscordEmbeddedSDK;
+        if (!sdkNs || typeof sdkNs.DiscordSDK !== 'function' || !cfg.clientId) return;
+
+        if (typeof sdkNs.patchUrlMappings === 'function') {
+          try {
+            sdkNs.patchUrlMappings([
+              { prefix: '/fonts', target: 'fonts.googleapis.com' },
+              { prefix: '/gstatic', target: 'fonts.gstatic.com' }
+            ]);
+          } catch (_) {}
+        }
+
+        const sdk = new sdkNs.DiscordSDK(cfg.clientId);
+        await sdk.ready();
+
+        if (cfg.oauthEnabled) {
+          try {
+            const { code } = await sdk.commands.authorize({
+              client_id: cfg.clientId,
+              response_type: 'code',
+              state: '',
+              prompt: 'none',
+              scope: ['identify']
+            });
+            const tokRes = await fetch('/api/activity/token', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ code })
+            });
+            const tok = await tokRes.json().catch(() => ({}));
+            if (tok.ok && tok.access_token) {
+              const auth = await sdk.commands.authenticate({ access_token: tok.access_token });
+              const dcName = auth?.user?.global_name || auth?.user?.username;
+              if (dcName && !requesterInput.value.trim()) {
+                requesterInput.value = dcName;
+              }
+            }
+          } catch (_) {}
+        }
+      } catch (err) {
+        console.warn('[LiveSet SDK Warning]:', err?.message || err);
+      }
+    }
+    initDiscordSdk();
+
+    // =========================================================================
+    // 2. Helper แปลงเวลาและแจ้งเตือนสั้นๆ
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      box.textContent = msg;
+      box.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.remove('show'), 2600);
+    }
+
+    function formatDuration(sec) {
+      const s = Math.max(0, Math.floor(Number(sec || 0)));
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const r = s % 60;
+      const pad = (n) => String(n).padStart(2, '0');
+      return h > 0 ? `${h}:${pad(m)}:${pad(r)}` : `${pad(m)}:${pad(r)}`;
+    }
+
+    function formatThaiClockHHMM(ts) {
+      return new Date(ts).toLocaleTimeString('th-TH', {
+        timeZone: 'Asia/Bangkok',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+      });
+    }
+
+    // =========================================================================
+    // 3. สถานะและตัวอัปเดตคิว 2 ฝั่ง (Video & Music)
+    // =========================================================================
+    const deckStore = {
+      video: { state: null, receivedAt: 0, draggingVol: false },
+      music: { state: null, receivedAt: 0, draggingVol: false }
+    };
+
+    function calcLiveElapsed(deckName) {
+      const entry = deckStore[deckName];
+      const st = entry.state;
+      if (!st || !st.current) return 0;
+      let sec = Number(st.elapsedSec || 0);
+      if (st.isPlaying && entry.receivedAt > 0) {
+        sec += Math.max(0, (Date.now() - entry.receivedAt) / 1000);
+      }
+      if (st.current.durationSec > 0 && !st.current.isLive) {
+        sec = Math.min(sec, st.current.durationSec);
+      }
+      return Math.max(0, Math.floor(sec));
+    }
+
+    function renderDeckProgress(deckName) {
+      const st = deckStore[deckName].state;
+      const elapsedEl = document.getElementById(`${deckName}TimeElapsed`);
+      const endEl = document.getElementById(`${deckName}TimeEnd`);
+      const fillEl = document.getElementById(`${deckName}ProgressFill`);
+
+      if (!st || !st.current) {
+        elapsedEl.textContent = '00:00 / 00:00';
+        endEl.textContent = deckName === 'music' ? 'พร้อมรับคิวเพลง' : 'พร้อมรับคิว';
+        fillEl.style.width = '0%';
+        return;
+      }
+
+      const cur = st.current;
+      const elapsed = calcLiveElapsed(deckName);
+
+      if (cur.isLive) {
+        elapsedEl.textContent = `เล่นไปแล้ว ${formatDuration(elapsed)}`;
+        endEl.textContent = 'ถ่ายทอดสด (LIVE)';
+        fillEl.style.width = '100%';
+        return;
+      }
+
+      if (!cur.durationSec || cur.durationSec <= 0) {
+        elapsedEl.textContent = `เล่นไปแล้ว ${formatDuration(elapsed)}`;
+        endEl.textContent = st.isPlaying ? 'กำลังอ่านความยาวคลิป...' : 'หยุดชั่วคราว';
+        fillEl.style.width = '0%';
+        return;
+      }
+
+      const total = cur.durationSec;
+      const remain = Math.max(0, total - elapsed);
+      const pct = Math.min(100, (elapsed / total) * 100);
+      fillEl.style.width = `${pct.toFixed(1)}%`;
+      elapsedEl.textContent = `${formatDuration(elapsed)} / ${formatDuration(total)}`;
+
+      if (st.isPlaying) {
+        const endTs = Date.now() + remain * 1000;
+        const remainMin = Math.ceil(remain / 60);
+        endEl.textContent = `เหลือ ${formatDuration(remain)} (~${remainMin} นาที) · จบเวลา ${formatThaiClockHHMM(endTs)} น.`;
+      } else {
+        endEl.textContent = `หยุดชั่วคราว · เหลือ ${formatDuration(remain)}`;
+      }
+    }
+
+    function renderDeckUI(deckName) {
+      const entry = deckStore[deckName];
+      const st = entry.state;
+      const isMusic = deckName === 'music';
+
+      const badge = document.getElementById(`${deckName}StateBadge`);
+      const titleEl = document.getElementById(`${deckName}NowTitle`);
+      const chEl = document.getElementById(`${deckName}NowChannel`);
+      const byEl = document.getElementById(`${deckName}NowBy`);
+      const toggleBtn = document.getElementById(`${deckName}ToggleBtn`);
+      const loopBtn = document.getElementById(`${deckName}LoopBtn`);
+      const volSlider = document.getElementById(`${deckName}VolSlider`);
+      const volVal = document.getElementById(`${deckName}VolVal`);
+      const qCountEl = document.getElementById(`${deckName}QueueCount`);
+      const qListEl = document.getElementById(`${deckName}QueueList`);
+
+      if (!st) return;
+
+      if (!st.current) {
+        badge.className = 'state-badge';
+        badge.textContent = 'ว่าง';
+        titleEl.textContent = isMusic ? 'ยังไม่มีเพลงที่เปิดอยู่' : 'ยังไม่มีวิดีโอที่กำลังฉาย';
+        chEl.textContent = 'ช่อง: —';
+        byEl.textContent = '';
+        toggleBtn.textContent = 'เล่น';
+      } else {
+        badge.className = st.isPlaying
+          ? `state-badge ${isMusic ? 'playing-music' : 'playing-video'}`
+          : 'state-badge paused';
+        badge.textContent = st.isPlaying ? (isMusic ? 'กำลังเล่นเพลง' : 'กำลังดู') : 'หยุดชั่วคราว';
+        titleEl.textContent = st.current.title || 'วิดีโอ YouTube';
+        chEl.textContent = `ช่อง: ${st.current.channelName || 'YouTube'}`;
+        byEl.textContent = `ส่งโดย ${st.current.requestedBy || 'สมาชิกคาเฟ่'}`;
+        toggleBtn.textContent = st.isPlaying ? 'หยุดชั่วคราว' : 'เล่นต่อ';
+      }
+
+      loopBtn.classList.toggle('active', Boolean(st.loop));
+      loopBtn.textContent = st.loop ? 'วนซ้ำ: เปิด' : 'วนซ้ำ: ปิด';
+
+      if (!entry.draggingVol) {
+        volSlider.value = String(st.volume ?? (isMusic ? 55 : 80));
+        volVal.textContent = `${volSlider.value}%`;
+      }
+
+      const queue = Array.isArray(st.queue) ? st.queue : [];
+      qCountEl.textContent = `${isMusic ? 'คิวเพลงถัดไป' : 'คิวจอภาพถัดไป'} (${queue.length} รายการ)`;
+
+      if (queue.length === 0) {
+        qListEl.innerHTML = `<div class="queue-empty">ยังไม่มีรายการใน${isMusic ? 'คิวเพลง' : 'คิวจอภาพ'}</div>`;
+      } else {
+        qListEl.innerHTML = queue.map((item, idx) => {
+          const durTxt = item.isLive ? 'LIVE' : item.durationSec > 0 ? formatDuration(item.durationSec) : 'YouTube';
+          return `
+            <div class="q-item">
+              <div class="q-left">
+                <span class="q-num">${idx + 1}</span>
+                <div class="q-info">
+                  <div class="q-title" title="${escapeHtml(item.title)}">${escapeHtml(item.title)}</div>
+                  <div class="q-sub">${escapeHtml(item.channelName)} · ${durTxt} · โดย ${escapeHtml(item.requestedBy)}</div>
+                </div>
+              </div>
+              <div class="q-actions">
+                <button class="q-btn" data-deck="${deckName}" data-act="play_now" data-id="${escapeHtml(item.id)}" type="button">เล่นเลย</button>
+                <button class="q-btn del" data-deck="${deckName}" data-act="remove" data-id="${escapeHtml(item.id)}" type="button">ลบ</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      renderDeckProgress(deckName);
+    }
+
+    function applyDecksState(decksObj) {
+      if (!decksObj) return;
+      const now = Date.now();
+      ['video', 'music'].forEach((name) => {
+        if (decksObj[name]) {
+          deckStore[name].state = decksObj[name];
+          deckStore[name].receivedAt = now;
+          renderDeckUI(name);
+        }
+      });
+    }
+
+    setInterval(() => {
+      renderDeckProgress('video');
+      renderDeckProgress('music');
+    }, 1000);
+
+    async function sendDeckControl(deckName, payload) {
+      try {
+        const res = await fetch(`/api/liveboard/deck/${deckName}/control`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json().catch(() => ({}));
+        if (data.ok && data.decks) applyDecksState(data.decks);
+      } catch (_) {
+        showToast('ส่งคำสั่งไม่สำเร็จ กรุณาลองใหม่');
+      }
+    }
+
+    async function addLinkToDeck(deckName) {
+      const input = document.getElementById(`${deckName}UrlInput`);
+      const btn = document.getElementById(`${deckName}AddBtn`);
+      const url = input.value.trim();
+      if (!url) return;
+
+      const origText = btn.textContent;
+      btn.textContent = 'กำลังเพิ่ม...';
+      btn.disabled = true;
+
+      try {
+        const res = await fetch(`/api/liveboard/deck/${deckName}/add`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url, requestedBy: getRequesterName() })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          showToast(data.error || 'ลิงก์ YouTube ไม่ถูกต้อง');
+        } else {
+          input.value = '';
+          if (data.decks) applyDecksState(data.decks);
+          showToast(
+            data.status === 'playing'
+              ? `ส่ง "${data.item.title}" ขึ้น${deckName === 'music' ? 'เล่นเพลง' : 'หน้าจอกำลังดู'}แล้ว`
+              : `เพิ่มเข้าคิวลำดับที่ #${data.position} เรียบร้อย`
+          );
+        }
+      } catch (_) {
+        showToast('เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ');
+      } finally {
+        btn.textContent = origText;
+        btn.disabled = false;
+      }
+    }
+
+    // ผูกปุ่มควบคุมทั้ง 2 ฝั่ง
+    ['video', 'music'].forEach((name) => {
+      document.getElementById(`${name}AddBtn`).addEventListener('click', () => addLinkToDeck(name));
+      document.getElementById(`${name}UrlInput`).addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') addLinkToDeck(name);
+      });
+      document.getElementById(`${name}ToggleBtn`).addEventListener('click', () => sendDeckControl(name, { action: 'toggle' }));
+      document.getElementById(`${name}SkipBtn`).addEventListener('click', () => sendDeckControl(name, { action: 'skip' }));
+      document.getElementById(`${name}LoopBtn`).addEventListener('click', () => sendDeckControl(name, { action: 'loop' }));
+      document.getElementById(`${name}StopBtn`).addEventListener('click', () => sendDeckControl(name, { action: 'stop' }));
+      document.getElementById(`${name}ClearQueueBtn`).addEventListener('click', () => sendDeckControl(name, { action: 'clear_queue' }));
+
+      const slider = document.getElementById(`${name}VolSlider`);
+      const valEl = document.getElementById(`${name}VolVal`);
+      let volTimer = null;
+
+      slider.addEventListener('pointerdown', () => { deckStore[name].draggingVol = true; });
+      window.addEventListener('pointerup', () => { deckStore[name].draggingVol = false; });
+      slider.addEventListener('input', () => {
+        valEl.textContent = `${slider.value}%`;
+        if (volTimer) clearTimeout(volTimer);
+        volTimer = setTimeout(() => {
+          sendDeckControl(name, { action: 'volume', value: Number(slider.value) });
+        }, 120);
+      });
+      slider.addEventListener('change', () => {
+        deckStore[name].draggingVol = false;
+        sendDeckControl(name, { action: 'volume', value: Number(slider.value) });
+      });
+
+      document.getElementById(`${name}QueueList`).addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-act]');
+        if (!btn) return;
+        sendDeckControl(btn.dataset.deck, { action: btn.dataset.act, itemId: btn.dataset.id });
+      });
+    });
+
+    // =========================================================================
+    // 4. ควบคุมจังหวัดปักหมุด & รอบเวลาสลับการ์ดอากาศ
+    // =========================================================================
+    const tempProvInput = document.getElementById('tempProvInput');
+    const aqiProvInput = document.getElementById('aqiProvInput');
+    const rotateSecSelect = document.getElementById('rotateSecSelect');
+
+    function applySettingsUI(s) {
+      if (!s) return;
+      if (document.activeElement !== tempProvInput) tempProvInput.value = s.tempProvince || '';
+      if (document.activeElement !== aqiProvInput) aqiProvInput.value = s.aqiProvince || '';
+      const sec = String(s.rotateIntervalSec || 15);
+      if ([...rotateSecSelect.options].some((o) => o.value === sec)) {
+        rotateSecSelect.value = sec;
+      }
+    }
+
+    async function saveEnvSettings() {
+      try {
+        const res = await fetch('/api/liveboard/settings/provinces', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            tempProvince: tempProvInput.value.trim(),
+            aqiProvince: aqiProvInput.value.trim(),
+            rotateIntervalSec: Number(rotateSecSelect.value || 15)
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (data.ok) {
+          applySettingsUI(data.settings);
+          showToast('อัปเดตจังหวัดขึ้นจอ /page/liveboard แล้ว');
+        }
+      } catch (_) {
+        showToast('บันทึกการตั้งค่าจังหวัดไม่สำเร็จ');
+      }
+    }
+
+    document.getElementById('saveEnvSettingsBtn').addEventListener('click', saveEnvSettings);
+    document.getElementById('clearTempProvBtn').addEventListener('click', () => { tempProvInput.value = ''; saveEnvSettings(); });
+    document.getElementById('clearAqiProvBtn').addEventListener('click', () => { aqiProvInput.value = ''; saveEnvSettings(); });
+    rotateSecSelect.addEventListener('change', saveEnvSettings);
+
+    async function loadProvinceList() {
+      try {
+        const res = await fetch('/api/liveboard/environment');
+        const data = await res.json();
+        if (!data.ok || !Array.isArray(data.provinces)) return;
+        document.getElementById('thProvinceList').innerHTML = data.provinces
+          .map((p) => `<option value="${escapeHtml(p.th)}">${escapeHtml(p.en)} · ภาค${escapeHtml(p.region)}</option>`)
+          .join('');
+      } catch (_) {}
+    }
+
+    // =========================================================================
+    // 5. โหลด Snapshot และซิงก์ SSE แบบเรียลไทม์
+    // =========================================================================
+    async function loadSnapshot() {
+      try {
+        const res = await fetch('/api/liveboard/snapshot');
+        const data = await res.json();
+        if (!data.ok) return;
+        if (data.decks) applyDecksState(data.decks);
+        if (data.settings) applySettingsUI(data.settings);
+      } catch (_) {}
+    }
+
+    function connectStream() {
+      const dot = document.getElementById('sseDot');
+      const es = new EventSource('/api/liveboard/stream');
+      es.addEventListener('connected', () => dot.classList.remove('offline'));
+      es.addEventListener('deck_state', (e) => { try { applyDecksState(JSON.parse(e.data)); } catch (_) {} });
+      es.addEventListener('settings_update', (e) => { try { applySettingsUI(JSON.parse(e.data)); } catch (_) {} });
+      es.onerror = () => dot.classList.add('offline');
+    }
+
+    loadProvinceList();
+    loadSnapshot();
+    connectStream();
+    setInterval(loadSnapshot, IS_DISCORD_ACTIVITY ? 4000 : 25000);
+  </script>
+</body>
+</html>

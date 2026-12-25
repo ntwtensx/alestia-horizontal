@@ -4,6 +4,7 @@ const memory = require('../../utils/sharedMemory');
 const voiceTracker = require('../modules/voiceTracker');
 const aiBarista = require('../modules/aiBarista');
 const liveBoardHub = require('../../utils/liveBoardHub');
+const { fetchYouTubeMeta } = require('../../utils/youtubeMeta');
 const UserDB = require('../../models/User');
 const theme = require('../../config/theme');
 
@@ -16,22 +17,74 @@ function hasCafeStaffPermission(message) {
   return perms.has(PermissionFlagsBits.ManageGuild) || perms.has(PermissionFlagsBits.Administrator);
 }
 
-async function fetchYouTubeTitleQuiet(videoId) {
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 3000);
-  try {
-    const res = await fetch(
-      `https://www.youtube.com/oembed?url=${encodeURIComponent(`https://www.youtube.com/watch?v=${videoId}`)}&format=json`,
-      { signal: ctrl.signal }
+async function resolveRequesterName(message) {
+  const userDoc = await UserDB.findOne({ discordId: message.author.id })
+    .select('nickname')
+    .lean()
+    .catch(() => null);
+  const cleanNick = (userDoc?.nickname || '').trim().replace(/^คุณ\s*/, '');
+  return cleanNick
+    ? `คุณ${cleanNick}`
+    : message.member?.displayName || message.author.displayName || message.author.username;
+}
+
+async function handleDeckCommand(message, deckName, arg) {
+  const isMusic = deckName === 'music';
+  const label = isMusic ? 'เพลง' : 'จอภาพ (กำลังดู)';
+  const cmdHint = isMusic ? '!music' : '!yt';
+
+  if (!arg) {
+    return message.reply(
+      `📺 พิมพ์ \`${cmdHint} <ลิงก์ YouTube>\` เพื่อเพิ่มคิว${label} หรือใช้ \`${cmdHint} skip / pause / play / stop\``
     );
-    if (!res.ok) return '';
-    const data = await res.json().catch(() => ({}));
-    return String(data?.title || '').trim().slice(0, 120);
-  } catch (_) {
-    return '';
-  } finally {
-    clearTimeout(timer);
   }
+
+  const lower = arg.toLowerCase();
+  if (/^(?:stop|off|clear|ปิด)$/i.test(lower)) {
+    liveBoardHub.controlDeck(deckName, 'stop');
+    const msg = await message.reply(`⏹️ หยุด${label}บน Live Board แล้วค่ะ`).catch(() => null);
+    if (msg) setTimeout(() => msg.delete().catch(() => null), 6000);
+    return;
+  }
+  if (/^(?:skip|next|ข้าม)$/i.test(lower)) {
+    liveBoardHub.controlDeck(deckName, 'skip');
+    const msg = await message.reply(`⏭️ ข้ามคิว${label}ไปรายการถัดไปแล้วค่ะ`).catch(() => null);
+    if (msg) setTimeout(() => msg.delete().catch(() => null), 6000);
+    return;
+  }
+  if (/^(?:pause|หยุดชั่วคราว)$/i.test(lower)) {
+    liveBoardHub.controlDeck(deckName, 'pause');
+    const msg = await message.reply(`⏸️ พัก${label}ชั่วคราวแล้วค่ะ`).catch(() => null);
+    if (msg) setTimeout(() => msg.delete().catch(() => null), 6000);
+    return;
+  }
+  if (/^(?:play|resume|เล่นต่อ)$/i.test(lower)) {
+    liveBoardHub.controlDeck(deckName, 'play');
+    const msg = await message.reply(`▶️ เล่น${label}ต่อแล้วค่ะ`).catch(() => null);
+    if (msg) setTimeout(() => msg.delete().catch(() => null), 6000);
+    return;
+  }
+
+  const meta = await fetchYouTubeMeta(arg);
+  if (!meta) {
+    return message.reply('⚠️ ไม่พบรหัสวิดีโอในลิงก์ YouTube นี้ค่ะ ลองส่งลิงก์เต็มจาก YouTube อีกครั้งนะคะ');
+  }
+
+  const requester = await resolveRequesterName(message);
+  const res = liveBoardHub.enqueueItem(deckName, { ...meta, requestedBy: requester });
+  const icon = isMusic ? '🎵' : '📺';
+  const statusLine =
+    res.status === 'playing'
+      ? `${icon} เปิด **${meta.title}** (${meta.channelName}) ในช่อง${label} โดย ${requester} เรียบร้อยค่ะ~✦`
+      : `${icon} เพิ่ม **${meta.title}** (${meta.channelName}) เข้าคิว${label} ลำดับที่ #${res.position} โดย ${requester} ค่ะ~✦`;
+
+  const okMsg = await message
+    .reply({
+      content: statusLine,
+      allowedMentions: { repliedUser: true, parse: [] }
+    })
+    .catch(() => null);
+  if (okMsg) setTimeout(() => okMsg.delete().catch(() => null), 7500);
 }
 
 module.exports = {
@@ -44,9 +97,7 @@ module.exports = {
     if (!content && !hasImageAttachment) return;
     const activeClient = client || message.client;
 
-    // ==========================================
-    // 🍯 1. รับระดับความหวานจากสมาชิกที่กำลังรอปลดไมค์ในห้องเสียงคาเฟ่
-    // ==========================================
+    // 1. รับระดับความหวานจากสมาชิกที่กำลังรอปลดไมค์ในห้องเสียงคาเฟ่
     if (
       message.channel.id === CAFE_CHANNEL_ID &&
       memory.pendingOrders &&
@@ -58,52 +109,18 @@ module.exports = {
       return;
     }
 
-    // ==========================================
-    // 📺 2. คำสั่งส่งลิงก์ YouTube ขึ้นหน้าจอ Live Board (!yt <ลิงก์> / !yt stop)
-    // ==========================================
+    // 2. คำสั่งส่ง YouTube ขึ้นจอภาพ (!yt / !watch) และคิวเพลง (!music / !song)
     if (message.channel.id === CAFE_CHANNEL_ID && /^!(?:yt|watch)(?:\s+|$)/i.test(content)) {
       const arg = content.replace(/^!(?:yt|watch)/i, '').trim();
-      if (!arg) {
-        return message.reply('📺 พิมพ์ `!yt <ลิงก์ YouTube>` เพื่อส่งวิดีโอขึ้นหน้าจอ Live Board หรือ `!yt stop` เพื่อปิดค่ะ');
-      }
-
-      if (/^(?:stop|off|clear|ปิด)$/i.test(arg)) {
-        liveBoardHub.clearSharedMedia();
-        const doneMsg = await message.reply('📺 ปิดวิดีโอบนหน้าจอ Live Board เรียบร้อยแล้วค่ะ').catch(() => null);
-        if (doneMsg) setTimeout(() => doneMsg.delete().catch(() => null), 6000);
-        return;
-      }
-
-      const videoId = liveBoardHub.extractYouTubeVideoId(arg);
-      if (!videoId) {
-        return message.reply('⚠️ ไม่พบรหัสวิดีโอในลิงก์ YouTube นี้ค่ะ ลองส่งลิงก์เต็มจาก YouTube อีกครั้งนะคะ');
-      }
-
-      const userDoc = await UserDB.findOne({ discordId: message.author.id })
-        .select('nickname')
-        .lean()
-        .catch(() => null);
-      const cleanNick = (userDoc?.nickname || '').trim().replace(/^คุณ\s*/, '');
-      const requester = cleanNick
-        ? `คุณ${cleanNick}`
-        : message.member?.displayName || message.author.displayName || message.author.username;
-
-      const title = (await fetchYouTubeTitleQuiet(videoId)) || 'วิดีโอ YouTube';
-      liveBoardHub.setSharedYouTube({ url: arg, requestedBy: requester, title });
-
-      const okMsg = await message
-        .reply({
-          content: `📺 ส่ง **${title}** ขึ้นจอ Live Board โดย ${requester} เรียบร้อยแล้วค่ะ~✦`,
-          allowedMentions: { repliedUser: true, parse: [] }
-        })
-        .catch(() => null);
-      if (okMsg) setTimeout(() => okMsg.delete().catch(() => null), 7000);
-      return;
+      return handleDeckCommand(message, 'video', arg);
     }
 
-    // ==========================================
-    // 🌈 3. คำสั่งจัดการเมนูพิเศษ (!cafe add / !cafe remove — เฉพาะผู้ดูแลระบบ)
-    // ==========================================
+    if (message.channel.id === CAFE_CHANNEL_ID && /^!(?:music|song|bgm)(?:\s+|$)/i.test(content)) {
+      const arg = content.replace(/^!(?:music|song|bgm)/i, '').trim();
+      return handleDeckCommand(message, 'music', arg);
+    }
+
+    // 3. คำสั่งจัดการเมนูพิเศษ (!cafe add / !cafe remove — เฉพาะผู้ดูแลระบบ)
     if (/^!cafe(?:\s+|$)/i.test(content)) {
       if (!hasCafeStaffPermission(message)) {
         return message.reply('🔐 คำสั่ง `!cafe` สงวนไว้สำหรับผู้ดูแลเซิร์ฟเวอร์ (Manage Server) เท่านั้นค่ะ');
@@ -135,25 +152,13 @@ module.exports = {
       return;
     }
 
-    // ==========================================
-    // 💬 4. ส่งข้อความแชทสดจากห้องคาเฟ่ (995629374722297946) ขึ้น Live Board
-    // ==========================================
+    // 4. ส่งข้อความแชทสดจากห้องคาเฟ่ (995629374722297946) ขึ้น Live Board
     if (message.channel.id === CAFE_CHANNEL_ID) {
-      const userDoc = await UserDB.findOne({ discordId: message.author.id })
-        .select('nickname')
-        .lean()
-        .catch(() => null);
-      const cleanNick = (userDoc?.nickname || '').trim().replace(/^คุณ\s*/, '');
-      const liveDisplayName = cleanNick
-        ? `คุณ${cleanNick}`
-        : message.member?.displayName || message.author.displayName || message.author.username;
-
+      const liveDisplayName = await resolveRequesterName(message);
       liveBoardHub.pushChatMessage(message, liveDisplayName);
     }
 
-    // ==========================================
-    // ✨ 5. ระบบ AI บาริสต้าอเลสเทีย (ทำงานเฉพาะข้อความที่ขึ้นต้นด้วย "อเลสเทีย")
-    // ==========================================
+    // 5. ระบบ AI บาริสต้าอเลสเทีย (ทำงานเฉพาะข้อความที่ขึ้นต้นด้วย "อเลสเทีย")
     if (content) {
       const aiMatch = content.match(ALESTIA_TRIGGER_REGEX);
       if (aiMatch) {

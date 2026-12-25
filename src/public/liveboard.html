@@ -11,42 +11,22 @@
     :root {
       --bg-custom-url: url('/assets/winter-bg.jpg');
       --bg-image-opacity: 0.62;
-
-      /* Liquid Glass Tokens */
-      --lg-fill: linear-gradient(
-        145deg,
-        rgba(255, 252, 248, 0.16) 0%,
-        rgba(255, 246, 236, 0.06) 52%,
-        rgba(210, 232, 255, 0.10) 100%
-      );
-      --lg-fill-deep: linear-gradient(
-        155deg,
-        rgba(24, 21, 24, 0.44) 0%,
-        rgba(18, 17, 22, 0.34) 55%,
-        rgba(24, 24, 32, 0.46) 100%
-      );
-      --lg-border: rgba(255, 255, 255, 0.24);
-      --lg-border-soft: rgba(255, 255, 255, 0.14);
-      --lg-shadow:
-        0 18px 44px rgba(0, 0, 0, 0.34),
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.36),
-        inset 1px 0 0 rgba(255, 255, 255, 0.16),
-        inset 0 -1.5px 2px rgba(0, 0, 0, 0.20);
-
+      --lg-fill: linear-gradient(145deg, rgba(255,252,248,.16) 0%, rgba(255,246,236,.06) 52%, rgba(210,232,255,.10) 100%);
+      --lg-fill-deep: linear-gradient(155deg, rgba(24,21,24,.46) 0%, rgba(18,17,22,.36) 55%, rgba(24,24,32,.48) 100%);
+      --lg-border: rgba(255,255,255,.24);
+      --lg-border-soft: rgba(255,255,255,.14);
+      --lg-shadow: 0 18px 44px rgba(0,0,0,.34), inset 0 1.5px 1px rgba(255,255,255,.36), inset 1px 0 0 rgba(255,255,255,.16), inset 0 -1.5px 2px rgba(0,0,0,.20);
       --text-main: #FFF9F2;
-      --text-soft: rgba(255, 247, 238, 0.84);
-      --text-muted: rgba(255, 245, 234, 0.58);
+      --text-soft: rgba(255,247,238,.84);
+      --text-muted: rgba(255,245,234,.58);
       --warm-honey: #F5BE7C;
       --warm-rose: #FFB7C8;
       --winter-mint: #8FE3C0;
       --winter-ice: #A8D8FF;
       --radius-xl: 22px;
-      --radius-lg: 18px;
-      --radius-md: 14px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-
     html, body {
       height: 100%;
       font-family: 'Itim', system-ui, -apple-system, sans-serif;
@@ -55,52 +35,39 @@
       overflow: hidden;
       -webkit-font-smoothing: antialiased;
     }
+    input, button { font-family: 'Itim', system-ui, -apple-system, sans-serif; }
 
-    input, button, select, textarea {
-      font-family: 'Itim', system-ui, -apple-system, sans-serif;
-    }
-
-    /* พื้นหลัง Cozy Winter + รูปพื้นหลังผู้ใช้ + หิมะตก */
+    /* พื้นหลังฤดูหนาว + รูปพื้นหลัง + หิมะตก */
     .bg-stage {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
+      position: fixed; inset: 0; z-index: 0;
       background:
-        radial-gradient(ellipse 68% 58% at 15% 88%, rgba(245, 174, 102, 0.28), transparent 68%),
-        radial-gradient(ellipse 62% 52% at 80% 14%, rgba(132, 190, 245, 0.22), transparent 65%),
-        radial-gradient(ellipse 50% 45% at 48% 42%, rgba(92, 62, 82, 0.26), transparent 66%),
+        radial-gradient(ellipse 68% 58% at 15% 88%, rgba(245,174,102,.28), transparent 68%),
+        radial-gradient(ellipse 62% 52% at 80% 14%, rgba(132,190,245,.22), transparent 65%),
+        radial-gradient(ellipse 50% 45% at 48% 42%, rgba(92,62,82,.26), transparent 66%),
         linear-gradient(155deg, #101420 0%, #1a1622 48%, #21171c 100%);
     }
-
     .bg-custom-image {
-      position: fixed;
-      inset: 0;
-      z-index: 1;
+      position: fixed; inset: 0; z-index: 1;
       background-image: var(--bg-custom-url);
-      background-size: cover;
-      background-position: center;
-      opacity: var(--bg-image-opacity);
-      transition: opacity 0.35s ease;
+      background-size: cover; background-position: center;
+      opacity: var(--bg-image-opacity); transition: opacity .35s ease;
     }
-
     .bg-vignette {
-      position: fixed;
-      inset: 0;
-      z-index: 2;
+      position: fixed; inset: 0; z-index: 2; pointer-events: none;
       background:
-        radial-gradient(circle at 42% 38%, rgba(16, 14, 18, 0.06) 24%, rgba(10, 9, 14, 0.56) 100%),
-        linear-gradient(180deg, rgba(12, 12, 18, 0.18) 0%, rgba(14, 11, 14, 0.38) 100%);
-      pointer-events: none;
+        radial-gradient(circle at 42% 38%, rgba(16,14,18,.06) 24%, rgba(10,9,14,.56) 100%),
+        linear-gradient(180deg, rgba(12,12,18,.18) 0%, rgba(14,11,14,.38) 100%);
+    }
+    #snow-canvas { position: fixed; inset: 0; z-index: 3; pointer-events: none; }
+
+    /* ตัวเล่นเสียงเพลง YouTube แบบซ่อนตาแต่ไม่ถูกเบราว์เซอร์หยุด */
+    #musicAudioHost {
+      position: fixed; left: -12px; top: -12px;
+      width: 2px; height: 2px; opacity: 0.001;
+      pointer-events: none; overflow: hidden; z-index: 0;
     }
 
-    #snow-canvas {
-      position: fixed;
-      inset: 0;
-      z-index: 3;
-      pointer-events: none;
-    }
-
-    /* Liquid Glass Surface */
+    /* Liquid Glass + กองหิมะเกาะขอบบน */
     .liquid-glass {
       position: relative;
       background: var(--lg-fill-deep), var(--lg-fill);
@@ -112,1168 +79,463 @@
       box-shadow: var(--lg-shadow);
       overflow: visible;
     }
-
     .liquid-glass::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      border-radius: inherit;
-      background: linear-gradient(
-        180deg,
-        rgba(255, 255, 255, 0.18) 0%,
-        rgba(255, 255, 255, 0.03) 26%,
-        transparent 55%
-      );
-      pointer-events: none;
+      content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+      background: linear-gradient(180deg, rgba(255,255,255,.18) 0%, rgba(255,255,255,.03) 26%, transparent 55%);
     }
+    .liquid-glass > *:not(.snow-cap) { position: relative; z-index: 1; }
 
-    .liquid-glass > *:not(.snow-cap) {
-      position: relative;
-      z-index: 1;
-    }
-
-    /* กองหิมะเกาะขอบบนหน้าต่าง UI */
     .snow-cap {
-      position: absolute;
-      top: -6px;
-      left: 12px;
-      right: 12px;
-      width: calc(100% - 24px);
-      height: 17px;
-      pointer-events: none;
-      z-index: 6;
-      filter: drop-shadow(0 3px 5px rgba(10, 16, 30, 0.28));
+      position: absolute; top: -6px; left: 12px; right: 12px;
+      width: calc(100% - 24px); height: 17px; pointer-events: none; z-index: 6;
+      filter: drop-shadow(0 3px 5px rgba(10,16,30,.28));
     }
+    .snow-cap.cap-slim { top: -5px; left: 14px; right: 14px; width: calc(100% - 28px); height: 13px; }
+    .snow-cap.cap-sidebar { top: 0; left: 0; right: 0; width: 100%; height: 15px; }
 
-    .snow-cap.cap-slim {
-      top: -5px;
-      left: 14px;
-      right: 14px;
-      width: calc(100% - 28px);
-      height: 13px;
-    }
-
-    .snow-cap.cap-sidebar {
-      top: 0;
-      left: 0;
-      right: 0;
-      width: 100%;
-      height: 15px;
-      filter: drop-shadow(0 3px 6px rgba(8, 12, 24, 0.30));
-    }
-
-    /* โครงสร้างหลักแบบ Wallpaper */
+    /* โครงสร้างหลัก */
     .desktop-shell {
-      position: relative;
-      z-index: 4;
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 390px;
+      position: relative; z-index: 4;
+      display: grid; grid-template-columns: minmax(0, 1fr) 388px;
       height: 100vh;
     }
-
-    /* ฝั่งซ้าย: พื้นที่หลัก 2 คอลัมน์ + แถบห้องเสียงด้านล่างเต็มความกว้าง */
     .wallpaper-stage {
       position: relative;
-      display: grid;
-      grid-template-rows: minmax(0, 1fr) auto;
-      padding: 18px 18px 14px 22px;
-      min-height: 0;
-      gap: 12px;
+      display: grid; grid-template-rows: minmax(0, 1fr) auto;
+      padding: 18px 18px 14px 22px; min-height: 0; gap: 12px;
     }
 
-    /* จัด 2 คอลัมน์ชัดเจน:
-       ซ้าย (กรอบสีแดงบน + อุณหภูมิ + AQI) | ขวา (นาฬิกาตรงกลางโซนขวาตามเส้นเหลือง + ปฏิทินซ้ายล่างตามกรอบสีเขียว) */
+    /* 2 คอลัมน์ฝั่งซ้าย: ซ้าย (เพลง + จอใหญ่กำลังดู + การ์ดสลับอากาศ) | ขวา (นาฬิกา + ปฏิทิน) */
     .stage-body {
       display: grid;
-      grid-template-columns: clamp(390px, 41%, 480px) minmax(0, 1fr);
-      gap: 16px;
-      min-height: 0;
-      align-items: stretch;
+      grid-template-columns: clamp(460px, 47%, 610px) minmax(0, 1fr);
+      gap: 18px; min-height: 0; align-items: stretch;
     }
-
-    .left-widgets-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 11px;
-      min-height: 0;
-      min-width: 0;
+    .left-display-stack {
+      display: flex; flex-direction: column; gap: 11px;
+      min-height: 0; min-width: 0;
     }
-
     .right-open-zone {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      align-items: center;
-      min-height: 0;
-      min-width: 0;
-      padding-top: 6px;
+      display: flex; flex-direction: column;
+      justify-content: space-between; align-items: center;
+      min-height: 0; min-width: 0; padding-top: 6px;
     }
 
     /* ============================================================
-       กรอบสีแดง: วิดเจ็ต YouTube & สตรีมหน้าจอ (ซ้ายบน เหนืออุณหภูมิ)
+       โซนเขียว: วิดเจ็ตเพลงโคซี่มินิมอล (จานหมุน + ชื่อเพลง-ช่อง ไม่มีภาพวิดีโอ)
        ============================================================ */
-    .media-stage-card {
-      flex: 1;
-      min-height: 195px;
-      padding: 11px 14px 11px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .media-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .media-actions {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .media-chip-btn {
-      appearance: none;
-      padding: 3px 9px;
-      border-radius: 9px;
-      border: 1px solid rgba(255, 255, 255, 0.20);
-      background: rgba(255, 255, 255, 0.08);
-      color: var(--text-soft);
-      font-size: 0.76rem;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      transition: background 0.18s, border-color 0.18s, color 0.18s;
-    }
-    .media-chip-btn:hover {
-      background: rgba(245, 190, 124, 0.22);
-      border-color: rgba(245, 190, 124, 0.55);
-      color: var(--text-main);
-    }
-    .media-chip-btn.active {
-      background: rgba(143, 227, 192, 0.24);
-      border-color: rgba(143, 227, 192, 0.55);
-      color: #DCFFF0;
-    }
-    .media-chip-btn.danger:hover {
-      background: rgba(242, 125, 125, 0.24);
-      border-color: rgba(242, 125, 125, 0.55);
-    }
-    .media-chip-btn svg {
-      width: 12px;
-      height: 12px;
-      stroke: currentColor;
-      fill: none;
-      stroke-width: 1.9;
-    }
-
-    .media-input-row {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-    }
-
-    .media-submit-btn {
-      appearance: none;
-      padding: 5.5px 12px;
-      border-radius: 11px;
-      border: 1px solid rgba(245, 190, 124, 0.45);
-      background: rgba(245, 190, 124, 0.24);
-      color: #FFFBF4;
-      font-size: 0.8rem;
-      cursor: pointer;
-      white-space: nowrap;
+    .music-pill-card {
+      padding: 10px 15px;
+      border-radius: 20px;
+      display: flex; align-items: center; gap: 13px;
       flex-shrink: 0;
-      transition: background 0.18s;
     }
-    .media-submit-btn:hover {
-      background: rgba(245, 190, 124, 0.38);
+    .vinyl-wrap {
+      position: relative; width: 48px; height: 48px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
     }
-
-    .media-viewport {
+    .vinyl-disc {
+      width: 48px; height: 48px; border-radius: 50%;
+      background:
+        radial-gradient(circle at center, #1b161a 0 18%, #f5be7c 19% 30%, #241e26 31% 34%, #151218 35% 47%, #2a2430 48% 50%, #141117 51% 66%, #2c2633 67% 69%, #121016 70% 100%);
+      border: 1.5px solid rgba(255,255,255,.26);
+      box-shadow: 0 6px 16px rgba(0,0,0,.38), inset 0 1px 2px rgba(255,255,255,.22);
       position: relative;
-      flex: 1;
-      min-height: 112px;
-      border-radius: 14px;
-      overflow: hidden;
-      background: rgba(10, 11, 16, 0.42);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      animation: vinylSpin 7.5s linear infinite;
+      animation-play-state: paused;
+      transition: opacity .3s ease;
     }
+    .vinyl-disc::after {
+      content: ''; position: absolute; inset: 4px; border-radius: 50%;
+      background: conic-gradient(from 40deg, rgba(255,255,255,.14) 0 12%, transparent 18% 52%, rgba(255,255,255,.10) 58% 66%, transparent 74% 100%);
+    }
+    .vinyl-disc.spinning { animation-play-state: running; }
+    .vinyl-disc.idle { opacity: .48; }
+    @keyframes vinylSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 
-    .media-viewport iframe,
-    .media-viewport video {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      border: 0;
-      object-fit: contain;
-      background: #090A0E;
+    .music-info { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
+    .music-top-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .music-badge {
+      font-size: .72rem; padding: 1px 8px; border-radius: 999px; flex-shrink: 0;
+      background: rgba(143,227,192,.18); border: 1px solid rgba(143,227,192,.36); color: #D4FCEB;
     }
+    .music-badge.paused { background: rgba(245,190,124,.18); border-color: rgba(245,190,124,.38); color: #FFE6C4; }
+    .music-badge.idle { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.18); color: var(--text-muted); }
 
-    .media-idle {
-      text-align: center;
-      padding: 12px 16px;
-      color: var(--text-muted);
-      font-size: 0.82rem;
-      line-height: 1.55;
+    .music-title {
+      font-size: .96rem; color: var(--text-main);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    .media-idle strong {
-      color: var(--warm-honey);
-      font-weight: 400;
+    .music-sub {
+      font-size: .8rem; color: var(--text-muted);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-
-    .media-caption-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 0.76rem;
-      color: var(--text-soft);
+    .music-bars {
+      display: flex; align-items: flex-end; gap: 2.5px; height: 16px; flex-shrink: 0; opacity: .35;
     }
-    .media-caption-bar.hidden { display: none; }
-    .media-caption-title {
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      min-width: 0;
+    .music-bars span {
+      width: 3px; height: 4px; border-radius: 99px; background: var(--warm-honey);
     }
-    .media-caption-by {
-      color: var(--warm-honey);
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
+    .music-bars.active { opacity: .95; }
+    .music-bars.active span:nth-child(1) { animation: eqBounce .85s ease-in-out infinite; }
+    .music-bars.active span:nth-child(2) { animation: eqBounce .65s ease-in-out .15s infinite; }
+    .music-bars.active span:nth-child(3) { animation: eqBounce .95s ease-in-out .3s infinite; }
+    @keyframes eqBounce { 0%, 100% { height: 4px; } 50% { height: 16px; } }
 
     /* ============================================================
-       เส้นสีเหลือง: นาฬิกาใหญ่ตรงกลางโซนขวา + นาฬิกาวงกลมมินิพื้นหลังใส
+       โซนเหลือง: จอฉายวิดีโอ "กำลังดู" ขนาดใหญ่ (Display Only ไม่มีปุ่ม)
        ============================================================ */
-    .clock-hero {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      user-select: none;
-      margin-top: 8px;
+    .watching-card {
+      flex: 1; min-height: 250px;
+      padding: 12px 14px 13px;
+      display: flex; flex-direction: column; gap: 9px;
+    }
+    .watching-head {
+      display: flex; align-items: flex-start; gap: 10px; min-width: 0;
+    }
+    .watching-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 3px 10px; border-radius: 999px; flex-shrink: 0; margin-top: 2px;
+      background: rgba(245,190,124,.20); border: 1px solid rgba(245,190,124,.44);
+      font-size: .8rem; color: #FFE8C8;
+    }
+    .watching-dot {
+      width: 7px; height: 7px; border-radius: 50%; background: var(--warm-honey);
+      box-shadow: 0 0 8px rgba(245,190,124,.8);
+    }
+    .watching-dot.idle { background: rgba(255,255,255,.35); box-shadow: none; }
+
+    .watching-meta { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 1px; }
+    .watching-title {
+      font-size: 1rem; color: var(--text-main); line-height: 1.28;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .watching-channel {
+      font-size: .8rem; color: var(--text-muted);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
 
-    .mini-analog-clock {
-      width: clamp(58px, 5vw, 72px);
-      height: clamp(58px, 5vw, 72px);
-      margin-bottom: 6px;
-      background: transparent;
-      border: none;
-      box-shadow: none;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    .watching-viewport {
+      position: relative; flex: 1; min-height: 185px;
+      border-radius: 15px; overflow: hidden;
+      background: rgba(10,11,16,.48);
+      border: 1px solid rgba(255,255,255,.15);
     }
-
-    .analog-svg {
-      width: 100%;
-      height: 100%;
-      display: block;
-      filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.48));
+    #videoPlayerMount {
+      position: absolute; inset: 0; width: 100%; height: 100%;
     }
-
-    .clock-time-wrap {
-      position: relative;
-      display: inline-block;
-      line-height: 0.92;
+    #videoPlayerMount iframe {
+      width: 100%; height: 100%; border: 0; display: block;
     }
-
-    .clock-hm {
-      font-family: 'Cherry Bomb One', cursive;
-      font-size: clamp(4.2rem, 7.2vw, 6.9rem);
-      font-weight: 400;
-      letter-spacing: 0.02em;
-      color: #FFFBF5;
-      text-shadow:
-        0 10px 34px rgba(0, 0, 0, 0.42),
-        0 2px 10px rgba(245, 190, 124, 0.28);
-      display: block;
+    .video-idle-overlay {
+      position: absolute; inset: 0; z-index: 2;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 6px; text-align: center; padding: 18px;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(245,190,124,.10), transparent 65%),
+        rgba(12,13,18,.78);
+      color: var(--text-muted); font-size: .9rem;
     }
-
-    .clock-sec {
-      position: absolute;
-      left: calc(100% + 7px);
-      bottom: 0.14em;
-      font-family: 'Cherry Bomb One', cursive;
-      font-size: clamp(1.5rem, 2.5vw, 2.45rem);
-      color: rgba(255, 244, 228, 0.80);
-      text-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
-      white-space: nowrap;
-    }
-
-    .clock-date {
-      margin-top: 7px;
-      font-size: clamp(1.12rem, 1.48vw, 1.46rem);
-      color: #FFF7EC;
-      letter-spacing: 0.02em;
-      text-shadow: 0 3px 16px rgba(0, 0, 0, 0.48);
-    }
-
-    .temp-pendant-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      margin-top: 2px;
-    }
-
-    .temp-pendant-stem {
-      width: 1.5px;
-      height: 10px;
-      background: linear-gradient(180deg, rgba(255, 245, 232, 0.55), rgba(255, 245, 232, 0.14));
-    }
-
-    .temp-pendant {
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      padding: 5px 16px;
-      border-radius: 999px;
-      background: rgba(255, 250, 244, 0.13);
-      backdrop-filter: blur(18px) saturate(155%);
-      -webkit-backdrop-filter: blur(18px) saturate(155%);
-      border: 1px solid rgba(255, 255, 255, 0.26);
-      box-shadow:
-        0 8px 24px rgba(0, 0, 0, 0.26),
-        inset 0 1px 0 rgba(255, 255, 255, 0.35);
-      font-size: 0.94rem;
-      color: var(--text-main);
-      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
-    }
-
-    .temp-pendant svg {
-      width: 15px;
-      height: 15px;
-      stroke: var(--warm-honey);
-      fill: none;
-      stroke-width: 1.8;
-      flex-shrink: 0;
-    }
-
-    .temp-pendant-val {
-      color: var(--warm-honey);
-      font-size: 1.02rem;
-    }
-
-    .temp-pendant-sep {
-      width: 4px;
-      height: 4px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.42);
-    }
-
-    .temp-pendant-sub {
-      font-size: 0.85rem;
-      color: var(--text-soft);
-    }
+    .video-idle-overlay.hidden { display: none; }
+    .video-idle-overlay strong { color: var(--warm-honey); font-weight: 400; }
 
     /* ============================================================
-       กรอบสีเขียว: ปฏิทินเล็กย้ายมาวางชิดซ้ายล่างติดข้างการ์ด AQI
+       ซ้ายล่าง: การ์ดสลับอุณหภูมิ ↔ ดัชนีอากาศ (พร้อมแถบเวลานับถอยหลังและแอนิเมชัน)
        ============================================================ */
-    .mini-calendar {
-      width: clamp(216px, 16.5vw, 248px);
-      padding: 12px 14px 11px;
-      border-radius: 19px;
-      align-self: flex-start;
-      user-select: none;
-    }
-
-    .cal-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 6px;
-      padding-bottom: 5px;
-      border-bottom: 1px solid var(--lg-border-soft);
-    }
-
-    .cal-month-title {
-      font-size: 0.94rem;
-      color: #FFF9F0;
-      letter-spacing: 0.02em;
-    }
-
-    .cal-year-tag {
-      font-size: 0.8rem;
-      color: var(--warm-honey);
-    }
-
-    .cal-grid {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 2px;
-      text-align: center;
-    }
-
-    .cal-dow {
-      font-size: 0.72rem;
-      color: var(--text-muted);
-      padding-bottom: 2px;
-    }
-    .cal-dow.sun { color: rgba(255, 183, 200, 0.88); }
-    .cal-dow.sat { color: rgba(168, 216, 255, 0.88); }
-
-    .cal-day {
-      height: 23px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.8rem;
-      color: var(--text-soft);
-      border-radius: 50%;
-    }
-    .cal-day.empty { visibility: hidden; }
-    .cal-day.sun { color: rgba(255, 206, 218, 0.92); }
-    .cal-day.today {
-      width: 23px;
-      margin: 0 auto;
-      color: #1A1412;
-      background: linear-gradient(145deg, #FFE0AD, var(--warm-honey));
-      box-shadow:
-        0 0 0 2px rgba(245, 190, 124, 0.34),
-        0 4px 10px rgba(245, 190, 124, 0.45);
-    }
-
-    /* การ์ดอุณหภูมิและการ์ด AQI ฝั่งซ้าย */
-    .temp-card,
-    .aqi-card {
-      width: 100%;
+    .env-rotator-card {
       flex-shrink: 0;
-      padding: 11px 15px 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
+      padding: 12px 15px 10px;
+      display: flex; flex-direction: column; gap: 8px;
     }
-
-    .card-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+    .env-slides {
+      display: grid; grid-template-areas: "slot";
+      position: relative; min-height: 146px;
     }
-
-    .card-title {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 0.94rem;
-      color: var(--text-main);
-    }
-
-    .card-title svg {
-      width: 15px;
-      height: 15px;
-      stroke: var(--warm-honey);
-      fill: none;
-      stroke-width: 1.8;
-    }
-
-    .card-meta {
-      font-size: 0.76rem;
-      color: var(--text-muted);
-    }
-
-    .glass-search {
-      position: relative;
-      display: flex;
-      align-items: center;
-      flex: 1;
-      min-width: 0;
-    }
-
-    .glass-search svg {
-      position: absolute;
-      left: 11px;
-      width: 14px;
-      height: 14px;
-      stroke: var(--text-muted);
-      fill: none;
-      stroke-width: 1.8;
+    .env-slide {
+      grid-area: slot;
+      display: flex; flex-direction: column; gap: 7px;
+      opacity: 0; transform: translateY(8px);
+      transition: opacity .48s ease, transform .48s ease;
       pointer-events: none;
     }
-
-    .glass-input {
-      width: 100%;
-      padding: 5.5px 46px 5.5px 32px;
-      border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      background: rgba(14, 13, 18, 0.34);
-      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.22);
-      color: var(--text-main);
-      font-size: 0.83rem;
-      outline: none;
-      transition: border-color 0.2s, background 0.2s;
+    .env-slide.active {
+      opacity: 1; transform: translateY(0); pointer-events: auto;
     }
 
-    .glass-input:focus {
-      border-color: rgba(245, 190, 124, 0.62);
-      background: rgba(14, 13, 18, 0.50);
-    }
-
-    .glass-input::placeholder { color: var(--text-muted); }
-
-    .glass-clear-btn {
-      position: absolute;
-      right: 6px;
-      padding: 2px 8px;
-      border: none;
-      border-radius: 8px;
-      background: transparent;
-      color: var(--text-muted);
-      font-size: 0.76rem;
-      cursor: pointer;
-    }
-    .glass-clear-btn:hover {
-      background: rgba(255, 255, 255, 0.12);
-      color: var(--text-main);
-    }
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .card-title { display: inline-flex; align-items: center; gap: 7px; font-size: .94rem; color: var(--text-main); }
+    .card-title svg { width: 15px; height: 15px; stroke: var(--warm-honey); fill: none; stroke-width: 1.8; }
+    .card-meta { font-size: .76rem; color: var(--text-muted); }
 
     .pinned-box {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 6px 11px;
-      border-radius: 12px;
-      background: rgba(245, 190, 124, 0.16);
-      border: 1px solid rgba(245, 190, 124, 0.34);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 5px 10px; border-radius: 11px;
+      background: rgba(245,190,124,.16); border: 1px solid rgba(245,190,124,.34);
     }
     .pinned-box.hidden { display: none; }
-    .pinned-title { font-size: 0.86rem; color: #FFF9F0; }
-    .pinned-sub { font-size: 0.74rem; color: var(--text-soft); }
-    .pinned-num { font-size: 1.2rem; color: var(--warm-honey); white-space: nowrap; }
+    .pinned-title { font-size: .84rem; color: #FFF9F0; }
+    .pinned-sub { font-size: .72rem; color: var(--text-soft); }
+    .pinned-num { font-size: 1.12rem; color: var(--warm-honey); white-space: nowrap; }
 
-    .temp-main-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .temp-avg-big {
-      font-size: 1.85rem;
-      line-height: 1;
-      color: #FFFBF4;
-    }
-
-    .temp-avg-cap {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    .temp-extremes {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 1px;
-      font-size: 0.79rem;
-      color: var(--text-soft);
-    }
+    .temp-main-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .temp-avg-big { font-size: 2rem; line-height: 1; color: #FFFBF4; }
+    .temp-avg-cap { font-size: .75rem; color: var(--text-muted); margin-top: 2px; }
+    .temp-extremes { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; font-size: .8rem; color: var(--text-soft); }
     .cold-lbl { color: var(--winter-ice); }
     .hot-lbl { color: var(--warm-honey); }
 
     .region-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 3px 12px;
-      padding-top: 6px;
-      border-top: 1px solid var(--lg-border-soft);
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 4px 12px; padding-top: 6px; border-top: 1px solid var(--lg-border-soft);
     }
-
-    .region-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.79rem;
-      color: var(--text-soft);
-    }
+    .region-item { display: flex; justify-content: space-between; font-size: .8rem; color: var(--text-soft); }
     .region-val { color: var(--text-main); }
 
     .aqi-split {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: 0;
-      border-top: 1px solid var(--lg-border-soft);
-      padding-top: 6px;
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      border-top: 1px solid var(--lg-border-soft); padding-top: 6px;
     }
-
-    .aqi-col {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      min-width: 0;
-    }
-    .aqi-col:first-child {
-      padding-right: 11px;
-      border-right: 1px solid var(--lg-border-soft);
-    }
-    .aqi-col:last-child {
-      padding-left: 11px;
-    }
-
-    .aqi-col-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 0.79rem;
-      margin-bottom: 2px;
-    }
+    .aqi-col { display: flex; flex-direction: column; gap: 1.5px; min-width: 0; }
+    .aqi-col:first-child { padding-right: 11px; border-right: 1px solid var(--lg-border-soft); }
+    .aqi-col:last-child { padding-left: 11px; }
+    .aqi-col-head { display: flex; align-items: center; justify-content: space-between; font-size: .79rem; margin-bottom: 2px; }
     .aqi-col-head.high { color: var(--warm-rose); }
     .aqi-col-head.clean { color: var(--winter-mint); }
-
     .aqi-row {
-      display: grid;
-      grid-template-columns: 18px minmax(0, 1fr) auto;
-      align-items: center;
-      gap: 5px;
-      padding: 2px 5px;
-      border-radius: 8px;
-      font-size: 0.79rem;
-      cursor: pointer;
-      transition: background 0.16s;
+      display: grid; grid-template-columns: 18px minmax(0, 1fr) auto;
+      align-items: center; gap: 5px; padding: 1.5px 4px; font-size: .79rem;
     }
-    .aqi-row:hover { background: rgba(255, 255, 255, 0.10); }
-    .aqi-rank { font-size: 0.72rem; color: var(--text-muted); }
-    .aqi-prov {
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      color: var(--text-main);
+    .aqi-rank { font-size: .72rem; color: var(--text-muted); }
+    .aqi-prov { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-main); }
+    .aqi-val-wrap { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+    .aqi-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+
+    /* แถบเวลานับถอยหลังสลับการ์ดอุณหภูมิ ↔ AQI */
+    .rotate-footer {
+      display: flex; align-items: center; gap: 8px;
+      padding-top: 2px;
     }
-    .aqi-val-wrap {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 0.79rem;
-      white-space: nowrap;
+    .rotate-dots { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .rotate-dot {
+      width: 6px; height: 6px; border-radius: 99px;
+      background: rgba(255,255,255,.25); transition: width .3s ease, background .3s ease;
     }
-    .aqi-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      flex-shrink: 0;
+    .rotate-dot.active { width: 16px; background: var(--warm-honey); }
+    .rotate-bar-track {
+      flex: 1; height: 4px; border-radius: 99px;
+      background: rgba(255,255,255,.12); overflow: hidden;
+    }
+    .rotate-bar-fill {
+      height: 100%; width: 100%; border-radius: 99px;
+      background: linear-gradient(90deg, var(--winter-ice), var(--warm-honey));
+      transform-origin: left center;
     }
 
-    /* แถบห้องเสียงคาเฟ่: เหลือแค่ไอคอนหูฟัง + ยาวเต็มความกว้างชนแชทขวา */
-    .voice-strip {
-      width: 100%;
-      padding: 8px 14px;
-      border-radius: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
+    /* ============================================================
+       คอลัมน์ขวา: นาฬิกาสมมาตรกลางพื้นที่ว่าง + ปฏิทินเล็กข้างการ์ดล่าง
+       ============================================================ */
+    .clock-hero {
+      display: flex; flex-direction: column; align-items: center; text-align: center;
+      user-select: none; margin-top: 8px;
     }
-
-    .voice-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-      flex: 1;
+    .mini-analog-clock {
+      width: clamp(56px, 4.8vw, 70px); height: clamp(56px, 4.8vw, 70px);
+      margin-bottom: 6px; display: flex; align-items: center; justify-content: center;
     }
-
-    .voice-icon-only {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      background: rgba(143, 227, 192, 0.16);
-      border: 1px solid rgba(143, 227, 192, 0.34);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-    .voice-icon-only svg {
-      width: 15px;
-      height: 15px;
-      stroke: var(--winter-mint);
-      fill: none;
-      stroke-width: 1.8;
-    }
-
-    .voice-members {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      overflow-x: auto;
-      min-width: 0;
-      flex: 1;
-    }
-    .voice-members::-webkit-scrollbar,
-    .feed-stream::-webkit-scrollbar { width: 4px; height: 4px; }
-    .voice-members::-webkit-scrollbar-thumb,
-    .feed-stream::-webkit-scrollbar-thumb {
-      background: rgba(255, 255, 255, 0.22);
-      border-radius: 99px;
-    }
-
-    .voice-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 3px 11px 3px 3px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.11);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      font-size: 0.84rem;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-    .voice-chip img {
-      width: 21px;
-      height: 21px;
-      border-radius: 50%;
-      object-fit: cover;
-    }
-
-    .voice-right {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-shrink: 0;
-    }
-
-    .voice-stats {
-      font-size: 0.84rem;
-      color: var(--warm-honey);
-      white-space: nowrap;
-    }
-
-    .voice-divider {
-      width: 1px;
-      height: 18px;
-      background: rgba(255, 255, 255, 0.16);
-    }
-
-    .bar-tools {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      opacity: 0.55;
-      transition: opacity 0.2s ease;
-    }
-    .bar-tools:hover { opacity: 1; }
-
-    .mini-orb-btn {
-      appearance: none;
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.20);
-      background: rgba(255, 255, 255, 0.08);
-      color: var(--text-main);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: transform 0.18s, border-color 0.18s, background 0.18s;
-    }
-    .mini-orb-btn:hover {
-      transform: translateY(-1px);
-      border-color: var(--warm-honey);
-      background: rgba(245, 190, 124, 0.18);
-    }
-    .mini-orb-btn svg {
-      width: 14px;
-      height: 14px;
-      stroke: currentColor;
-      fill: none;
-      stroke-width: 1.7;
-    }
-
-    /* แถบขวาสุด: Live Feed เต็มความสูง */
-    .live-sidebar {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      height: 100vh;
-      min-height: 0;
-      background:
-        linear-gradient(165deg, rgba(20, 18, 24, 0.56) 0%, rgba(16, 15, 22, 0.44) 100%),
-        linear-gradient(180deg, rgba(255, 252, 248, 0.12) 0%, rgba(255, 252, 248, 0.03) 40%, rgba(210, 232, 255, 0.06) 100%);
-      backdrop-filter: blur(28px) saturate(160%);
-      -webkit-backdrop-filter: blur(28px) saturate(160%);
-      border-left: 1px solid rgba(255, 255, 255, 0.22);
-      box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.18);
-    }
-
-    .feed-head {
-      padding: 18px 20px 12px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .feed-head-left {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-    }
-
-    .live-pulse {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--winter-mint);
-      box-shadow: 0 0 10px rgba(143, 227, 192, 0.75);
-      animation: pulseSoft 2s ease-in-out infinite;
-    }
-    .live-pulse.offline {
-      background: #f08a8a;
-      box-shadow: none;
-      animation: none;
-    }
-    @keyframes pulseSoft {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.4; transform: scale(1.2); }
-    }
-
-    .feed-title {
-      font-size: 1.08rem;
-      color: var(--text-main);
-    }
-
-    .feed-channel {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      max-width: 170px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .feed-stream {
-      flex: 1;
-      min-height: 0;
-      overflow-y: auto;
-      padding: 14px 16px 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .feed-empty {
-      margin: auto;
-      text-align: center;
-      color: var(--text-muted);
-      font-size: 0.92rem;
-      line-height: 1.7;
-      padding: 20px;
-    }
-
-    @keyframes popIn {
-      from { opacity: 0; transform: translateY(8px) scale(0.98); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-
-    /* แชทคุย & AI = กล่องความคิด (Thought Bubble) */
-    .thought-row {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      animation: popIn 0.28s ease-out;
-    }
-
-    .thought-avatar-col {
-      position: relative;
-      flex-shrink: 0;
-      padding-top: 4px;
-    }
-
-    .thought-avatar {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 1.5px solid rgba(255, 255, 255, 0.34);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
-    }
-
-    .thought-row.is-ai .thought-avatar {
-      border-color: rgba(255, 183, 200, 0.75);
-      box-shadow: 0 0 14px rgba(255, 183, 200, 0.35);
-    }
-
-    .thought-bubble-wrap {
-      position: relative;
-      flex: 1;
-      min-width: 0;
-      padding-left: 8px;
-    }
-
-    .thought-bubble-wrap::before,
-    .thought-bubble-wrap::after {
-      content: '';
-      position: absolute;
-      border-radius: 50%;
-      background: rgba(255, 250, 244, 0.24);
-      border: 1px solid rgba(255, 255, 255, 0.30);
-      backdrop-filter: blur(8px);
-    }
-    .thought-bubble-wrap::before {
-      width: 8px;
-      height: 8px;
-      left: 0;
-      top: 14px;
-    }
-    .thought-bubble-wrap::after {
-      width: 5px;
-      height: 5px;
-      left: -6px;
-      top: 22px;
-    }
-
-    .thought-row.is-ai .thought-bubble-wrap::before,
-    .thought-row.is-ai .thought-bubble-wrap::after {
-      background: rgba(255, 183, 200, 0.30);
-      border-color: rgba(255, 183, 200, 0.50);
-    }
-
-    .thought-bubble {
-      position: relative;
-      padding: 10px 14px;
-      border-radius: 22px 22px 22px 10px;
-      background: linear-gradient(
-        145deg,
-        rgba(255, 252, 248, 0.16) 0%,
-        rgba(255, 248, 242, 0.08) 100%
-      );
-      backdrop-filter: blur(18px) saturate(150%);
-      -webkit-backdrop-filter: blur(18px) saturate(150%);
-      border: 1px solid rgba(255, 255, 255, 0.24);
-      box-shadow:
-        0 8px 20px rgba(0, 0, 0, 0.20),
-        inset 0 1px 0 rgba(255, 255, 255, 0.34);
-    }
-
-    .thought-row.is-ai .thought-bubble {
-      background: linear-gradient(
-        145deg,
-        rgba(255, 183, 200, 0.22) 0%,
-        rgba(245, 190, 124, 0.14) 100%
-      );
-      border-color: rgba(255, 198, 212, 0.42);
-    }
-
-    .thought-meta {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 3px;
-    }
-
-    .thought-name {
-      font-size: 0.9rem;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .ai-pill {
-      display: inline-block;
-      margin-left: 5px;
-      padding: 0 7px;
-      border-radius: 999px;
-      background: rgba(255, 183, 200, 0.25);
-      border: 1px solid rgba(255, 198, 212, 0.45);
-      font-size: 0.72rem;
-      color: #FFE4EC;
-    }
-
-    .feed-ts {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      flex-shrink: 0;
-    }
-
-    .thought-reply {
-      font-size: 0.76rem;
-      color: #FFE2C2;
-      margin-bottom: 3px;
-    }
-
-    .thought-text {
-      font-size: 0.94rem;
-      line-height: 1.48;
-      color: var(--text-main);
-      word-break: break-word;
-      white-space: pre-wrap;
-    }
-
-    .dc-emoji {
-      width: 1.25em;
-      height: 1.25em;
-      vertical-align: -0.24em;
-      object-fit: contain;
-    }
-
-    .feed-img {
+    .analog-svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 3px 10px rgba(0,0,0,.48)); }
+    .clock-time-wrap { position: relative; display: inline-block; line-height: .92; }
+    .clock-hm {
+      font-family: 'Cherry Bomb One', cursive;
+      font-size: clamp(4rem, 6.8vw, 6.6rem); font-weight: 400; letter-spacing: .02em;
+      color: #FFFBF5;
+      text-shadow: 0 10px 34px rgba(0,0,0,.42), 0 2px 10px rgba(245,190,124,.28);
       display: block;
-      margin-top: 7px;
-      max-width: 100%;
-      max-height: 155px;
-      border-radius: 12px;
-      object-fit: cover;
-      border: 1px solid rgba(255, 255, 255, 0.20);
     }
-
-    /* แจ้งเตือนเข้า-ออก = กล่องข้อความแจ้งเตือน (Notice Box) */
-    .notice-box {
-      padding: 10px 13px;
-      border-radius: 12px;
-      background: rgba(16, 20, 28, 0.46);
-      backdrop-filter: blur(18px) saturate(145%);
-      -webkit-backdrop-filter: blur(18px) saturate(145%);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      box-shadow:
-        0 6px 16px rgba(0, 0, 0, 0.22),
-        inset 0 1px 0 rgba(255, 255, 255, 0.20);
-      animation: popIn 0.26s ease-out;
-    }
-
-    .notice-box.is-join {
-      border-left: 3px solid var(--winter-mint);
-      background: linear-gradient(
-        135deg,
-        rgba(143, 227, 192, 0.16) 0%,
-        rgba(18, 22, 28, 0.44) 100%
-      );
-    }
-
-    .notice-box.is-leave {
-      border-left: 3px solid var(--winter-ice);
-      background: linear-gradient(
-        135deg,
-        rgba(168, 216, 255, 0.12) 0%,
-        rgba(18, 20, 26, 0.40) 100%
-      );
-      padding: 8px 13px;
-    }
-
-    .notice-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .notice-user {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-    }
-
-    .notice-avatar {
-      width: 24px;
-      height: 24px;
-      border-radius: 8px;
-      object-fit: cover;
-      border: 1px solid rgba(255, 255, 255, 0.24);
-      flex-shrink: 0;
-    }
-
-    .notice-label {
-      font-size: 0.88rem;
-      color: var(--text-main);
+    .clock-sec {
+      position: absolute; left: calc(100% + 7px); bottom: .14em;
+      font-family: 'Cherry Bomb One', cursive;
+      font-size: clamp(1.45rem, 2.4vw, 2.35rem);
+      color: rgba(255,244,228,.80); text-shadow: 0 4px 16px rgba(0,0,0,.35);
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+    }
+    .clock-date {
+      margin-top: 7px; font-size: clamp(1.08rem, 1.4vw, 1.4rem);
+      color: #FFF7EC; text-shadow: 0 3px 16px rgba(0,0,0,.48);
+    }
+    .temp-pendant-wrap { display: flex; flex-direction: column; align-items: center; margin-top: 2px; }
+    .temp-pendant-stem { width: 1.5px; height: 10px; background: linear-gradient(180deg, rgba(255,245,232,.55), rgba(255,245,232,.14)); }
+    .temp-pendant {
+      display: inline-flex; align-items: center; gap: 9px; padding: 5px 16px; border-radius: 999px;
+      background: rgba(255,250,244,.13); backdrop-filter: blur(18px) saturate(155%);
+      border: 1px solid rgba(255,255,255,.26);
+      box-shadow: 0 8px 24px rgba(0,0,0,.26), inset 0 1px 0 rgba(255,255,255,.35);
+      font-size: .92rem; color: var(--text-main);
+    }
+    .temp-pendant svg { width: 15px; height: 15px; stroke: var(--warm-honey); fill: none; stroke-width: 1.8; }
+    .temp-pendant-val { color: var(--warm-honey); font-size: 1rem; }
+    .temp-pendant-sep { width: 4px; height: 4px; border-radius: 50%; background: rgba(255,255,255,.42); }
+    .temp-pendant-sub { font-size: .84rem; color: var(--text-soft); }
+
+    .mini-calendar {
+      width: clamp(212px, 16vw, 244px);
+      padding: 12px 14px 11px; border-radius: 19px;
+      align-self: flex-start; user-select: none;
+    }
+    .cal-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 6px; padding-bottom: 5px; border-bottom: 1px solid var(--lg-border-soft);
+    }
+    .cal-month-title { font-size: .94rem; color: #FFF9F0; }
+    .cal-year-tag { font-size: .8rem; color: var(--warm-honey); }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; }
+    .cal-dow { font-size: .72rem; color: var(--text-muted); padding-bottom: 2px; }
+    .cal-dow.sun { color: rgba(255,183,200,.88); }
+    .cal-dow.sat { color: rgba(168,216,255,.88); }
+    .cal-day { height: 23px; display: flex; align-items: center; justify-content: center; font-size: .8rem; color: var(--text-soft); border-radius: 50%; }
+    .cal-day.empty { visibility: hidden; }
+    .cal-day.sun { color: rgba(255,206,218,.92); }
+    .cal-day.today {
+      width: 23px; margin: 0 auto; color: #1A1412;
+      background: linear-gradient(145deg, #FFE0AD, var(--warm-honey));
+      box-shadow: 0 0 0 2px rgba(245,190,124,.34), 0 4px 10px rgba(245,190,124,.45);
     }
 
-    .notice-badge {
-      padding: 1px 7px;
-      border-radius: 6px;
-      font-size: 0.72rem;
-      flex-shrink: 0;
+    /* แถบห้องเสียงด้านล่างเต็มความกว้าง */
+    .voice-strip {
+      width: 100%; padding: 8px 14px; border-radius: 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
     }
-    .notice-badge.join {
-      background: rgba(143, 227, 192, 0.20);
-      color: #C8F7E3;
+    .voice-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+    .voice-icon-only {
+      width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+      background: rgba(143,227,192,.16); border: 1px solid rgba(143,227,192,.34);
+      display: inline-flex; align-items: center; justify-content: center;
     }
-    .notice-badge.leave {
-      background: rgba(168, 216, 255, 0.18);
-      color: #D7ECFF;
+    .voice-icon-only svg { width: 15px; height: 15px; stroke: var(--winter-mint); fill: none; stroke-width: 1.8; }
+    .voice-members { display: flex; align-items: center; gap: 7px; overflow-x: auto; min-width: 0; flex: 1; }
+    .voice-members::-webkit-scrollbar, .feed-stream::-webkit-scrollbar { width: 4px; height: 4px; }
+    .voice-members::-webkit-scrollbar-thumb, .feed-stream::-webkit-scrollbar-thumb { background: rgba(255,255,255,.22); border-radius: 99px; }
+    .voice-chip {
+      display: inline-flex; align-items: center; gap: 6px; padding: 3px 11px 3px 3px; border-radius: 999px;
+      background: rgba(255,255,255,.11); border: 1px solid rgba(255,255,255,.18);
+      font-size: .84rem; white-space: nowrap; flex-shrink: 0;
     }
+    .voice-chip img { width: 21px; height: 21px; border-radius: 50%; object-fit: cover; }
+    .voice-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .voice-stats { font-size: .84rem; color: var(--warm-honey); white-space: nowrap; }
+    .voice-divider { width: 1px; height: 18px; background: rgba(255,255,255,.16); }
+    .bar-tools { display: flex; align-items: center; gap: 6px; opacity: .55; transition: opacity .2s; }
+    .bar-tools:hover { opacity: 1; }
+    .mini-orb-btn {
+      appearance: none; width: 28px; height: 28px; border-radius: 50%;
+      border: 1px solid rgba(255,255,255,.20); background: rgba(255,255,255,.08);
+      color: var(--text-main); display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: transform .18s, border-color .18s, background .18s;
+    }
+    .mini-orb-btn:hover { transform: translateY(-1px); border-color: var(--warm-honey); background: rgba(245,190,124,.18); }
+    .mini-orb-btn svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 1.7; }
 
-    .notice-body {
-      margin-top: 5px;
-      padding-left: 32px;
-      font-size: 0.86rem;
-      color: var(--text-soft);
-      line-height: 1.45;
+    /* ปุ่มปลดล็อกเสียงอัตโนมัติ (แสดงเฉพาะเมื่อเบราว์เซอร์บล็อก Autoplay) */
+    .audio-unlock-pill {
+      position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 25;
+      padding: 7px 16px; border-radius: 999px; cursor: pointer;
+      background: rgba(245,190,124,.28); backdrop-filter: blur(18px);
+      border: 1px solid rgba(245,190,124,.6); color: #FFFBF4; font-size: .86rem;
+      box-shadow: 0 10px 26px rgba(0,0,0,.35);
+      display: none; align-items: center; gap: 7px;
     }
-    .notice-price {
-      margin-top: 2px;
-      font-size: 0.8rem;
-      color: var(--warm-honey);
-    }
+    .audio-unlock-pill.visible { display: inline-flex; }
 
-    /* โมดอลปรับภาพพื้นหลัง */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 30;
-      background: rgba(10, 10, 14, 0.62);
-      backdrop-filter: blur(10px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
+    /* Live Feed แถบขวาสุด */
+    .live-sidebar {
+      position: relative; display: flex; flex-direction: column; height: 100vh; min-height: 0;
+      background: linear-gradient(165deg, rgba(20,18,24,.56) 0%, rgba(16,15,22,.44) 100%),
+                  linear-gradient(180deg, rgba(255,252,248,.12) 0%, rgba(255,252,248,.03) 40%, rgba(210,232,255,.06) 100%);
+      backdrop-filter: blur(28px) saturate(160%); -webkit-backdrop-filter: blur(28px) saturate(160%);
+      border-left: 1px solid rgba(255,255,255,.22); box-shadow: inset 1px 0 0 rgba(255,255,255,.18);
     }
+    .feed-head {
+      padding: 18px 20px 12px; border-bottom: 1px solid rgba(255,255,255,.14);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .feed-head-left { display: flex; align-items: center; gap: 9px; }
+    .live-pulse {
+      width: 8px; height: 8px; border-radius: 50%; background: var(--winter-mint);
+      box-shadow: 0 0 10px rgba(143,227,192,.75); animation: pulseSoft 2s ease-in-out infinite;
+    }
+    .live-pulse.offline { background: #f08a8a; box-shadow: none; animation: none; }
+    @keyframes pulseSoft { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .4; transform: scale(1.2); } }
+    .feed-title { font-size: 1.08rem; color: var(--text-main); }
+    .feed-channel { font-size: .8rem; color: var(--text-muted); max-width: 170px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .feed-stream { flex: 1; min-height: 0; overflow-y: auto; padding: 14px 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+    .feed-empty { margin: auto; text-align: center; color: var(--text-muted); font-size: .92rem; line-height: 1.7; padding: 20px; }
+    @keyframes popIn { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+    .thought-row { display: flex; align-items: flex-start; gap: 10px; animation: popIn .28s ease-out; }
+    .thought-avatar-col { flex-shrink: 0; padding-top: 4px; }
+    .thought-avatar { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 1.5px solid rgba(255,255,255,.34); box-shadow: 0 4px 12px rgba(0,0,0,.28); }
+    .thought-row.is-ai .thought-avatar { border-color: rgba(255,183,200,.75); box-shadow: 0 0 14px rgba(255,183,200,.35); }
+    .thought-bubble-wrap { position: relative; flex: 1; min-width: 0; padding-left: 8px; }
+    .thought-bubble-wrap::before, .thought-bubble-wrap::after {
+      content: ''; position: absolute; border-radius: 50%;
+      background: rgba(255,250,244,.24); border: 1px solid rgba(255,255,255,.30); backdrop-filter: blur(8px);
+    }
+    .thought-bubble-wrap::before { width: 8px; height: 8px; left: 0; top: 14px; }
+    .thought-bubble-wrap::after { width: 5px; height: 5px; left: -6px; top: 22px; }
+    .thought-row.is-ai .thought-bubble-wrap::before, .thought-row.is-ai .thought-bubble-wrap::after { background: rgba(255,183,200,.30); border-color: rgba(255,183,200,.50); }
+    .thought-bubble {
+      padding: 10px 14px; border-radius: 22px 22px 22px 10px;
+      background: linear-gradient(145deg, rgba(255,252,248,.16) 0%, rgba(255,248,242,.08) 100%);
+      backdrop-filter: blur(18px) saturate(150%); border: 1px solid rgba(255,255,255,.24);
+      box-shadow: 0 8px 20px rgba(0,0,0,.20), inset 0 1px 0 rgba(255,255,255,.34);
+    }
+    .thought-row.is-ai .thought-bubble {
+      background: linear-gradient(145deg, rgba(255,183,200,.22) 0%, rgba(245,190,124,.14) 100%);
+      border-color: rgba(255,198,212,.42);
+    }
+    .thought-meta { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 3px; }
+    .thought-name { font-size: .9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ai-pill { display: inline-block; margin-left: 5px; padding: 0 7px; border-radius: 999px; background: rgba(255,183,200,.25); border: 1px solid rgba(255,198,212,.45); font-size: .72rem; color: #FFE4EC; }
+    .feed-ts { font-size: .75rem; color: var(--text-muted); flex-shrink: 0; }
+    .thought-reply { font-size: .76rem; color: #FFE2C2; margin-bottom: 3px; }
+    .thought-text { font-size: .94rem; line-height: 1.48; color: var(--text-main); word-break: break-word; white-space: pre-wrap; }
+    .dc-emoji { width: 1.25em; height: 1.25em; vertical-align: -.24em; object-fit: contain; }
+    .feed-img { display: block; margin-top: 7px; max-width: 100%; max-height: 155px; border-radius: 12px; object-fit: cover; border: 1px solid rgba(255,255,255,.20); }
+
+    .notice-box {
+      padding: 10px 13px; border-radius: 12px; background: rgba(16,20,28,.46);
+      backdrop-filter: blur(18px) saturate(145%); border: 1px solid rgba(255,255,255,.16);
+      box-shadow: 0 6px 16px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.20); animation: popIn .26s ease-out;
+    }
+    .notice-box.is-join { border-left: 3px solid var(--winter-mint); background: linear-gradient(135deg, rgba(143,227,192,.16) 0%, rgba(18,22,28,.44) 100%); }
+    .notice-box.is-leave { border-left: 3px solid var(--winter-ice); background: linear-gradient(135deg, rgba(168,216,255,.12) 0%, rgba(18,20,26,.40) 100%); padding: 8px 13px; }
+    .notice-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .notice-user { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .notice-avatar { width: 24px; height: 24px; border-radius: 8px; object-fit: cover; border: 1px solid rgba(255,255,255,.24); flex-shrink: 0; }
+    .notice-label { font-size: .88rem; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .notice-badge { padding: 1px 7px; border-radius: 6px; font-size: .72rem; flex-shrink: 0; }
+    .notice-badge.join { background: rgba(143,227,192,.20); color: #C8F7E3; }
+    .notice-badge.leave { background: rgba(168,216,255,.18); color: #D7ECFF; }
+    .notice-body { margin-top: 5px; padding-left: 32px; font-size: .86rem; color: var(--text-soft); line-height: 1.45; }
+    .notice-price { margin-top: 2px; font-size: .8rem; color: var(--warm-honey); }
+
+    /* โมดอลปรับพื้นหลัง */
+    .modal-backdrop { position: fixed; inset: 0; z-index: 30; background: rgba(10,10,14,.62); backdrop-filter: blur(10px); display: none; align-items: center; justify-content: center; padding: 16px; }
     .modal-backdrop.open { display: flex; }
-    .modal-card {
-      width: 100%;
-      max-width: 420px;
-      padding: 22px;
-      display: flex;
-      flex-direction: column;
-      gap: 13px;
-    }
+    .modal-card { width: 100%; max-width: 420px; padding: 22px; display: flex; flex-direction: column; gap: 13px; }
     .modal-card h3 { font-size: 1.15rem; color: #FFF8EE; }
-    .modal-card p { font-size: 0.88rem; color: var(--text-soft); line-height: 1.55; }
+    .modal-card p { font-size: .88rem; color: var(--text-soft); line-height: 1.55; }
     .modal-card code { color: var(--warm-honey); }
-    .range-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 0.88rem;
-      color: var(--text-soft);
+    .glass-input {
+      width: 100%; padding: 7px 12px; border-radius: 12px;
+      border: 1px solid rgba(255,255,255,.18); background: rgba(14,13,18,.38);
+      color: var(--text-main); font-size: .86rem; outline: none;
     }
+    .range-row { display: flex; align-items: center; gap: 10px; font-size: .88rem; color: var(--text-soft); }
     .range-row input[type="range"] { flex: 1; accent-color: var(--warm-honey); }
-    .modal-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-      margin-top: 4px;
-    }
-    .modal-btn {
-      padding: 6px 14px;
-      border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      background: rgba(255, 255, 255, 0.08);
-      color: var(--text-main);
-      font-size: 0.88rem;
-      cursor: pointer;
-    }
-    .modal-btn.primary {
-      background: rgba(245, 190, 124, 0.28);
-      border-color: rgba(245, 190, 124, 0.56);
-    }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+    .modal-btn { padding: 6px 14px; border-radius: 10px; border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.08); color: var(--text-main); font-size: .88rem; cursor: pointer; }
+    .modal-btn.primary { background: rgba(245,190,124,.28); border-color: rgba(245,190,124,.56); }
 
     @media (max-width: 1120px) {
       html, body { overflow: auto; height: auto; }
@@ -1281,16 +543,12 @@
       .stage-body { grid-template-columns: 1fr; }
       .right-open-zone { order: -1; gap: 16px; }
       .mini-calendar { align-self: center; }
-      .media-viewport { min-height: 220px; }
-      .aqi-split { grid-template-columns: 1fr; gap: 10px; }
-      .aqi-col:first-child { padding-right: 0; border-right: none; border-bottom: 1px solid var(--lg-border-soft); padding-bottom: 8px; }
-      .aqi-col:last-child { padding-left: 0; }
-      .live-sidebar { height: 540px; border-left: none; border-top: 1px solid rgba(255, 255, 255, 0.2); }
+      .watching-viewport { min-height: 240px; }
+      .live-sidebar { height: 540px; border-left: none; border-top: 1px solid rgba(255,255,255,.2); }
     }
   </style>
 </head>
 <body>
-  <!-- นิยาม Gradient หิมะใช้ร่วมกันทั้งหน้า -->
   <svg width="0" height="0" style="position:absolute;pointer-events:none;" aria-hidden="true">
     <defs>
       <linearGradient id="snowGradMain" x1="0" y1="0" x2="0" y2="1">
@@ -1310,165 +568,147 @@
   <div class="bg-vignette"></div>
   <canvas id="snow-canvas"></canvas>
 
+  <!-- ตัวเล่นเสียงเพลง YouTube (Audio Only) -->
+  <div id="musicAudioHost"><div id="musicPlayerMount"></div></div>
+
+  <!-- ปุ่มปลดล็อกเสียงกรณีเบราว์เซอร์บล็อก Autoplay มีเสียง -->
+  <button class="audio-unlock-pill" id="audioUnlockBtn" type="button">คลิก 1 ครั้งเพื่อเปิดเสียง Live Board</button>
+
   <main class="desktop-shell">
-    <!-- พื้นที่หลักฝั่งซ้ายแบบ Wallpaper Desktop -->
     <section class="wallpaper-stage">
       <div class="stage-body">
-        <!-- คอลัมน์ซ้าย: วิดเจ็ต YouTube/สตรีมจอ (กรอบสีแดง) -> อุณหภูมิ -> AQI -->
-        <div class="left-widgets-stack">
-          <!-- กรอบสีแดง: วิดเจ็ต YouTube ที่ส่งขึ้นหน้าเว็บได้ + ปุ่มแชร์จอ -->
-          <section class="liquid-glass media-stage-card" aria-label="วิดเจ็ต YouTube และสตรีมจอ">
-            <svg class="snow-cap" viewBox="0 0 480 20" preserveAspectRatio="none" aria-hidden="true">
-              <path d="M0,10 C38,2 84,2 132,8 C182,14 232,3 284,6 C340,9 390,2 440,7 C458,9 470,5 480,10 L480,14 C452,17 420,12 388,15 C348,19 306,11 260,15 C216,18 170,12 122,15 C78,18 38,11 0,14 Z" fill="url(#snowGradBack)" />
-              <path d="M0,9 C40,1 88,1 136,7 C184,13 234,2 288,5 C342,8 394,1 444,6 C460,8 472,5 480,9 C472,13 456,12 442,15 C428,17 416,12 400,12 C382,12 370,17 354,14 C338,11 320,13 304,16 C290,18 278,11 260,12 C240,13 226,17 208,14 C190,11 170,14 152,16 C136,18 124,11 106,12 C86,13 70,16 52,13 C34,10 18,14 0,9 Z" fill="url(#snowGradMain)" />
+        <!-- คอลัมน์ซ้าย: โซนเขียว (เพลงจานหมุน) -> โซนเหลือง (จอใหญ่กำลังดู) -> การ์ดสลับอุณหภูมิ/AQI -->
+        <div class="left-display-stack">
+          <!-- โซนเขียว: วิดเจ็ตเพลงโคซี่มินิมอล -->
+          <section class="liquid-glass music-pill-card" aria-label="เพลงที่กำลังเล่น">
+            <svg class="snow-cap cap-slim" viewBox="0 0 480 16" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M0,8 C44,1 96,1 150,6 C206,11 264,2 324,5 C382,8 432,1 480,8 C468,12 448,10 430,13 C408,15 390,10 368,11 C342,12 324,14 300,11 C272,8 244,13 216,13 C188,13 164,9 136,11 C106,13 80,14 54,11 C32,8 14,12 0,8 Z" fill="url(#snowGradMain)" />
+            </svg>
+            <div class="vinyl-wrap">
+              <div class="vinyl-disc idle" id="vinylDisc"></div>
+            </div>
+            <div class="music-info">
+              <div class="music-top-row">
+                <span class="music-badge idle" id="musicStateBadge">รอคิวเพลง</span>
+                <span class="music-title" id="musicTitle">ยังไม่มีเพลงที่เปิดอยู่</span>
+              </div>
+              <div class="music-sub" id="musicChannel">เพิ่มคิวเพลงจากหน้าควบคุม /page/liveset</div>
+            </div>
+            <div class="music-bars" id="musicBars"><span></span><span></span><span></span></div>
+          </section>
+
+          <!-- โซนเหลือง: จอฉายวิดีโอ "กำลังดู" ขนาดใหญ่ (Display Only) -->
+          <section class="liquid-glass watching-card" aria-label="กำลังดู">
+            <svg class="snow-cap" viewBox="0 0 540 20" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M0,10 C42,2 96,2 150,8 C206,14 264,3 324,6 C386,9 442,2 496,7 C516,9 528,5 540,10 L540,14 C508,17 472,12 436,15 C390,19 342,11 292,15 C242,18 190,12 138,15 C88,18 42,11 0,14 Z" fill="url(#snowGradBack)" />
+              <path d="M0,9 C44,1 98,1 154,7 C208,13 266,2 328,5 C388,8 446,1 500,6 C518,8 530,5 540,9 C530,13 514,12 498,15 C482,17 468,12 450,12 C430,12 416,17 398,14 C380,11 360,13 342,16 C326,18 312,11 292,12 C270,13 254,17 234,14 C214,11 192,14 172,16 C154,18 140,11 120,12 C98,13 80,16 60,13 C40,10 20,14 0,9 Z" fill="url(#snowGradMain)" />
             </svg>
 
-            <div class="media-head">
-              <div class="card-title">
-                <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14" rx="3"/><polygon points="10,8.5 16,11 10,13.5" fill="currentColor" stroke="none"/></svg>
-                <span>YouTube / จอสตรีม</span>
-              </div>
-              <div class="media-actions">
-                <button class="media-chip-btn" id="screenShareBtn" type="button" title="ดึงหน้าจอหรือแท็บเบราว์เซอร์มาแสดงในกรอบนี้">
-                  <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
-                  <span id="screenShareLabel">แชร์จอ</span>
-                </button>
-                <button class="media-chip-btn danger" id="clearMediaBtn" type="button" title="ปิดวิดีโอหรือหยุดสตรีม">ปิด</button>
+            <div class="watching-head">
+              <span class="watching-badge">
+                <span class="watching-dot idle" id="watchingDot"></span>
+                <span>กำลังดู</span>
+              </span>
+              <div class="watching-meta">
+                <div class="watching-title" id="watchingTitle">พร้อมฉายวิดีโอขึ้นหน้าจอ</div>
+                <div class="watching-channel" id="watchingChannel">ควบคุมคิวและส่งลิงก์ผ่านหน้า /page/liveset</div>
               </div>
             </div>
 
-            <div class="media-input-row">
-              <div class="glass-search">
-                <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-                <input
-                  type="text"
-                  class="glass-input"
-                  style="padding-right:12px;"
-                  id="ytUrlInput"
-                  placeholder="วางลิงก์ YouTube ส่งขึ้นจอ (หรือพิมพ์ !yt ในห้องคาเฟ่)"
-                  autocomplete="off"
-                />
+            <div class="watching-viewport">
+              <div id="videoPlayerMount"></div>
+              <div class="video-idle-overlay" id="videoIdleOverlay">
+                <div>ยังไม่มีวิดีโอที่กำลังฉายในขณะนี้</div>
+                <div>ส่งลิงก์ YouTube ผ่าน <strong>/page/liveset</strong> หรือพิมพ์ <strong>!yt &lt;ลิงก์&gt;</strong> ในห้องคาเฟ่</div>
               </div>
-              <button class="media-submit-btn" id="ytSendBtn" type="button">ส่งขึ้นจอ</button>
-            </div>
-
-            <div class="media-viewport" id="mediaViewport">
-              <div class="media-idle">
-                วางลิงก์ <strong>YouTube</strong> หรือพิมพ์ <strong>!yt &lt;ลิงก์&gt;</strong> ในห้องคาเฟ่<br />
-                เพื่อส่งวิดีโอขึ้นจอให้ทุกคนดูพร้อมกัน หรือกด <strong>แชร์จอ</strong>
-              </div>
-            </div>
-
-            <div class="media-caption-bar hidden" id="mediaCaptionBar">
-              <span class="media-caption-title" id="mediaCaptionTitle">-</span>
-              <span class="media-caption-by" id="mediaCaptionBy">-</span>
             </div>
           </section>
 
-          <!-- อุณหภูมิประเทศไทย -->
-          <article class="liquid-glass temp-card">
-            <svg class="snow-cap" viewBox="0 0 480 20" preserveAspectRatio="none" aria-hidden="true">
-              <path d="M0,10 C34,2 78,2 122,8 C170,14 218,3 272,6 C328,9 378,2 426,7 C448,9 466,5 480,10 L480,14 C454,17 424,12 392,15 C352,19 312,11 268,15 C222,18 176,12 128,15 C84,18 42,11 0,14 Z" fill="url(#snowGradBack)" />
-              <path d="M0,9 C36,1 84,1 128,7 C174,13 224,2 276,5 C330,8 384,1 432,6 C452,8 468,5 480,9 C472,13 458,12 444,15 C430,17 420,12 404,12 C386,12 374,17 358,14 C342,11 324,13 308,16 C294,18 282,11 264,12 C244,13 230,17 212,14 C194,11 174,14 156,16 C140,18 128,11 110,12 C90,13 74,16 56,13 C38,10 20,14 0,9 Z" fill="url(#snowGradMain)" />
+          <!-- ซ้ายล่าง: การ์ดสลับอุณหภูมิ ↔ ดัชนีคุณภาพอากาศ พร้อมแถบเวลานับถอยหลัง -->
+          <article class="liquid-glass env-rotator-card" aria-label="สภาพอากาศและดัชนีคุณภาพอากาศประเทศไทย">
+            <svg class="snow-cap" viewBox="0 0 540 20" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M0,10 C48,3 106,1 168,7 C226,13 280,3 342,7 C402,11 466,2 540,10 L540,14 C502,16 458,12 414,15 C362,19 312,11 260,14 C204,18 150,11 96,15 C58,17 28,12 0,14 Z" fill="url(#snowGradBack)" />
+              <path d="M0,9 C50,2 108,1 170,6 C228,12 284,2 346,6 C404,10 468,1 540,9 C526,13 506,11 488,15 C470,18 454,11 432,12 C410,13 394,16 374,13 C352,10 330,15 308,16 C288,17 270,11 248,12 C222,13 206,17 186,14 C164,11 140,14 120,15 C98,16 82,11 60,12 C38,13 20,14 0,9 Z" fill="url(#snowGradMain)" />
             </svg>
-            <div class="card-head">
-              <div class="card-title">
-                <svg viewBox="0 0 24 24"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>
-                <span>อุณหภูมิประเทศไทย</span>
-              </div>
-              <span class="card-meta" id="weatherUpdated">กำลังอัปเดต...</span>
-            </div>
 
-            <div class="glass-search">
-              <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-              <input
-                type="text"
-                class="glass-input"
-                id="tempProvinceInput"
-                list="thProvinceList"
-                placeholder="ค้นหาจังหวัดเพื่อดูอุณหภูมิแยก (77 จังหวัด)"
-                autocomplete="off"
-              />
-              <button class="glass-clear-btn" id="clearTempProvince" type="button">ล้าง</button>
-            </div>
-
-            <div class="pinned-box hidden" id="selectedTempCard">
-              <div>
-                <div class="pinned-title" id="spTempName">-</div>
-                <div class="pinned-sub" id="spTempMeta">-</div>
-              </div>
-              <div class="pinned-num" id="spTempVal">--°C</div>
-            </div>
-
-            <div class="temp-main-row">
-              <div>
-                <div class="temp-avg-big" id="thAvgTemp">--°C</div>
-                <div class="temp-avg-cap">ค่าเฉลี่ยรวม 77 จังหวัด</div>
-              </div>
-              <div class="temp-extremes" id="thTempExtremes">
-                <span><span class="cold-lbl">เย็นสุด</span> —</span>
-                <span><span class="hot-lbl">ร้อนสุด</span> —</span>
-              </div>
-            </div>
-
-            <div class="region-grid" id="regionTempGrid"></div>
-          </article>
-
-          <!-- ดัชนีคุณภาพอากาศ (ค้นหาข้างบน + 2 คอลัมน์พร้อมกัน) -->
-          <article class="liquid-glass aqi-card">
-            <svg class="snow-cap" viewBox="0 0 480 20" preserveAspectRatio="none" aria-hidden="true">
-              <path d="M0,10 C42,3 92,1 146,7 C198,13 246,3 302,7 C354,11 412,2 480,10 L480,14 C446,16 408,12 368,15 C322,19 278,11 232,14 C182,18 134,11 86,15 C52,17 24,12 0,14 Z" fill="url(#snowGradBack)" />
-              <path d="M0,9 C44,2 96,1 150,6 C202,12 252,2 308,6 C358,10 416,1 480,9 C468,13 450,11 434,15 C418,18 404,11 384,12 C364,13 350,16 332,13 C312,10 294,15 274,16 C256,17 240,11 220,12 C198,13 184,17 166,14 C146,11 124,14 106,15 C88,16 74,11 54,12 C34,13 18,14 0,9 Z" fill="url(#snowGradMain)" />
-            </svg>
-            <div class="card-head">
-              <div class="card-title">
-                <svg viewBox="0 0 24 24"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/></svg>
-                <span>ดัชนีคุณภาพอากาศ (US AQI)</span>
-              </div>
-              <span class="card-meta" id="thAvgAqiLabel">เฉลี่ยไทย --</span>
-            </div>
-
-            <div class="glass-search">
-              <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-              <input
-                type="text"
-                class="glass-input"
-                id="aqiProvinceInput"
-                list="thProvinceList"
-                placeholder="ค้นหาจังหวัดเพื่อดูอันดับ AQI แยก (77 จังหวัด)"
-                autocomplete="off"
-              />
-              <button class="glass-clear-btn" id="clearAqiProvince" type="button">ล้าง</button>
-            </div>
-
-            <div class="pinned-box hidden" id="selectedAqiCard">
-              <div>
-                <div class="pinned-title" id="spAqiName">-</div>
-                <div class="pinned-sub" id="spAqiMeta">-</div>
-              </div>
-              <div class="pinned-num" id="spAqiVal">--</div>
-            </div>
-
-            <div class="aqi-split">
-              <div class="aqi-col">
-                <div class="aqi-col-head high">
-                  <span>ค่าฝุ่นสูงสุดในไทย</span>
-                  <span class="card-meta">AQI</span>
+            <div class="env-slides">
+              <!-- สไลด์ 1: อุณหภูมิประเทศไทย -->
+              <div class="env-slide active" id="slideTemp">
+                <div class="card-head">
+                  <div class="card-title">
+                    <svg viewBox="0 0 24 24"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>
+                    <span>อุณหภูมิประเทศไทย</span>
+                  </div>
+                  <span class="card-meta" id="weatherUpdated">กำลังอัปเดต...</span>
                 </div>
-                <div id="aqiHighList"><span class="card-meta">กำลังโหลด...</span></div>
-              </div>
-              <div class="aqi-col">
-                <div class="aqi-col-head clean">
-                  <span>อากาศดีที่สุดในไทย</span>
-                  <span class="card-meta">AQI</span>
+
+                <div class="pinned-box hidden" id="selectedTempCard">
+                  <div>
+                    <div class="pinned-title" id="spTempName">-</div>
+                    <div class="pinned-sub" id="spTempMeta">-</div>
+                  </div>
+                  <div class="pinned-num" id="spTempVal">--°C</div>
                 </div>
-                <div id="aqiCleanList"><span class="card-meta">กำลังโหลด...</span></div>
+
+                <div class="temp-main-row">
+                  <div>
+                    <div class="temp-avg-big" id="thAvgTemp">--°C</div>
+                    <div class="temp-avg-cap">ค่าเฉลี่ยรวม 77 จังหวัด</div>
+                  </div>
+                  <div class="temp-extremes" id="thTempExtremes">
+                    <span><span class="cold-lbl">เย็นสุด</span> —</span>
+                    <span><span class="hot-lbl">ร้อนสุด</span> —</span>
+                  </div>
+                </div>
+
+                <div class="region-grid" id="regionTempGrid"></div>
+              </div>
+
+              <!-- สไลด์ 2: ดัชนีคุณภาพอากาศ (US AQI) -->
+              <div class="env-slide" id="slideAqi">
+                <div class="card-head">
+                  <div class="card-title">
+                    <svg viewBox="0 0 24 24"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/></svg>
+                    <span>ดัชนีคุณภาพอากาศ (US AQI)</span>
+                  </div>
+                  <span class="card-meta" id="thAvgAqiLabel">เฉลี่ยไทย --</span>
+                </div>
+
+                <div class="pinned-box hidden" id="selectedAqiCard">
+                  <div>
+                    <div class="pinned-title" id="spAqiName">-</div>
+                    <div class="pinned-sub" id="spAqiMeta">-</div>
+                  </div>
+                  <div class="pinned-num" id="spAqiVal">--</div>
+                </div>
+
+                <div class="aqi-split">
+                  <div class="aqi-col">
+                    <div class="aqi-col-head high"><span>ค่าฝุ่นสูงสุดในไทย</span><span class="card-meta">AQI</span></div>
+                    <div id="aqiHighList"><span class="card-meta">กำลังโหลด...</span></div>
+                  </div>
+                  <div class="aqi-col">
+                    <div class="aqi-col-head clean"><span>อากาศดีที่สุดในไทย</span><span class="card-meta">AQI</span></div>
+                    <div id="aqiCleanList"><span class="card-meta">กำลังโหลด...</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- แถบเวลานับถอยหลังสลับสไลด์ -->
+            <div class="rotate-footer">
+              <div class="rotate-dots">
+                <span class="rotate-dot active" id="rotDot0"></span>
+                <span class="rotate-dot" id="rotDot1"></span>
+              </div>
+              <div class="rotate-bar-track">
+                <div class="rotate-bar-fill" id="rotateBarFill"></div>
               </div>
             </div>
           </article>
         </div>
 
-        <!-- คอลัมน์ขวา: นาฬิกาขยับมาอยู่กึ่งกลางพื้นที่ว่างฝั่งขวา (เส้นสีเหลือง) + ปฏิทินเล็กวางข้าง AQI (กรอบสีเขียว) -->
+        <!-- คอลัมน์ขวา: นาฬิกาสมมาตรตรงกลางโซนขวา + ปฏิทินเล็กข้างการ์ดล่าง -->
         <div class="right-open-zone">
           <header class="clock-hero">
             <div class="mini-analog-clock" aria-label="นาฬิกาวงกลมมินิพื้นหลังใส">
@@ -1504,7 +744,6 @@
             </div>
           </header>
 
-          <!-- กรอบสีเขียว: ปฏิทินเล็กวางข้างการ์ด AQI เหนือแถบห้องเสียง -->
           <section class="liquid-glass mini-calendar" aria-label="ปฏิทินเดือนปัจจุบัน">
             <svg class="snow-cap" viewBox="0 0 220 20" preserveAspectRatio="none" aria-hidden="true">
               <path d="M0,11 C16,2 40,2 62,8 C86,14 114,3 144,6 C172,9 196,2 220,10 L220,14 C202,16 184,12 162,15 C136,19 112,11 82,14 C56,17 28,11 0,14 Z" fill="url(#snowGradBack)" />
@@ -1519,7 +758,7 @@
         </div>
       </div>
 
-      <!-- แถบล่างสุดยาวเต็มพื้นที่ถึงแชทขวา -->
+      <!-- แถบห้องเสียงด้านล่างยาวเต็มพื้นที่ถึงแชทขวา -->
       <footer class="liquid-glass voice-strip">
         <svg class="snow-cap cap-slim" viewBox="0 0 960 16" preserveAspectRatio="none" aria-hidden="true">
           <path d="M0,8 C72,1 148,1 228,6 C312,11 404,2 492,5 C586,8 672,1 764,6 C838,10 902,2 960,8 C944,12 918,10 894,13 C864,15 836,10 802,11 C766,12 738,14 704,11 C664,8 624,13 582,13 C540,13 504,9 462,11 C416,13 378,14 338,11 C294,8 252,13 208,13 C166,13 130,9 88,11 C54,13 24,12 0,8 Z" fill="url(#snowGradMain)" />
@@ -1532,12 +771,11 @@
             <span class="card-meta">ยังไม่มีสมาชิกในห้องเสียง</span>
           </div>
         </div>
-
         <div class="voice-right">
           <div class="voice-stats" id="sessionMiniStats">0 แก้ว · 0 เหรียญ</div>
           <span class="voice-divider"></span>
           <div class="bar-tools">
-            <button class="mini-orb-btn" id="snowToggleBtn" type="button" title="สลับระดับหิมะตก (กลาง / หนัก / เบา / ปิด)">
+            <button class="mini-orb-btn" id="snowToggleBtn" type="button" title="สลับระดับหิมะตก">
               <svg viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93 4.93 19.07"/></svg>
             </button>
             <button class="mini-orb-btn" id="bgConfigBtn" type="button" title="ตั้งค่าภาพพื้นหลัง">
@@ -1548,7 +786,7 @@
       </footer>
     </section>
 
-    <!-- แถบขวาสุด: Live Feed เต็มความสูง -->
+    <!-- Live Feed ขวาสุด -->
     <aside class="live-sidebar">
       <svg class="snow-cap cap-sidebar" viewBox="0 0 390 18" preserveAspectRatio="none" aria-hidden="true">
         <path d="M0,0 L390,0 L390,8 C368,14 342,8 318,12 C292,16 268,9 240,11 C210,13 188,16 162,11 C134,6 108,14 80,13 C52,12 26,15 0,9 Z" fill="url(#snowGradMain)" />
@@ -1560,32 +798,18 @@
         </div>
         <span class="feed-channel" id="cafeChannelPill">ห้องคาเฟ่</span>
       </div>
-
       <div class="feed-stream" id="chatStream">
         <div class="feed-empty">กำลังเชื่อมต่อฟีดห้องคาเฟ่...</div>
       </div>
     </aside>
   </main>
 
-  <datalist id="thProvinceList"></datalist>
-
   <!-- โมดอลตั้งค่ารูปพื้นหลัง -->
   <div class="modal-backdrop" id="bgModalBackdrop">
     <div class="liquid-glass modal-card">
-      <svg class="snow-cap" viewBox="0 0 400 20" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M0,9 C38,1 88,1 136,7 C184,13 236,2 286,6 C334,10 370,2 400,9 C390,14 374,11 358,15 C340,18 326,11 306,12 C284,13 268,16 248,13 C224,10 202,15 180,15 C158,15 140,11 118,12 C94,13 76,16 54,13 C34,10 16,13 0,9 Z" fill="url(#snowGradMain)" />
-      </svg>
       <h3>ตั้งค่าภาพพื้นหลัง</h3>
-      <p>
-        วางลิงก์รูปภาพหรือ GIF ฤดูหนาวที่ต้องการ หรือนำไฟล์ชื่อ <code>winter-bg.jpg</code> ไปวางในโฟลเดอร์ <code>src/public/assets/</code>
-      </p>
-      <input
-        type="url"
-        class="glass-input"
-        style="padding-left:12px;padding-right:12px;"
-        id="customBgUrlInput"
-        placeholder="https://example.com/winter-wallpaper.jpg"
-      />
+      <p>วางลิงก์รูปภาพหรือ GIF ฤดูหนาว หรือนำไฟล์ชื่อ <code>winter-bg.jpg</code> ไปวางใน <code>src/public/assets/</code></p>
+      <input type="url" class="glass-input" id="customBgUrlInput" placeholder="https://example.com/winter-wallpaper.jpg" />
       <div class="range-row">
         <span>ความสว่างภาพ</span>
         <input type="range" id="bgOpacitySlider" min="20" max="95" value="62" />
@@ -1599,85 +823,17 @@
     </div>
   </div>
 
-  <script src="/vendor/discord-sdk.bundle.js"></script>
   <script>
-    // =========================================================================
-    // 0. Discord Activities (Embedded App SDK) Bootstrap & Media Proxy
-    // =========================================================================
-    const URL_PARAMS = new URLSearchParams(window.location.search);
-    const IS_DISCORD_ACTIVITY =
-      URL_PARAMS.has('frame_id') ||
-      URL_PARAMS.has('instance_id') ||
-      /\.discordsays\.com$/i.test(window.location.hostname);
-
-    let discordSdkInstance = null;
-
-    function resolveMediaUrl(rawUrl) {
-      const u = String(rawUrl || '').trim();
-      if (!u) return '';
-      if (!IS_DISCORD_ACTIVITY) return u;
-      if (/^https:\/\/(cdn\.discordapp\.com|media\.discordapp\.net|i\.ibb\.co)\//i.test(u)) {
-        return `/api/activity/media?url=${encodeURIComponent(u)}`;
-      }
-      return u;
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
-    async function bootstrapDiscordActivity() {
-      if (!IS_DISCORD_ACTIVITY) return;
-      try {
-        const cfgRes = await fetch('/api/activity/config');
-        const cfg = await cfgRes.json().catch(() => ({}));
-        const sdkNs = window.DiscordEmbeddedSDK;
-
-        if (!sdkNs || typeof sdkNs.DiscordSDK !== 'function' || !cfg.clientId) return;
-
-        if (typeof sdkNs.patchUrlMappings === 'function') {
-          try {
-            sdkNs.patchUrlMappings([
-              { prefix: '/fonts', target: 'fonts.googleapis.com' },
-              { prefix: '/gstatic', target: 'fonts.gstatic.com' }
-            ]);
-          } catch (_) {}
-        }
-
-        discordSdkInstance = new sdkNs.DiscordSDK(cfg.clientId);
-        await discordSdkInstance.ready();
-
-        if (cfg.oauthEnabled) {
-          try {
-            const { code } = await discordSdkInstance.commands.authorize({
-              client_id: cfg.clientId,
-              response_type: 'code',
-              state: '',
-              prompt: 'none',
-              scope: ['identify']
-            });
-            const tokRes = await fetch('/api/activity/token', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ code })
-            });
-            const tokData = await tokRes.json().catch(() => ({}));
-            if (tokData.ok && tokData.access_token) {
-              await discordSdkInstance.commands.authenticate({ access_token: tokData.access_token });
-            }
-          } catch (_) {}
-        }
-      } catch (err) {
-        console.warn('[Discord Activity Init Warning]:', err?.message || err);
-      }
-    }
-    bootstrapDiscordActivity();
-
     // =========================================================================
-    // 1. นาฬิกาวงกลมมินิพื้นหลังใส + นาฬิกาดิจิทัลสมมาตร + ปฏิทินเดือนล่าสุด
+    // 1. นาฬิกาวงกลมมินิใส + นาฬิกาดิจิทัลสมมาตร + ปฏิทินเดือนล่าสุด
     // =========================================================================
-    const TH_DAYS = ['วันอาทิตย์', 'วันจันทร์', 'วันอังคาร', 'วันพุธ', 'วันพฤหัสบดี', 'วันศุกร์', 'วันเสาร์'];
-    const TH_DOW_SHORT = ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'];
-    const TH_MONTHS = [
-      'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
-      'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
-    ];
+    const TH_DAYS = ['วันอาทิตย์','วันจันทร์','วันอังคาร','วันพุธ','วันพฤหัสบดี','วันศุกร์','วันเสาร์'];
+    const TH_DOW_SHORT = ['อา','จ','อ','พ','พฤ','ศ','ส'];
+    const TH_MONTHS = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
 
     (function initAnalogTicks() {
       const group = document.getElementById('analogMinorTicks');
@@ -1685,369 +841,263 @@
       for (let h = 0; h < 12; h++) {
         if (h % 3 === 0) continue;
         const rad = ((h * 30) - 90) * (Math.PI / 180);
-        const cx = 60 + Math.cos(rad) * 45;
-        const cy = 60 + Math.sin(rad) * 45;
         const dot = document.createElementNS(ns, 'circle');
-        dot.setAttribute('cx', cx.toFixed(2));
-        dot.setAttribute('cy', cy.toFixed(2));
+        dot.setAttribute('cx', (60 + Math.cos(rad) * 45).toFixed(2));
+        dot.setAttribute('cy', (60 + Math.sin(rad) * 45).toFixed(2));
         dot.setAttribute('r', '1.65');
-        dot.setAttribute('fill', 'rgba(255, 251, 245, 0.72)');
+        dot.setAttribute('fill', 'rgba(255,251,245,0.72)');
         group.appendChild(dot);
       }
     })();
 
-    let lastRenderedCalendarKey = '';
-
-    function renderMiniCalendar(yearCE, monthIndex, todayDate) {
-      const key = `${yearCE}-${monthIndex}-${todayDate}`;
-      if (key === lastRenderedCalendarKey) return;
-      lastRenderedCalendarKey = key;
-
-      document.getElementById('calMonthTitle').textContent = TH_MONTHS[monthIndex] || '';
+    let lastCalKey = '';
+    function renderMiniCalendar(yearCE, monthIdx, today) {
+      const key = `${yearCE}-${monthIdx}-${today}`;
+      if (key === lastCalKey) return;
+      lastCalKey = key;
+      document.getElementById('calMonthTitle').textContent = TH_MONTHS[monthIdx] || '';
       document.getElementById('calYearTag').textContent = String(yearCE);
 
-      const firstWeekday = new Date(Date.UTC(yearCE, monthIndex, 1)).getUTCDay();
-      const daysInMonth = new Date(Date.UTC(yearCE, monthIndex + 1, 0)).getUTCDate();
-
-      const cells = TH_DOW_SHORT.map((lbl, idx) => {
-        const cls = idx === 0 ? ' sun' : idx === 6 ? ' sat' : '';
-        return `<span class="cal-dow${cls}">${lbl}</span>`;
-      });
-
-      for (let i = 0; i < firstWeekday; i++) {
-        cells.push('<span class="cal-day empty"></span>');
-      }
-
+      const firstDow = new Date(Date.UTC(yearCE, monthIdx, 1)).getUTCDay();
+      const daysInMonth = new Date(Date.UTC(yearCE, monthIdx + 1, 0)).getUTCDate();
+      const cells = TH_DOW_SHORT.map((lbl, i) => `<span class="cal-dow${i === 0 ? ' sun' : i === 6 ? ' sat' : ''}">${lbl}</span>`);
+      for (let i = 0; i < firstDow; i++) cells.push('<span class="cal-day empty"></span>');
       for (let d = 1; d <= daysInMonth; d++) {
-        const dow = (firstWeekday + d - 1) % 7;
-        const isToday = d === todayDate;
-        const cls = isToday ? ' today' : dow === 0 ? ' sun' : '';
-        cells.push(`<span class="cal-day${cls}">${d}</span>`);
+        const dow = (firstDow + d - 1) % 7;
+        cells.push(`<span class="cal-day${d === today ? ' today' : dow === 0 ? ' sun' : ''}">${d}</span>`);
       }
-
       document.getElementById('calGrid').innerHTML = cells.join('');
     }
 
-    function updateClocksAndCalendar() {
-      const now = new Date();
+    function updateClocks() {
       const parts = new Intl.DateTimeFormat('en-GB', {
-        timeZone: 'Asia/Bangkok',
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-        weekday: 'short',
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-        hour12: false
-      }).formatToParts(now);
+        timeZone: 'Asia/Bangkok', year: 'numeric', month: '2-digit', day: '2-digit',
+        weekday: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+      }).formatToParts(new Date());
+      const m = Object.fromEntries(parts.map((p) => [p.type, p.value]));
+      const wk = { Sun:0, Mon:1, Tue:2, Wed:3, Thu:4, Fri:5, Sat:6 }[m.weekday] ?? 0;
+      const hr = Number(m.hour), min = Number(m.minute), sec = Number(m.second);
 
-      const map = Object.fromEntries(parts.map((p) => [p.type, p.value]));
-      const wkIdx = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 }[map.weekday] ?? 0;
-      const yearCE = Number(map.year);
-      const monthIdx = Number(map.month) - 1;
-      const dayNum = Number(map.day);
-      const hr = Number(map.hour);
-      const min = Number(map.minute);
-      const sec = Number(map.second);
-
-      document.getElementById('clockHM').textContent = `${map.hour}:${map.minute}`;
-      document.getElementById('clockSec').textContent = `:${map.second}`;
-      document.getElementById('clockDate').textContent =
-        `${TH_DAYS[wkIdx]}ที่ ${dayNum} ${TH_MONTHS[monthIdx] || ''} ${yearCE}`;
-
-      const secDeg = sec * 6;
-      const minDeg = min * 6 + sec * 0.1;
-      const hrDeg = (hr % 12) * 30 + min * 0.5;
-      document.getElementById('handHour').setAttribute('transform', `rotate(${hrDeg.toFixed(2)} 60 60)`);
-      document.getElementById('handMinute').setAttribute('transform', `rotate(${minDeg.toFixed(2)} 60 60)`);
-      document.getElementById('handSecond').setAttribute('transform', `rotate(${secDeg.toFixed(2)} 60 60)`);
-
-      renderMiniCalendar(yearCE, monthIdx, dayNum);
+      document.getElementById('clockHM').textContent = `${m.hour}:${m.minute}`;
+      document.getElementById('clockSec').textContent = `:${m.second}`;
+      document.getElementById('clockDate').textContent = `${TH_DAYS[wk]}ที่ ${Number(m.day)} ${TH_MONTHS[Number(m.month) - 1] || ''} ${Number(m.year)}`;
+      document.getElementById('handHour').setAttribute('transform', `rotate(${((hr % 12) * 30 + min * 0.5).toFixed(2)} 60 60)`);
+      document.getElementById('handMinute').setAttribute('transform', `rotate(${(min * 6 + sec * 0.1).toFixed(2)} 60 60)`);
+      document.getElementById('handSecond').setAttribute('transform', `rotate(${(sec * 6).toFixed(2)} 60 60)`);
+      renderMiniCalendar(Number(m.year), Number(m.month) - 1, Number(m.day));
     }
-
-    updateClocksAndCalendar();
-    setInterval(updateClocksAndCalendar, 1000);
+    updateClocks();
+    setInterval(updateClocks, 1000);
 
     // =========================================================================
-    // 2. วิดเจ็ต YouTube ซิงก์กลาง + แชร์หน้าจอบนเว็บหลัก
+    // 2. ระบบเล่น YouTube 2 ฝั่งแยกอิสระ (Video "กำลังดู" + Audio-Only "เพลง")
     // =========================================================================
-    let localScreenStream = null;
-    let currentSharedMediaKey = '';
+    let ytApiReady = false;
+    let audioUnlocked = false;
+    const unlockBtn = document.getElementById('audioUnlockBtn');
 
-    const mediaViewport = document.getElementById('mediaViewport');
-    const mediaCaptionBar = document.getElementById('mediaCaptionBar');
-    const mediaCaptionTitle = document.getElementById('mediaCaptionTitle');
-    const mediaCaptionBy = document.getElementById('mediaCaptionBy');
-    const screenShareBtn = document.getElementById('screenShareBtn');
-    const screenShareLabel = document.getElementById('screenShareLabel');
-    const ytUrlInput = document.getElementById('ytUrlInput');
+    const deckCtrl = {
+      video: { player: null, ready: false, state: null, loadedKey: '', reportedDurFor: '' },
+      music: { player: null, ready: false, state: null, loadedKey: '', reportedDurFor: '' }
+    };
 
-    if (IS_DISCORD_ACTIVITY) {
-      screenShareBtn.style.display = 'none';
+    function sendDeckReport(deckName, payload) {
+      fetch(`/api/liveboard/deck/${deckName}/control`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      }).catch(() => null);
     }
 
-    function renderIdleMedia() {
-      mediaViewport.innerHTML =
-        '<div class="media-idle">วางลิงก์ <strong>YouTube</strong> หรือพิมพ์ <strong>!yt &lt;ลิงก์&gt;</strong> ในห้องคาเฟ่<br />เพื่อส่งวิดีโอขึ้นจอให้ทุกคนดูพร้อมกัน' +
-        (IS_DISCORD_ACTIVITY ? '' : ' หรือกด <strong>แชร์จอ</strong>') +
-        '</div>';
-      mediaCaptionBar.classList.add('hidden');
-    }
-
-    function stopLocalScreenShare(resetView = true) {
-      if (localScreenStream) {
-        localScreenStream.getTracks().forEach((t) => t.stop());
-        localScreenStream = null;
-      }
-      screenShareBtn.classList.remove('active');
-      screenShareLabel.textContent = 'แชร์จอ';
-      if (resetView && !currentSharedMediaKey) {
-        renderIdleMedia();
-      }
-    }
-
-    function applySharedMedia(media) {
-      if (localScreenStream) return;
-
-      if (!media || media.type !== 'youtube' || !media.videoId) {
-        if (currentSharedMediaKey !== '') {
-          currentSharedMediaKey = '';
-          renderIdleMedia();
-        }
-        return;
-      }
-
-      const key = `${media.videoId}:${media.startedAt || 0}`;
-      if (key === currentSharedMediaKey) return;
-      currentSharedMediaKey = key;
-
-      const elapsedSec = media.startedAt
-        ? Math.max(0, Math.floor((Date.now() - Number(media.startedAt)) / 1000))
-        : 0;
-      const startParam = elapsedSec > 3 ? `&start=${elapsedSec}` : '';
-      const embedUrl = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(media.videoId)}?autoplay=1&rel=0&modestbranding=1${startParam}`;
-
-      mediaViewport.innerHTML =
-        `<iframe src="${embedUrl}" title="YouTube Live Widget" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
-      mediaCaptionTitle.textContent = media.title || 'วิดีโอ YouTube';
-      mediaCaptionBy.textContent = `ส่งโดย ${media.requestedBy || 'สมาชิกคาเฟ่'}`;
-      mediaCaptionBar.classList.remove('hidden');
-    }
-
-    async function submitYouTubeLink() {
-      const url = ytUrlInput.value.trim();
-      if (!url) return;
-
-      const btn = document.getElementById('ytSendBtn');
-      const prevText = btn.textContent;
-      btn.textContent = 'กำลังส่ง...';
-      btn.disabled = true;
-
+    function applyVolumeToPlayer(deckName) {
+      const c = deckCtrl[deckName];
+      if (!c.ready || !c.player || !c.state) return;
+      const vol = Number(c.state.volume ?? (deckName === 'music' ? 55 : 80));
       try {
-        if (localScreenStream) stopLocalScreenShare(false);
-        const res = await fetch('/api/liveboard/media', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ url, requestedBy: 'หน้าจอ Live Board' })
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok || !data.ok) {
-          alert(data.error || 'ส่งลิงก์ YouTube ไม่สำเร็จ กรุณาตรวจสอบลิงก์ค่ะ');
-        } else {
-          ytUrlInput.value = '';
-          applySharedMedia(data.activeMedia);
-        }
-      } catch (_) {
-        alert('เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จค่ะ');
-      } finally {
-        btn.textContent = prevText;
-        btn.disabled = false;
-      }
-    }
-
-    document.getElementById('ytSendBtn').addEventListener('click', submitYouTubeLink);
-    ytUrlInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') submitYouTubeLink();
-    });
-
-    screenShareBtn.addEventListener('click', async () => {
-      if (localScreenStream) {
-        stopLocalScreenShare(true);
-        return;
-      }
-
-      if (!navigator.mediaDevices || typeof navigator.mediaDevices.getDisplayMedia !== 'function') {
-        alert('เบราว์เซอร์นี้ไม่รองรับการแชร์หน้าจอค่ะ');
-        return;
-      }
-
-      try {
-        const stream = await navigator.mediaDevices.getDisplayMedia({
-          video: { frameRate: { ideal: 30, max: 60 } },
-          audio: true
-        });
-        localScreenStream = stream;
-        currentSharedMediaKey = '';
-
-        const videoEl = document.createElement('video');
-        videoEl.srcObject = stream;
-        videoEl.autoplay = true;
-        videoEl.playsInline = true;
-        videoEl.controls = true;
-
-        mediaViewport.innerHTML = '';
-        mediaViewport.appendChild(videoEl);
-        mediaCaptionTitle.textContent = 'กำลังแสดงหน้าจอที่แชร์บนวิดเจ็ต';
-        mediaCaptionBy.textContent = 'สตรีมจอ (Local)';
-        mediaCaptionBar.classList.remove('hidden');
-
-        screenShareBtn.classList.add('active');
-        screenShareLabel.textContent = 'หยุดแชร์';
-
-        const videoTrack = stream.getVideoTracks()[0];
-        if (videoTrack) {
-          videoTrack.addEventListener('ended', () => stopLocalScreenShare(true));
-        }
+        c.player.setVolume(vol);
+        if (vol <= 0) c.player.mute();
+        else if (audioUnlocked) c.player.unMute();
       } catch (_) {}
-    });
+    }
 
-    document.getElementById('clearMediaBtn').addEventListener('click', async () => {
-      if (localScreenStream) {
-        stopLocalScreenShare(true);
+    function updateDeckVisualUI(deckName, st) {
+      if (deckName === 'video') {
+        const dot = document.getElementById('watchingDot');
+        const titleEl = document.getElementById('watchingTitle');
+        const chEl = document.getElementById('watchingChannel');
+        const idleOv = document.getElementById('videoIdleOverlay');
+
+        if (!st || !st.current) {
+          dot.classList.add('idle');
+          titleEl.textContent = 'พร้อมฉายวิดีโอขึ้นหน้าจอ';
+          chEl.textContent = 'ควบคุมคิวและส่งลิงก์ผ่านหน้า /page/liveset';
+          idleOv.classList.remove('hidden');
+        } else {
+          dot.classList.toggle('idle', !st.isPlaying);
+          titleEl.textContent = st.current.title || 'วิดีโอ YouTube';
+          chEl.textContent = `${st.current.channelName || 'YouTube'}${st.isPlaying ? '' : ' · หยุดชั่วคราว'}`;
+          idleOv.classList.add('hidden');
+        }
+        return;
       }
-      currentSharedMediaKey = '';
-      renderIdleMedia();
-      await fetch('/api/liveboard/media', { method: 'DELETE' }).catch(() => null);
-    });
 
-    // =========================================================================
-    // 3. หิมะตกแบบละมุน 3 ระยะความลึก + ตั้งค่าพื้นหลัง
-    // =========================================================================
-    const canvas = document.getElementById('snow-canvas');
-    const ctx = canvas.getContext('2d');
-    const SNOW_MODES = [
-      { count: 95, speed: 0.9 },
-      { count: 175, speed: 1.35 },
-      { count: 42, speed: 0.65 },
-      { count: 0, speed: 0 }
-    ];
-    let snowIdx = 0;
-    let flakes = [];
+      const disc = document.getElementById('vinylDisc');
+      const badge = document.getElementById('musicStateBadge');
+      const titleEl = document.getElementById('musicTitle');
+      const chEl = document.getElementById('musicChannel');
+      const bars = document.getElementById('musicBars');
 
-    function buildFlakes() {
-      const cfg = SNOW_MODES[snowIdx];
-      flakes = Array.from({ length: cfg.count }, () => {
-        const depth = Math.random();
-        return {
-          x: Math.random() * canvas.width,
-          y: Math.random() * canvas.height,
-          r: 0.8 + depth * 2.4,
-          vy: (0.28 + depth * 0.78) * cfg.speed,
-          vx: -0.2 + Math.random() * 0.48,
-          phase: Math.random() * Math.PI * 2,
-          amp: 0.14 + depth * 0.36,
-          alpha: 0.22 + depth * 0.52
-        };
+      if (!st || !st.current) {
+        disc.classList.remove('spinning');
+        disc.classList.add('idle');
+        badge.className = 'music-badge idle';
+        badge.textContent = 'รอคิวเพลง';
+        titleEl.textContent = 'ยังไม่มีเพลงที่เปิดอยู่';
+        chEl.textContent = 'เพิ่มคิวเพลงจากหน้าควบคุม /page/liveset';
+        bars.classList.remove('active');
+      } else {
+        disc.classList.remove('idle');
+        disc.classList.toggle('spinning', Boolean(st.isPlaying));
+        bars.classList.toggle('active', Boolean(st.isPlaying));
+        badge.className = st.isPlaying ? 'music-badge' : 'music-badge paused';
+        badge.textContent = st.isPlaying ? 'กำลังเล่น' : 'พักเพลง';
+        titleEl.textContent = st.current.title || 'เพลง YouTube';
+        chEl.textContent = st.current.channelName || 'YouTube';
+      }
+    }
+
+    function syncDeckPlayer(deckName, st) {
+      const c = deckCtrl[deckName];
+      c.state = st || null;
+      updateDeckVisualUI(deckName, st);
+
+      if (!c.ready || !c.player) return;
+
+      if (!st || !st.current) {
+        if (c.loadedKey) {
+          c.loadedKey = '';
+          try { c.player.stopVideo(); } catch (_) {}
+        }
+        return;
+      }
+
+      const loadKey = `${st.current.id}:${st.playbackRev}`;
+      if (loadKey !== c.loadedKey) {
+        c.loadedKey = loadKey;
+        const startSec = st.current.isLive ? 0 : Math.max(0, Number(st.elapsedSec || 0));
+        try {
+          if (st.isPlaying) {
+            c.player.loadVideoById({ videoId: st.current.videoId, startSeconds: startSec });
+          } else {
+            c.player.cueVideoById({ videoId: st.current.videoId, startSeconds: startSec });
+          }
+          applyVolumeToPlayer(deckName);
+        } catch (_) {}
+      } else {
+        try {
+          const pState = c.player.getPlayerState();
+          if (st.isPlaying && pState !== YT.PlayerState.PLAYING && pState !== YT.PlayerState.BUFFERING) {
+            c.player.playVideo();
+          } else if (!st.isPlaying && pState === YT.PlayerState.PLAYING) {
+            c.player.pauseVideo();
+          }
+          applyVolumeToPlayer(deckName);
+        } catch (_) {}
+      }
+    }
+
+    function createDeckPlayer(deckName, mountId) {
+      const c = deckCtrl[deckName];
+      c.player = new YT.Player(mountId, {
+        width: '100%',
+        height: '100%',
+        playerVars: {
+          autoplay: 1,
+          controls: deckName === 'video' ? 0 : 0,
+          rel: 0,
+          modestbranding: 1,
+          iv_load_policy: 3,
+          playsinline: 1,
+          origin: window.location.origin
+        },
+        events: {
+          onReady() {
+            c.ready = true;
+            if (c.state) syncDeckPlayer(deckName, c.state);
+          },
+          onStateChange(ev) {
+            const st = c.state;
+            if (!st || !st.current) return;
+
+            if (ev.data === YT.PlayerState.PLAYING) {
+              try {
+                if (c.player.isMuted() && Number(st.volume || 0) > 0 && !audioUnlocked) {
+                  unlockBtn.classList.add('visible');
+                }
+                const dur = Math.round(Number(c.player.getDuration() || 0));
+                if (dur > 0 && st.current.durationSec === 0 && c.reportedDurFor !== st.current.id) {
+                  c.reportedDurFor = st.current.id;
+                  sendDeckReport(deckName, { action: 'duration', itemId: st.current.id, durationSec: dur, isLive: false });
+                }
+              } catch (_) {}
+            } else if (ev.data === YT.PlayerState.UNSTARTED && st.isPlaying && !audioUnlocked) {
+              unlockBtn.classList.add('visible');
+            } else if (ev.data === YT.PlayerState.ENDED) {
+              sendDeckReport(deckName, { action: 'ended', itemId: st.current.id });
+            }
+          },
+          onError() {
+            const st = c.state;
+            if (st && st.current) {
+              sendDeckReport(deckName, { action: 'ended', itemId: st.current.id });
+            }
+          }
+        }
       });
     }
 
-    function resizeCanvas() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-      buildFlakes();
-    }
+    window.onYouTubeIframeAPIReady = function () {
+      ytApiReady = true;
+      createDeckPlayer('video', 'videoPlayerMount');
+      createDeckPlayer('music', 'musicPlayerMount');
+    };
 
-    function drawSnow() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      for (const f of flakes) {
-        f.phase += 0.01;
-        f.y += f.vy;
-        f.x += f.vx + Math.sin(f.phase) * f.amp;
+    (function loadYouTubeApi() {
+      const tag = document.createElement('script');
+      tag.src = 'https://www.youtube.com/iframe_api';
+      document.head.appendChild(tag);
+    })();
 
-        if (f.y > canvas.height + 6) {
-          f.y = -6;
-          f.x = Math.random() * canvas.width;
+    function unlockAudioAll() {
+      audioUnlocked = true;
+      unlockBtn.classList.remove('visible');
+      ['video', 'music'].forEach((name) => {
+        const c = deckCtrl[name];
+        if (!c.ready || !c.player || !c.state?.current) return;
+        applyVolumeToPlayer(name);
+        if (c.state.isPlaying) {
+          try { c.player.playVideo(); } catch (_) {}
         }
-        if (f.x > canvas.width + 6) f.x = -6;
-        if (f.x < -6) f.x = canvas.width + 6;
-
-        ctx.beginPath();
-        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255, 252, 248, ${f.alpha})`;
-        ctx.fill();
-      }
-      requestAnimationFrame(drawSnow);
+      });
     }
+    unlockBtn.addEventListener('click', unlockAudioAll);
+    window.addEventListener('pointerdown', () => {
+      if (!audioUnlocked) unlockAudioAll();
+    }, { once: true });
 
-    window.addEventListener('resize', resizeCanvas);
-    resizeCanvas();
-    drawSnow();
-
-    document.getElementById('snowToggleBtn').addEventListener('click', () => {
-      snowIdx = (snowIdx + 1) % SNOW_MODES.length;
-      buildFlakes();
-    });
-
-    const bgLayer = document.getElementById('bgCustomLayer');
-    const bgModal = document.getElementById('bgModalBackdrop');
-    const bgInput = document.getElementById('customBgUrlInput');
-    const bgSlider = document.getElementById('bgOpacitySlider');
-    const bgOpVal = document.getElementById('bgOpacityVal');
-
-    const savedBg = localStorage.getItem('liveboard_custom_bg') || '';
-    const savedOp = localStorage.getItem('liveboard_bg_opacity') || '62';
-    if (savedBg) {
-      bgLayer.style.backgroundImage = `url("${resolveMediaUrl(savedBg).replace(/"/g, '%22')}")`;
-      bgInput.value = savedBg;
+    function applyAllDecks(decksObj) {
+      if (!decksObj) return;
+      if (decksObj.video) syncDeckPlayer('video', decksObj.video);
+      if (decksObj.music) syncDeckPlayer('music', decksObj.music);
     }
-    bgSlider.value = savedOp;
-    bgOpVal.textContent = `${savedOp}%`;
-    document.documentElement.style.setProperty('--bg-image-opacity', String(Number(savedOp) / 100));
-
-    bgSlider.addEventListener('input', () => {
-      bgOpVal.textContent = `${bgSlider.value}%`;
-      document.documentElement.style.setProperty('--bg-image-opacity', String(Number(bgSlider.value) / 100));
-    });
-    document.getElementById('bgConfigBtn').addEventListener('click', () => bgModal.classList.add('open'));
-    document.getElementById('closeBgBtn').addEventListener('click', () => bgModal.classList.remove('open'));
-    bgModal.addEventListener('click', (e) => {
-      if (e.target === bgModal) bgModal.classList.remove('open');
-    });
-    document.getElementById('saveBgBtn').addEventListener('click', () => {
-      const val = bgInput.value.trim();
-      if (val) {
-        localStorage.setItem('liveboard_custom_bg', val);
-        bgLayer.style.backgroundImage = `url("${resolveMediaUrl(val).replace(/"/g, '%22')}")`;
-      } else {
-        localStorage.removeItem('liveboard_custom_bg');
-        bgLayer.style.backgroundImage = '';
-      }
-      localStorage.setItem('liveboard_bg_opacity', bgSlider.value);
-      bgModal.classList.remove('open');
-    });
-    document.getElementById('resetBgBtn').addEventListener('click', () => {
-      localStorage.removeItem('liveboard_custom_bg');
-      localStorage.removeItem('liveboard_bg_opacity');
-      bgInput.value = '';
-      bgLayer.style.backgroundImage = '';
-      bgSlider.value = '62';
-      bgOpVal.textContent = '62%';
-      document.documentElement.style.setProperty('--bg-image-opacity', '0.62');
-      bgModal.classList.remove('open');
-    });
 
     // =========================================================================
-    // 4. อุณหภูมิประเทศไทย + คุณภาพอากาศ 2 คอลัมน์พร้อมกัน
+    // 3. การ์ดสลับอุณหภูมิ ↔ ดัชนีคุณภาพอากาศ + แถบเวลานับถอยหลัง + จังหวัดจาก /page/liveset
     // =========================================================================
     let envData = null;
-    let selectedTempProv = localStorage.getItem('liveboard_temp_prov') || '';
-    let selectedAqiProv = localStorage.getItem('liveboard_aqi_prov') || '';
-
-    const tempInput = document.getElementById('tempProvinceInput');
-    const aqiInput = document.getElementById('aqiProvinceInput');
-    if (selectedTempProv) tempInput.value = selectedTempProv;
-    if (selectedAqiProv) aqiInput.value = selectedAqiProv;
+    let boardSettings = { tempProvince: '', aqiProvince: '', rotateIntervalSec: 15 };
+    let activeSlideIdx = 0;
+    let slideCycleStart = performance.now();
 
     function aqiColor(aqi) {
       const v = Number(aqi || 0);
@@ -2058,90 +1108,79 @@
       return '#CFA0F5';
     }
 
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
     function findProvince(q) {
       if (!envData?.provinces || !q) return null;
-      const clean = q.trim().replace(/^จ\.?\s*/, '').toLowerCase();
+      const clean = String(q).trim().replace(/^จ\.?\s*/, '').toLowerCase();
       if (!clean) return null;
-      return (
-        envData.provinces.find((p) => p.th.toLowerCase() === clean || p.en.toLowerCase() === clean) ||
-        envData.provinces.find((p) => p.th.toLowerCase().includes(clean) || p.en.toLowerCase().includes(clean)) ||
-        null
-      );
+      return envData.provinces.find((p) => p.th.toLowerCase() === clean || p.en.toLowerCase() === clean) ||
+             envData.provinces.find((p) => p.th.toLowerCase().includes(clean) || p.en.toLowerCase().includes(clean)) || null;
     }
 
-    function renderSelectedTemp() {
-      const card = document.getElementById('selectedTempCard');
-      const p = findProvince(selectedTempProv);
-      if (!p) {
-        card.classList.add('hidden');
-        return;
+    function renderPinnedProvinces() {
+      const tCard = document.getElementById('selectedTempCard');
+      const tp = findProvince(boardSettings.tempProvince);
+      if (!tp) {
+        tCard.classList.add('hidden');
+      } else {
+        tCard.classList.remove('hidden');
+        document.getElementById('spTempName').textContent = `${tp.th} · ภาค${tp.region}`;
+        document.getElementById('spTempMeta').textContent = `${tp.weatherLabel} · รู้สึกเหมือน ${tp.feelsLike ?? tp.temp}°C · ชื้น ${tp.humidity ?? '--'}%`;
+        document.getElementById('spTempVal').textContent = tp.temp !== null ? `${tp.temp}°C` : '--°C';
       }
-      card.classList.remove('hidden');
-      document.getElementById('spTempName').textContent = `${p.th} · ภาค${p.region}`;
-      document.getElementById('spTempMeta').textContent =
-        `${p.weatherLabel} · รู้สึกเหมือน ${p.feelsLike ?? p.temp}°C · ความชื้น ${p.humidity ?? '--'}%`;
-      document.getElementById('spTempVal').textContent = p.temp !== null ? `${p.temp}°C` : '--°C';
+
+      const aCard = document.getElementById('selectedAqiCard');
+      const ap = findProvince(boardSettings.aqiProvince);
+      if (!ap) {
+        aCard.classList.add('hidden');
+      } else {
+        aCard.classList.remove('hidden');
+        document.getElementById('spAqiName').textContent = `${ap.th} · อันดับ ${ap.aqiRankHigh}/${envData.totalProvinces} ของไทย`;
+        document.getElementById('spAqiMeta').textContent = `ระดับ${ap.aqiInfo.level} · PM2.5 ${ap.pm25} µg/m³`;
+        const vEl = document.getElementById('spAqiVal');
+        vEl.textContent = `AQI ${ap.usAqi}`;
+        vEl.style.color = aqiColor(ap.usAqi);
+      }
     }
 
-    function renderSelectedAqi() {
-      const card = document.getElementById('selectedAqiCard');
-      const p = findProvince(selectedAqiProv);
-      if (!p) {
-        card.classList.add('hidden');
-        return;
-      }
-      card.classList.remove('hidden');
-      document.getElementById('spAqiName').textContent =
-        `${p.th} · อันดับที่ ${p.aqiRankHigh}/${envData.totalProvinces} ของไทย`;
-      document.getElementById('spAqiMeta').textContent =
-        `ระดับ${p.aqiInfo.level} · PM2.5 ${p.pm25} µg/m³ · PM10 ${p.pm10} µg/m³`;
-      const valEl = document.getElementById('spAqiVal');
-      valEl.textContent = `AQI ${p.usAqi}`;
-      valEl.style.color = aqiColor(p.usAqi);
+    function applyBoardSettings(s) {
+      if (!s) return;
+      boardSettings = {
+        tempProvince: String(s.tempProvince || ''),
+        aqiProvince: String(s.aqiProvince || ''),
+        rotateIntervalSec: Math.max(6, Math.min(60, Number(s.rotateIntervalSec || 15)))
+      };
+      renderPinnedProvinces();
     }
+
+    function setActiveEnvSlide(idx) {
+      activeSlideIdx = idx % 2;
+      document.getElementById('slideTemp').classList.toggle('active', activeSlideIdx === 0);
+      document.getElementById('slideAqi').classList.toggle('active', activeSlideIdx === 1);
+      document.getElementById('rotDot0').classList.toggle('active', activeSlideIdx === 0);
+      document.getElementById('rotDot1').classList.toggle('active', activeSlideIdx === 1);
+    }
+
+    function tickEnvRotator(now) {
+      const durMs = Math.max(6000, Number(boardSettings.rotateIntervalSec || 15) * 1000);
+      const elapsed = now - slideCycleStart;
+      if (elapsed >= durMs) {
+        slideCycleStart = now;
+        setActiveEnvSlide(activeSlideIdx + 1);
+      }
+      const remainRatio = Math.max(0, 1 - ((now - slideCycleStart) / durMs));
+      document.getElementById('rotateBarFill').style.transform = `scaleX(${remainRatio.toFixed(4)})`;
+      requestAnimationFrame(tickEnvRotator);
+    }
+    requestAnimationFrame(tickEnvRotator);
 
     function buildAqiListHtml(items, useHighRank) {
-      return items
-        .slice(0, 5)
-        .map((p, idx) => {
-          const rankNo = useHighRank ? p.aqiRankHigh : idx + 1;
-          const color = aqiColor(p.usAqi);
-          return `
-            <div class="aqi-row" data-prov="${escapeHtml(p.th)}">
-              <span class="aqi-rank">${rankNo}.</span>
-              <span class="aqi-prov">${escapeHtml(p.th)}</span>
-              <span class="aqi-val-wrap">
-                <span class="aqi-dot" style="background:${color};"></span>
-                <span>${p.usAqi}</span>
-              </span>
-            </div>
-          `;
-        })
-        .join('');
-    }
-
-    function renderAqiBothColumns() {
-      if (!envData) return;
-      document.getElementById('aqiHighList').innerHTML = buildAqiListHtml(envData.topHighAqi || [], true);
-      document.getElementById('aqiCleanList').innerHTML = buildAqiListHtml(envData.topCleanAqi || [], false);
-
-      document.querySelectorAll('.aqi-row[data-prov]').forEach((row) => {
-        row.addEventListener('click', () => {
-          selectedAqiProv = row.dataset.prov;
-          aqiInput.value = selectedAqiProv;
-          localStorage.setItem('liveboard_aqi_prov', selectedAqiProv);
-          renderSelectedAqi();
-        });
-      });
+      return (items || []).slice(0, 5).map((p, idx) => `
+        <div class="aqi-row">
+          <span class="aqi-rank">${useHighRank ? p.aqiRankHigh : idx + 1}.</span>
+          <span class="aqi-prov">${escapeHtml(p.th)}</span>
+          <span class="aqi-val-wrap"><span class="aqi-dot" style="background:${aqiColor(p.usAqi)};"></span><span>${p.usAqi}</span></span>
+        </div>
+      `).join('');
     }
 
     async function loadEnvironment() {
@@ -2150,189 +1189,167 @@
         const data = await res.json();
         if (!data.ok) return;
         envData = data;
-
-        const dl = document.getElementById('thProvinceList');
-        if (dl.children.length === 0) {
-          dl.innerHTML = data.provinces
-            .map((p) => `<option value="${escapeHtml(p.th)}">${escapeHtml(p.en)} · ภาค${escapeHtml(p.region)}</option>`)
-            .join('');
-        }
-
         const ov = data.thailandOverview;
+
         document.getElementById('clockHangTemp').textContent = `${ov.avgTemp}°C`;
         document.getElementById('clockHangAqi').textContent = `AQI ${ov.avgAqi} (${ov.avgAqiInfo?.level || '-'})`;
-
         document.getElementById('thAvgTemp').textContent = `${ov.avgTemp}°C`;
-        document.getElementById('weatherUpdated').textContent =
-          `อัปเดต ${new Date(data.updatedAt).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })} น.`;
+        document.getElementById('weatherUpdated').textContent = `อัปเดต ${new Date(data.updatedAt).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })} น.`;
 
-        const coldHtml = ov.coldest
-          ? `<span><span class="cold-lbl">เย็นสุด</span> ${escapeHtml(ov.coldest.th)} ${ov.coldest.temp}°C</span>`
-          : '';
-        const hotHtml = ov.hottest
-          ? `<span><span class="hot-lbl">ร้อนสุด</span> ${escapeHtml(ov.hottest.th)} ${ov.hottest.temp}°C</span>`
-          : '';
+        const coldHtml = ov.coldest ? `<span><span class="cold-lbl">เย็นสุด</span> ${escapeHtml(ov.coldest.th)} ${ov.coldest.temp}°C</span>` : '';
+        const hotHtml = ov.hottest ? `<span><span class="hot-lbl">ร้อนสุด</span> ${escapeHtml(ov.hottest.th)} ${ov.hottest.temp}°C</span>` : '';
         document.getElementById('thTempExtremes').innerHTML = coldHtml + hotHtml;
 
-        document.getElementById('regionTempGrid').innerHTML = (ov.regionalSummary || [])
-          .map(
-            (r) => `
-              <div class="region-item">
-                <span>ภาค${escapeHtml(r.region)}</span>
-                <span class="region-val">${r.avgTemp ?? '--'}°</span>
-              </div>
-            `
-          )
-          .join('');
+        document.getElementById('regionTempGrid').innerHTML = (ov.regionalSummary || []).map((r) => `
+          <div class="region-item"><span>ภาค${escapeHtml(r.region)}</span><span class="region-val">${r.avgTemp ?? '--'}°</span></div>
+        `).join('');
 
-        document.getElementById('thAvgAqiLabel').textContent =
-          `เฉลี่ยไทย ${ov.avgAqi} · ${ov.avgAqiInfo?.level || '-'}`;
-
-        renderSelectedTemp();
-        renderSelectedAqi();
-        renderAqiBothColumns();
+        document.getElementById('thAvgAqiLabel').textContent = `เฉลี่ยไทย ${ov.avgAqi} · ${ov.avgAqiInfo?.level || '-'}`;
+        document.getElementById('aqiHighList').innerHTML = buildAqiListHtml(data.topHighAqi, true);
+        document.getElementById('aqiCleanList').innerHTML = buildAqiListHtml(data.topCleanAqi, false);
+        renderPinnedProvinces();
       } catch (err) {
-        console.warn('Environment fetch error:', err);
+        console.warn('Environment error:', err);
       }
     }
-
-    tempInput.addEventListener('input', () => {
-      selectedTempProv = tempInput.value.trim();
-      localStorage.setItem('liveboard_temp_prov', selectedTempProv);
-      renderSelectedTemp();
-    });
-    document.getElementById('clearTempProvince').addEventListener('click', () => {
-      selectedTempProv = '';
-      tempInput.value = '';
-      localStorage.removeItem('liveboard_temp_prov');
-      renderSelectedTemp();
-    });
-
-    aqiInput.addEventListener('input', () => {
-      selectedAqiProv = aqiInput.value.trim();
-      localStorage.setItem('liveboard_aqi_prov', selectedAqiProv);
-      renderSelectedAqi();
-    });
-    document.getElementById('clearAqiProvince').addEventListener('click', () => {
-      selectedAqiProv = '';
-      aqiInput.value = '';
-      localStorage.removeItem('liveboard_aqi_prov');
-      renderSelectedAqi();
-    });
-
     loadEnvironment();
     setInterval(loadEnvironment, 10 * 60 * 1000);
 
     // =========================================================================
-    // 5. Live Feed แสดงทั้งหมดเสมอ: แชทกล่องความคิด / แจ้งเตือนกล่องข้อความ
+    // 4. หิมะตก Canvas + ตั้งค่าภาพพื้นหลัง
+    // =========================================================================
+    const canvas = document.getElementById('snow-canvas');
+    const ctx = canvas.getContext('2d');
+    const SNOW_MODES = [{ count: 95, speed: .9 }, { count: 175, speed: 1.35 }, { count: 42, speed: .65 }, { count: 0, speed: 0 }];
+    let snowIdx = 0, flakes = [];
+
+    function buildFlakes() {
+      const cfg = SNOW_MODES[snowIdx];
+      flakes = Array.from({ length: cfg.count }, () => {
+        const d = Math.random();
+        return { x: Math.random() * canvas.width, y: Math.random() * canvas.height, r: .8 + d * 2.4, vy: (.28 + d * .78) * cfg.speed, vx: -.2 + Math.random() * .48, phase: Math.random() * Math.PI * 2, amp: .14 + d * .36, alpha: .22 + d * .52 };
+      });
+    }
+    function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; buildFlakes(); }
+    function drawSnow() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const f of flakes) {
+        f.phase += .01; f.y += f.vy; f.x += f.vx + Math.sin(f.phase) * f.amp;
+        if (f.y > canvas.height + 6) { f.y = -6; f.x = Math.random() * canvas.width; }
+        if (f.x > canvas.width + 6) f.x = -6;
+        if (f.x < -6) f.x = canvas.width + 6;
+        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255,252,248,${f.alpha})`; ctx.fill();
+      }
+      requestAnimationFrame(drawSnow);
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+    drawSnow();
+    document.getElementById('snowToggleBtn').addEventListener('click', () => { snowIdx = (snowIdx + 1) % SNOW_MODES.length; buildFlakes(); });
+
+    const bgLayer = document.getElementById('bgCustomLayer');
+    const bgModal = document.getElementById('bgModalBackdrop');
+    const bgInput = document.getElementById('customBgUrlInput');
+    const bgSlider = document.getElementById('bgOpacitySlider');
+    const bgOpVal = document.getElementById('bgOpacityVal');
+
+    const savedBg = localStorage.getItem('liveboard_custom_bg') || '';
+    const savedOp = localStorage.getItem('liveboard_bg_opacity') || '62';
+    if (savedBg) { bgLayer.style.backgroundImage = `url("${savedBg.replace(/"/g, '%22')}")`; bgInput.value = savedBg; }
+    bgSlider.value = savedOp; bgOpVal.textContent = `${savedOp}%`;
+    document.documentElement.style.setProperty('--bg-image-opacity', String(Number(savedOp) / 100));
+
+    bgSlider.addEventListener('input', () => {
+      bgOpVal.textContent = `${bgSlider.value}%`;
+      document.documentElement.style.setProperty('--bg-image-opacity', String(Number(bgSlider.value) / 100));
+    });
+    document.getElementById('bgConfigBtn').addEventListener('click', () => bgModal.classList.add('open'));
+    document.getElementById('closeBgBtn').addEventListener('click', () => bgModal.classList.remove('open'));
+    bgModal.addEventListener('click', (e) => { if (e.target === bgModal) bgModal.classList.remove('open'); });
+    document.getElementById('saveBgBtn').addEventListener('click', () => {
+      const v = bgInput.value.trim();
+      if (v) { localStorage.setItem('liveboard_custom_bg', v); bgLayer.style.backgroundImage = `url("${v.replace(/"/g, '%22')}")`; }
+      else { localStorage.removeItem('liveboard_custom_bg'); bgLayer.style.backgroundImage = ''; }
+      localStorage.setItem('liveboard_bg_opacity', bgSlider.value);
+      bgModal.classList.remove('open');
+    });
+    document.getElementById('resetBgBtn').addEventListener('click', () => {
+      localStorage.removeItem('liveboard_custom_bg'); localStorage.removeItem('liveboard_bg_opacity');
+      bgInput.value = ''; bgLayer.style.backgroundImage = ''; bgSlider.value = '62'; bgOpVal.textContent = '62%';
+      document.documentElement.style.setProperty('--bg-image-opacity', '0.62');
+      bgModal.classList.remove('open');
+    });
+
+    // =========================================================================
+    // 5. Live Feed & SSE Real-Time Sync
     // =========================================================================
     const MAX_CLIENT_EVENTS = 50;
     let feedEvents = [];
 
     function formatDiscordContent(rawText) {
       let safe = escapeHtml(rawText || '');
-      safe = safe.replace(/&lt;(a?):([a-zA-Z0-9_]+):(\d{15,21})&gt;/g, (_m, anim, name, id) => {
-        const ext = anim ? 'gif' : 'webp';
-        return `<img class="dc-emoji" src="${escapeHtml(resolveMediaUrl(`https://cdn.discordapp.com/emojis/${id}.${ext}?size=48`))}" alt=":${name}:" />`;
-      });
-      safe = safe.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-      return safe;
+      safe = safe.replace(/&lt;(a?):([a-zA-Z0-9_]+):(\d{15,21})&gt;/g, (_m, anim, name, id) =>
+        `<img class="dc-emoji" src="https://cdn.discordapp.com/emojis/${id}.${anim ? 'gif' : 'webp'}?size=48" alt=":${name}:" />`
+      );
+      return safe.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
     }
 
     function renderFeedItem(ev) {
-      const avatar = escapeHtml(resolveMediaUrl(ev.avatarUrl || 'https://cdn.discordapp.com/embed/avatars/0.png'));
+      const avatar = escapeHtml(ev.avatarUrl || 'https://cdn.discordapp.com/embed/avatars/0.png');
       const name = escapeHtml(ev.userName || 'สมาชิกคาเฟ่');
       const time = escapeHtml(ev.timeText || '--:--:--');
 
       if (ev.type === 'join_order') {
         const m = ev.meta || {};
         const drink = `${m.drinkName || 'เมนูซิกเนเจอร์'}${m.sweetness ? ' ' + m.sweetness : ''}${m.toppingName ? ' + ' + m.toppingName : ''}`;
-        const dessertLine = m.dessertName ? `<div>ของทานเล่น: ${escapeHtml(m.dessertName)}</div>` : '';
-        const priceLine = m.totalPrice
-          ? `<div class="notice-price">ราคา ${Number(m.totalPrice).toLocaleString('en-US')} เหรียญทอง</div>`
-          : '';
-
         return `
           <div class="notice-box is-join">
             <div class="notice-head">
-              <div class="notice-user">
-                <img class="notice-avatar" src="${avatar}" alt="" />
-                <span class="notice-label">${name}</span>
-                <span class="notice-badge join">เข้าคาเฟ่</span>
-              </div>
+              <div class="notice-user"><img class="notice-avatar" src="${avatar}" alt="" /><span class="notice-label">${name}</span><span class="notice-badge join">เข้าคาเฟ่</span></div>
               <span class="feed-ts">${time}</span>
             </div>
             <div class="notice-body">
               <div>สั่ง ${escapeHtml(drink)}</div>
-              ${dessertLine}
-              ${priceLine}
+              ${m.dessertName ? `<div>ของทานเล่น: ${escapeHtml(m.dessertName)}</div>` : ''}
+              ${m.totalPrice ? `<div class="notice-price">ราคา ${Number(m.totalPrice).toLocaleString('en-US')} เหรียญทอง</div>` : ''}
             </div>
-          </div>
-        `;
+          </div>`;
       }
-
       if (ev.type === 'leave') {
         return `
           <div class="notice-box is-leave">
             <div class="notice-head">
-              <div class="notice-user">
-                <img class="notice-avatar" src="${avatar}" alt="" />
-                <span class="notice-label">${name}</span>
-                <span class="notice-badge leave">ออกจากร้าน</span>
-              </div>
+              <div class="notice-user"><img class="notice-avatar" src="${avatar}" alt="" /><span class="notice-label">${name}</span><span class="notice-badge leave">ออกจากร้าน</span></div>
               <span class="feed-ts">${time}</span>
             </div>
             <div class="notice-body">${escapeHtml(ev.content || 'ออกจากคาเฟ่แล้ว')}</div>
-          </div>
-        `;
+          </div>`;
       }
 
       const isAi = ev.type === 'ai';
-      const nameColor = isAi
-        ? '#FFD3DF'
-        : /^#[0-9a-f]{3,6}$/i.test(ev.roleColor || '')
-          ? ev.roleColor
-          : '#FFF3E4';
-
-      const aiTag = isAi ? '<span class="ai-pill">อเลสเทีย</span>' : '';
-      const replyLine =
-        isAi && ev.replyToName
-          ? `<div class="thought-reply">ตอบกลับ ${escapeHtml(ev.replyToName)}</div>`
-          : '';
-
-      const imgs = Array.isArray(ev.meta?.attachments)
-        ? ev.meta.attachments.map((a) => `<img class="feed-img" src="${escapeHtml(resolveMediaUrl(a.url))}" alt="" />`).join('')
-        : '';
-
+      const nameColor = isAi ? '#FFD3DF' : (/^#[0-9a-f]{3,6}$/i.test(ev.roleColor || '') ? ev.roleColor : '#FFF3E4');
+      const imgs = Array.isArray(ev.meta?.attachments) ? ev.meta.attachments.map((a) => `<img class="feed-img" src="${escapeHtml(a.url)}" alt="" />`).join('') : '';
       return `
         <div class="thought-row ${isAi ? 'is-ai' : 'is-chat'}">
-          <div class="thought-avatar-col">
-            <img class="thought-avatar" src="${avatar}" alt="" />
-          </div>
-          <div class="thought-bubble-wrap">
-            <div class="thought-bubble">
-              <div class="thought-meta">
-                <span class="thought-name" style="color:${nameColor};">${name}${aiTag}</span>
-                <span class="feed-ts">${time}</span>
-              </div>
-              ${replyLine}
-              <div class="thought-text">${formatDiscordContent(ev.content)}</div>
-              ${imgs}
-            </div>
-          </div>
-        </div>
-      `;
+          <div class="thought-avatar-col"><img class="thought-avatar" src="${avatar}" alt="" /></div>
+          <div class="thought-bubble-wrap"><div class="thought-bubble">
+            <div class="thought-meta"><span class="thought-name" style="color:${nameColor};">${name}${isAi ? '<span class="ai-pill">อเลสเทีย</span>' : ''}</span><span class="feed-ts">${time}</span></div>
+            ${isAi && ev.replyToName ? `<div class="thought-reply">ตอบกลับ ${escapeHtml(ev.replyToName)}</div>` : ''}
+            <div class="thought-text">${formatDiscordContent(ev.content)}</div>
+            ${imgs}
+          </div></div>
+        </div>`;
     }
 
     function renderFeed(scrollBottom = true) {
-      const container = document.getElementById('chatStream');
+      const box = document.getElementById('chatStream');
       if (feedEvents.length === 0) {
-        container.innerHTML =
-          '<div class="feed-empty">ยังไม่มีความเคลื่อนไหวในห้องคาเฟ่ช่วงนี้<br />แชท การเข้า-ออกร้าน และคำตอบอเลสเทียจะแสดงที่นี่ทันที</div>';
+        box.innerHTML = '<div class="feed-empty">ยังไม่มีความเคลื่อนไหวในห้องคาเฟ่ช่วงนี้<br />แชท การเข้า-ออกร้าน และคำตอบอเลสเทียจะแสดงที่นี่ทันที</div>';
         return;
       }
-      container.innerHTML = feedEvents.map(renderFeedItem).join('');
-      if (scrollBottom) container.scrollTop = container.scrollHeight;
+      box.innerHTML = feedEvents.map(renderFeedItem).join('');
+      if (scrollBottom) box.scrollTop = box.scrollHeight;
     }
 
     function renderCafeSnapshot(cafeLive) {
@@ -2344,20 +1361,9 @@
 
       const box = document.getElementById('voiceAvatars');
       const members = Array.isArray(cafeLive.voiceMembers) ? cafeLive.voiceMembers : [];
-      if (members.length === 0) {
-        box.innerHTML = '<span class="card-meta">ยังไม่มีสมาชิกในห้องเสียง</span>';
-      } else {
-        box.innerHTML = members
-          .map(
-            (m) => `
-              <span class="voice-chip">
-                <img src="${escapeHtml(resolveMediaUrl(m.avatarUrl))}" alt="" />
-                <span>${escapeHtml(m.displayName)}</span>
-              </span>
-            `
-          )
-          .join('');
-      }
+      box.innerHTML = members.length === 0
+        ? '<span class="card-meta">ยังไม่มีสมาชิกในห้องเสียง</span>'
+        : members.map((m) => `<span class="voice-chip"><img src="${escapeHtml(m.avatarUrl)}" alt="" /><span>${escapeHtml(m.displayName)}</span></span>`).join('');
     }
 
     async function loadSnapshot(keepScroll = false) {
@@ -2367,20 +1373,16 @@
         if (!data.ok) return;
 
         renderCafeSnapshot(data.cafeLive);
-        applySharedMedia(data.activeMedia || null);
+        if (data.decks) applyAllDecks(data.decks);
+        if (data.settings) applyBoardSettings(data.settings);
 
         if (Array.isArray(data.events)) {
           const seen = new Set(feedEvents.map((e) => e.id));
           for (const ev of data.events) {
-            if (!seen.has(ev.id)) {
-              feedEvents.push(ev);
-              seen.add(ev.id);
-            }
+            if (!seen.has(ev.id)) { feedEvents.push(ev); seen.add(ev.id); }
           }
           feedEvents.sort((a, b) => a.timestamp - b.timestamp);
-          if (feedEvents.length > MAX_CLIENT_EVENTS) {
-            feedEvents = feedEvents.slice(-MAX_CLIENT_EVENTS);
-          }
+          if (feedEvents.length > MAX_CLIENT_EVENTS) feedEvents = feedEvents.slice(-MAX_CLIENT_EVENTS);
           renderFeed(!keepScroll);
         }
       } catch (err) {
@@ -2391,32 +1393,26 @@
     function connectStream() {
       const dot = document.getElementById('sseDot');
       const es = new EventSource('/api/liveboard/stream');
-
       es.addEventListener('connected', () => dot.classList.remove('offline'));
       es.addEventListener('feed', (e) => {
         try {
           const ev = JSON.parse(e.data);
           if (!feedEvents.some((x) => x.id === ev.id)) {
             feedEvents.push(ev);
-            if (feedEvents.length > MAX_CLIENT_EVENTS) {
-              feedEvents = feedEvents.slice(-MAX_CLIENT_EVENTS);
-            }
+            if (feedEvents.length > MAX_CLIENT_EVENTS) feedEvents = feedEvents.slice(-MAX_CLIENT_EVENTS);
             renderFeed(true);
           }
         } catch (_) {}
       });
-      es.addEventListener('media_update', (e) => {
-        try {
-          applySharedMedia(JSON.parse(e.data));
-        } catch (_) {}
-      });
+      es.addEventListener('deck_state', (e) => { try { applyAllDecks(JSON.parse(e.data)); } catch (_) {} });
+      es.addEventListener('settings_update', (e) => { try { applyBoardSettings(JSON.parse(e.data)); } catch (_) {} });
       es.addEventListener('presence_refresh', () => loadSnapshot(true));
       es.onerror = () => dot.classList.add('offline');
     }
 
     loadSnapshot(false);
     connectStream();
-    setInterval(() => loadSnapshot(true), IS_DISCORD_ACTIVITY ? 6000 : 45000);
+    setInterval(() => loadSnapshot(true), 45000);
   </script>
 </body>
 </html>
