@@ -2,9 +2,11 @@ const { PermissionFlagsBits } = require('discord.js');
 const priceCatalog = require('../../utils/menuPriceCatalog');
 const memory = require('../../utils/sharedMemory');
 const voiceTracker = require('../modules/voiceTracker');
+const aiBarista = require('../modules/aiBarista');
 const theme = require('../../config/theme');
 
 const CAFE_CHANNEL_ID = theme.discordConfig?.cafeVoiceChannelId || '995629374722297946';
+const ALESTIA_TRIGGER_REGEX = /^อเลสเทีย(?:[\s,!?:;~…]*([\s\S]*))?$/i;
 
 function hasCafeStaffPermission(message) {
   const perms = message?.member?.permissions;
@@ -16,12 +18,13 @@ module.exports = {
   name: 'messageCreate',
   once: false,
   async execute(message, client) {
-    if (!message || message.author?.bot || !message.content) return;
-    const content = message.content.trim();
+    if (!message || message.author?.bot) return;
+    const content = String(message.content || '').trim();
+    if (!content) return;
     const activeClient = client || message.client;
 
     // ==========================================
-    // 🍯 1. รับระดับความหวานจากสมาชิกที่กำลังรอปลดไมค์ในห้องเสียงคาเฟ่
+    // 🍯 1. รับระดับความหวานจากสมาชิกที่กำลังรอปลดไมค์ในห้องเสียงคาเฟ่ (ลำดับสูงสุด)
     // ==========================================
     if (
       message.channel.id === CAFE_CHANNEL_ID &&
@@ -36,34 +39,44 @@ module.exports = {
     // ==========================================
     // 🌈 2. คำสั่งจัดการเมนูพิเศษ (!cafe add / !cafe remove — เฉพาะผู้ดูแลระบบ)
     // ==========================================
-    if (!/^!cafe(?:\s+|$)/i.test(content)) return;
+    if (/^!cafe(?:\s+|$)/i.test(content)) {
+      if (!hasCafeStaffPermission(message)) {
+        return message.reply('🔐 คำสั่ง `!cafe` สงวนไว้สำหรับผู้ดูแลเซิร์ฟเวอร์ (Manage Server) เท่านั้นค่ะ');
+      }
 
-    if (!hasCafeStaffPermission(message)) {
-      return message.reply('🔐 คำสั่ง `!cafe` สงวนไว้สำหรับผู้ดูแลเซิร์ฟเวอร์ (Manage Server) เท่านั้นค่ะ');
+      const args = content.replace(/^!cafe/i, '').trim();
+      const [subCmd, ...rest] = args.split(/\s+/);
+      const menuName = rest.join(' ').trim();
+
+      if (!subCmd || subCmd.toLowerCase() === 'help') {
+        return message.reply(
+          '🌈 **คำสั่งจัดการเมนูพิเศษ (Admin):**\n`!cafe add {ชื่อเมนู}` — เพิ่มเมนูระดับ **? • Create one**\n`!cafe remove {ชื่อเมนู}` — ลบเมนูระดับ **? • Create one**'
+        );
+      }
+
+      if (subCmd.toLowerCase() === 'add') {
+        const res = await priceCatalog.addMysteryMenuToCatalog(menuName);
+        if (!res.ok) return message.reply(`⚠️ ${res.error}`);
+        return message.reply(
+          `🌈 เพิ่มเมนูพิเศษ **"${res.name}"** เข้าสู่หมวด **[ ? • Create one ]** (สุ่มราคา 199 - 999 เหรียญทอง) เรียบร้อยแล้วค่ะ!`
+        );
+      }
+
+      if (subCmd.toLowerCase() === 'remove' || subCmd.toLowerCase() === 'del') {
+        const res = await priceCatalog.removeMysteryMenuFromCatalog(menuName);
+        if (!res.ok) return message.reply(`⚠️ ${res.error}`);
+        return message.reply(`🗑️ ลบเมนู **"${res.name}"** ออกจากหมวด **[ ? • Create one ]** เรียบร้อยแล้วค่ะ!`);
+      }
+      return;
     }
 
-    const args = content.replace(/^!cafe/i, '').trim();
-    const [subCmd, ...rest] = args.split(/\s+/);
-    const menuName = rest.join(' ').trim();
-
-    if (!subCmd || subCmd.toLowerCase() === 'help') {
-      return message.reply(
-        '🌈 **คำสั่งจัดการเมนูพิเศษ (Admin):**\n`!cafe add {ชื่อเมนู}` — เพิ่มเมนูระดับ **? • Create one**\n`!cafe remove {ชื่อเมนู}` — ลบเมนูระดับ **? • Create one**'
-      );
-    }
-
-    if (subCmd.toLowerCase() === 'add') {
-      const res = await priceCatalog.addMysteryMenuToCatalog(menuName);
-      if (!res.ok) return message.reply(`⚠️ ${res.error}`);
-      return message.reply(
-        `🌈 เพิ่มเมนูพิเศษ **"${res.name}"** เข้าสู่หมวด **[ ? • Create one ]** (สุ่มราคา 199 - 999 เหรียญทอง) เรียบร้อยแล้วค่ะ!`
-      );
-    }
-
-    if (subCmd.toLowerCase() === 'remove' || subCmd.toLowerCase() === 'del') {
-      const res = await priceCatalog.removeMysteryMenuFromCatalog(menuName);
-      if (!res.ok) return message.reply(`⚠️ ${res.error}`);
-      return message.reply(`🗑️ ลบเมนู **"${res.name}"** ออกจากหมวด **[ ? • Create one ]** เรียบร้อยแล้วค่ะ!`);
+    // ==========================================
+    // ✨ 3. ระบบ AI บาริสต้าอเลสเทีย (ทำงานเฉพาะข้อความที่ขึ้นต้นด้วย "อเลสเทีย")
+    // ==========================================
+    const aiMatch = content.match(ALESTIA_TRIGGER_REGEX);
+    if (aiMatch) {
+      const prompt = (aiMatch[1] || '').trim();
+      await aiBarista.handleAlestiaChat(message, prompt);
     }
   }
 };

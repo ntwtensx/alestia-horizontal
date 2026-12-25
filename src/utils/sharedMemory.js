@@ -8,5 +8,8 @@ module.exports = {
   cafeVerifiedUsers: new Set(),
   gatekeeperBounceUsers: new Set(),
   activeDeductions: new Map(),
-  activeRegisterLinks: new Map()
+  activeRegisterLinks: new Map(),
+  aiChatHistory: new Map(),
+  aiCooldowns: new Map(),
+  aiInFlight: new Set()
 };
