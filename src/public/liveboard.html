@@ -6,50 +6,70 @@
   <title>Horizontal Cafe — Winter Live Board</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cherry+Bomb+One&family=Itim&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg-custom-url: url('/assets/winter-bg.jpg');
-      --bg-image-opacity: 0.48;
-      --surface: rgba(18, 16, 15, 0.56);
-      --surface-strong: rgba(15, 14, 13, 0.76);
-      --surface-hover: rgba(242, 236, 228, 0.05);
-      --hairline: rgba(242, 236, 228, 0.10);
-      --hairline-strong: rgba(242, 236, 228, 0.18);
-      --specular: rgba(255, 250, 244, 0.07);
-      --text-primary: #F2ECE4;
-      --text-secondary: rgba(242, 236, 228, 0.72);
-      --text-muted: rgba(242, 236, 228, 0.44);
-      --amber: #D89A5B;
-      --amber-soft: rgba(216, 154, 91, 0.12);
-      --sage: #86B89E;
-      --sage-soft: rgba(134, 184, 158, 0.11);
-      --frost: #9CB4C9;
+      --bg-image-opacity: 0.62;
+
+      /* Liquid Glass Tokens */
+      --lg-fill: linear-gradient(
+        145deg,
+        rgba(255, 252, 248, 0.16) 0%,
+        rgba(255, 246, 236, 0.06) 52%,
+        rgba(210, 232, 255, 0.10) 100%
+      );
+      --lg-fill-deep: linear-gradient(
+        155deg,
+        rgba(24, 21, 24, 0.44) 0%,
+        rgba(18, 17, 22, 0.34) 55%,
+        rgba(24, 24, 32, 0.46) 100%
+      );
+      --lg-border: rgba(255, 255, 255, 0.24);
+      --lg-border-soft: rgba(255, 255, 255, 0.14);
+      --lg-shadow:
+        0 18px 44px rgba(0, 0, 0, 0.34),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.36),
+        inset 1px 0 0 rgba(255, 255, 255, 0.16),
+        inset 0 -1.5px 2px rgba(0, 0, 0, 0.20);
+
+      --text-main: #FFF9F2;
+      --text-soft: rgba(255, 247, 238, 0.84);
+      --text-muted: rgba(255, 245, 234, 0.58);
+      --warm-honey: #F5BE7C;
+      --warm-rose: #FFB7C8;
+      --winter-mint: #8FE3C0;
+      --winter-ice: #A8D8FF;
+      --radius-xl: 24px;
       --radius-lg: 18px;
-      --radius-md: 12px;
-      --radius-sm: 8px;
+      --radius-md: 14px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     html, body {
       height: 100%;
-      font-family: 'IBM Plex Sans Thai', system-ui, -apple-system, sans-serif;
-      color: var(--text-primary);
-      background: #111010;
+      font-family: 'Itim', system-ui, -apple-system, sans-serif;
+      color: var(--text-main);
+      background: #121116;
       overflow: hidden;
       -webkit-font-smoothing: antialiased;
     }
 
-    /* พื้นหลังโทนอบอุ่นฤดูหนาว (ไร้สีนีออน/ลูกบอลฟุ้ง) */
+    input, button, select, textarea {
+      font-family: 'Itim', system-ui, -apple-system, sans-serif;
+    }
+
+    /* พื้นหลัง Cozy Winter + รูปพื้นหลังผู้ใช้ + หิมะตก */
     .bg-stage {
       position: fixed;
       inset: 0;
       z-index: 0;
       background:
-        radial-gradient(ellipse 65% 55% at 14% 92%, rgba(216, 154, 91, 0.16), transparent 70%),
-        radial-gradient(ellipse 55% 45% at 82% 8%, rgba(134, 164, 192, 0.11), transparent 70%),
-        linear-gradient(165deg, #121112 0%, #171413 55%, #111316 100%);
+        radial-gradient(ellipse 68% 58% at 15% 88%, rgba(245, 174, 102, 0.28), transparent 68%),
+        radial-gradient(ellipse 62% 52% at 80% 14%, rgba(132, 190, 245, 0.22), transparent 65%),
+        radial-gradient(ellipse 50% 45% at 48% 42%, rgba(92, 62, 82, 0.26), transparent 66%),
+        linear-gradient(155deg, #101420 0%, #1a1622 48%, #21171c 100%);
     }
 
     .bg-custom-image {
@@ -68,520 +88,410 @@
       inset: 0;
       z-index: 2;
       background:
-        radial-gradient(circle at 46% 48%, rgba(14, 13, 12, 0.10) 25%, rgba(10, 9, 9, 0.72) 100%),
-        linear-gradient(180deg, rgba(12, 11, 11, 0.34) 0%, rgba(14, 12, 11, 0.56) 100%);
+        radial-gradient(circle at 42% 38%, rgba(16, 14, 18, 0.06) 24%, rgba(10, 9, 14, 0.56) 100%),
+        linear-gradient(180deg, rgba(12, 12, 18, 0.18) 0%, rgba(14, 11, 14, 0.38) 100%);
       pointer-events: none;
-    }
-
-    /* ฟิล์มเกรนบางๆ เพิ่มสัมผัสแอนะล็อก */
-    .grain-layer {
-      position: fixed;
-      inset: 0;
-      z-index: 3;
-      pointer-events: none;
-      opacity: 0.032;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     }
 
     #snow-canvas {
       position: fixed;
       inset: 0;
-      z-index: 4;
+      z-index: 3;
       pointer-events: none;
     }
 
-    /* โครงสร้างหลัก */
-    .shell {
+    /* Liquid Glass Surface Class */
+    .liquid-glass {
       position: relative;
-      z-index: 5;
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 392px;
-      height: 100vh;
-    }
-
-    .panel {
-      background: var(--surface);
-      backdrop-filter: blur(22px) saturate(118%);
-      -webkit-backdrop-filter: blur(22px) saturate(118%);
-      border: 1px solid var(--hairline);
-      border-radius: var(--radius-lg);
-      box-shadow: inset 0 1px 0 var(--specular);
-    }
-
-    /* ฝั่งซ้าย */
-    .stage {
-      display: grid;
-      grid-template-rows: auto auto minmax(0, 1fr) auto;
-      gap: 16px;
-      padding: 20px 22px;
-      min-height: 0;
-    }
-
-    body.zen-mode .topbar {
-      opacity: 0;
-      pointer-events: none;
-      height: 0;
-      padding-top: 0;
-      padding-bottom: 0;
-      margin-bottom: -16px;
-      border-color: transparent;
+      background: var(--lg-fill-deep), var(--lg-fill);
+      background-blend-mode: normal, screen;
+      backdrop-filter: blur(26px) saturate(165%) brightness(1.05);
+      -webkit-backdrop-filter: blur(26px) saturate(165%) brightness(1.05);
+      border: 1px solid var(--lg-border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--lg-shadow);
       overflow: hidden;
     }
 
-    .zen-restore-btn {
-      position: fixed;
-      top: 14px;
-      left: 20px;
-      z-index: 12;
-      display: none;
-      padding: 6px 12px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--hairline-strong);
-      background: rgba(16, 15, 14, 0.72);
-      backdrop-filter: blur(14px);
-      color: var(--text-secondary);
-      font-family: inherit;
-      font-size: 0.75rem;
-      cursor: pointer;
+    .liquid-glass::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.18) 0%,
+        rgba(255, 255, 255, 0.03) 26%,
+        transparent 55%
+      );
+      pointer-events: none;
     }
-    body.zen-mode .zen-restore-btn { display: inline-flex; align-items: center; gap: 6px; }
-    .zen-restore-btn:hover { color: var(--text-primary); border-color: var(--amber); }
 
-    /* Topbar เรียบสะอาด */
-    .topbar {
+    .liquid-glass > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* โครงสร้างหลักแบบ Wallpaper (ไม่มี Navbar) */
+    .desktop-shell {
+      position: relative;
+      z-index: 4;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 390px;
+      height: 100vh;
+    }
+
+    /* ฝั่งซ้าย: พื้นที่วอลล์เปเปอร์ นาฬิกากลางจอ + การ์ดซ้ายล่าง */
+    .wallpaper-stage {
+      position: relative;
       display: flex;
-      align-items: center;
+      flex-direction: column;
       justify-content: space-between;
-      gap: 14px;
-      padding: 10px 16px;
-      border-radius: var(--radius-md);
-      transition: opacity 0.25s ease;
+      padding: 22px 26px 18px;
+      min-height: 0;
+      gap: 12px;
     }
 
-    .brand-group {
+    /* โซนนาฬิกาใหญ่กลางจอ (ไม่มีพื้นหลังการ์ด) */
+    .clock-hero {
+      flex: 1;
       display: flex;
+      flex-direction: column;
       align-items: center;
+      justify-content: center;
+      text-align: center;
+      user-select: none;
+      padding-top: 4px;
+      min-height: 0;
+    }
+
+    .clock-time {
+      font-family: 'Cherry Bomb One', cursive;
+      font-size: clamp(4.6rem, 8.2vw, 7.8rem);
+      font-weight: 400;
+      line-height: 0.92;
+      letter-spacing: 0.02em;
+      color: #FFFBF5;
+      text-shadow:
+        0 10px 34px rgba(0, 0, 0, 0.42),
+        0 2px 10px rgba(245, 190, 124, 0.28);
+      display: inline-flex;
+      align-items: baseline;
+      justify-content: center;
+    }
+
+    .clock-sec {
+      font-family: 'Cherry Bomb One', cursive;
+      font-size: 0.36em;
+      color: rgba(255, 244, 228, 0.78);
+      margin-left: 6px;
+      text-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    .clock-date {
+      margin-top: 8px;
+      font-size: clamp(1.22rem, 1.75vw, 1.62rem);
+      color: #FFF7EC;
+      letter-spacing: 0.02em;
+      text-shadow: 0 3px 16px rgba(0, 0, 0, 0.48);
+    }
+
+    /* ป้ายห้อยอุณหภูมิประเทศไทยใต้เวลาและวันที่ */
+    .temp-pendant-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 2px;
+    }
+
+    .temp-pendant-stem {
+      width: 1.5px;
+      height: 12px;
+      background: linear-gradient(180deg, rgba(255, 245, 232, 0.55), rgba(255, 245, 232, 0.14));
+    }
+
+    .temp-pendant {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 6px 18px;
+      border-radius: 999px;
+      background: rgba(255, 250, 244, 0.13);
+      backdrop-filter: blur(18px) saturate(155%);
+      -webkit-backdrop-filter: blur(18px) saturate(155%);
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      box-shadow:
+        0 8px 24px rgba(0, 0, 0, 0.26),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      font-size: 1rem;
+      color: var(--text-main);
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+    }
+
+    .temp-pendant svg {
+      width: 16px;
+      height: 16px;
+      stroke: var(--warm-honey);
+      fill: none;
+      stroke-width: 1.8;
+      flex-shrink: 0;
+    }
+
+    .temp-pendant-val {
+      color: var(--warm-honey);
+      font-size: 1.08rem;
+    }
+
+    .temp-pendant-sep {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.42);
+    }
+
+    .temp-pendant-sub {
+      font-size: 0.88rem;
+      color: var(--text-soft);
+    }
+
+    /* โซนล่างซ้าย: วงสีแดง (อุณหภูมิ) ซ้อนบน วงสีเขียว (AQI 2 คอลัมน์) + แถบห้องเสียง */
+    .bottom-dock {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 0;
+    }
+
+    .left-widgets-stack {
+      width: clamp(430px, 50%, 560px);
+      display: flex;
+      flex-direction: column;
       gap: 12px;
       min-width: 0;
     }
 
-    .live-indicator {
+    /* การ์ดอุณหภูมิประเทศไทย (วงสีแดง) */
+    .temp-card {
+      padding: 13px 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    /* การ์ดดัชนีคุณภาพอากาศ (วงสีเขียว: ค้นหาข้างบน + แสดง 2 ฝั่งพร้อมกัน) */
+    .aqi-card {
+      padding: 13px 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-title {
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 0.7rem;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--sage);
-      flex-shrink: 0;
-    }
-    .live-indicator.offline { color: #d97777; }
-    .live-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: currentColor;
-      animation: breathe 2.4s ease-in-out infinite;
-    }
-    .live-indicator.offline .live-dot { animation: none; }
-    @keyframes breathe {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.35; }
+      font-size: 0.98rem;
+      color: var(--text-main);
     }
 
-    .brand-sep {
-      width: 1px;
-      height: 14px;
-      background: var(--hairline-strong);
-    }
-
-    .brand-name {
-      font-size: 0.9rem;
-      font-weight: 500;
-      letter-spacing: 0.02em;
-      white-space: nowrap;
-    }
-
-    .brand-season {
-      font-family: 'Cormorant Garamond', serif;
-      font-style: italic;
-      font-size: 1rem;
-      color: var(--amber);
-      letter-spacing: 0.03em;
-      white-space: nowrap;
-    }
-
-    .top-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .btn-ghost {
-      appearance: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 11px;
-      border-radius: var(--radius-sm);
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--text-secondary);
-      font-family: inherit;
-      font-size: 0.78rem;
-      text-decoration: none;
-      cursor: pointer;
-      transition: background 0.18s, color 0.18s, border-color 0.18s;
-    }
-    .btn-ghost:hover {
-      background: var(--surface-hover);
-      border-color: var(--hairline);
-      color: var(--text-primary);
-    }
-    .btn-ghost svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 1.5; }
-
-    /* นาฬิกาหลัก + แถบสถิติสด */
-    .clock-panel {
-      padding: 24px 28px;
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      align-items: end;
-      gap: 24px;
-    }
-
-    .clock-meta-label {
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 0.7rem;
-      letter-spacing: 0.12em;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      margin-bottom: 6px;
-    }
-
-    .clock-time {
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: clamp(3rem, 5.4vw, 4.9rem);
-      font-weight: 500;
-      line-height: 0.96;
-      letter-spacing: -0.04em;
-      font-variant-numeric: tabular-nums;
-      color: var(--text-primary);
-    }
-    .clock-sec {
-      font-size: 0.38em;
-      font-weight: 400;
-      color: var(--text-muted);
-      letter-spacing: 0;
-      margin-left: 4px;
-    }
-
-    .clock-date {
-      margin-top: 10px;
-      font-size: clamp(0.95rem, 1.3vw, 1.12rem);
-      font-weight: 400;
-      color: var(--text-secondary);
-      letter-spacing: 0.01em;
-    }
-
-    .clock-telemetry {
-      display: flex;
-      align-items: stretch;
-      gap: 22px;
-      padding-bottom: 4px;
-    }
-    .tele-item {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 3px;
-    }
-    .tele-divider {
-      width: 1px;
-      background: var(--hairline);
-    }
-    .tele-label {
-      font-size: 0.72rem;
-      color: var(--text-muted);
-    }
-    .tele-value {
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 1.28rem;
-      font-weight: 500;
-      color: var(--text-primary);
-      font-variant-numeric: tabular-nums;
-    }
-    .tele-value.warm { color: var(--amber); }
-
-    /* กริด Widget สภาพอากาศและคุณภาพอากาศ */
-    .widgets-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 16px;
-      min-height: 0;
-    }
-
-    .widget {
-      padding: 18px 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      min-height: 0;
-      overflow-y: auto;
-    }
-
-    .widget::-webkit-scrollbar,
-    .feed-scroll::-webkit-scrollbar,
-    .voice-list::-webkit-scrollbar { width: 4px; height: 4px; }
-    .widget::-webkit-scrollbar-thumb,
-    .feed-scroll::-webkit-scrollbar-thumb,
-    .voice-list::-webkit-scrollbar-thumb {
-      background: rgba(242, 236, 228, 0.16);
-      border-radius: 99px;
-    }
-
-    .widget-head {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .widget-title {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.92rem;
-      font-weight: 500;
-      color: var(--text-primary);
-    }
-    .widget-title svg {
+    .card-title svg {
       width: 15px;
       height: 15px;
-      stroke: var(--amber);
+      stroke: var(--warm-honey);
       fill: none;
-      stroke-width: 1.5;
+      stroke-width: 1.8;
     }
-    .widget-caption {
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 0.7rem;
+
+    .card-meta {
+      font-size: 0.78rem;
       color: var(--text-muted);
     }
 
-    /* ช่องค้นหาจังหวัดเรียบๆ */
-    .search-field {
+    /* ช่องค้นหา Liquid Glass */
+    .glass-search {
       position: relative;
       display: flex;
       align-items: center;
     }
-    .search-icon {
+
+    .glass-search svg {
       position: absolute;
       left: 11px;
       width: 14px;
       height: 14px;
       stroke: var(--text-muted);
       fill: none;
-      stroke-width: 1.5;
+      stroke-width: 1.8;
       pointer-events: none;
     }
-    .search-input {
+
+    .glass-input {
       width: 100%;
-      padding: 8px 54px 8px 33px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--hairline);
-      background: rgba(10, 9, 9, 0.42);
-      color: var(--text-primary);
-      font-family: inherit;
-      font-size: 0.8rem;
+      padding: 6px 46px 6px 32px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(14, 13, 18, 0.34);
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.22);
+      color: var(--text-main);
+      font-size: 0.86rem;
       outline: none;
       transition: border-color 0.2s, background 0.2s;
     }
-    .search-input:focus {
-      border-color: rgba(216, 154, 91, 0.55);
-      background: rgba(10, 9, 9, 0.62);
-    }
-    .search-input::placeholder { color: var(--text-muted); }
 
-    .search-clear {
+    .glass-input:focus {
+      border-color: rgba(245, 190, 124, 0.62);
+      background: rgba(14, 13, 18, 0.50);
+    }
+
+    .glass-input::placeholder { color: var(--text-muted); }
+
+    .glass-clear-btn {
       position: absolute;
-      right: 7px;
-      padding: 3px 7px;
-      border-radius: 6px;
+      right: 6px;
+      padding: 2px 8px;
       border: none;
+      border-radius: 8px;
       background: transparent;
       color: var(--text-muted);
-      font-family: inherit;
-      font-size: 0.72rem;
+      font-size: 0.78rem;
       cursor: pointer;
     }
-    .search-clear:hover { color: var(--text-primary); background: var(--surface-hover); }
+    .glass-clear-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--text-main);
+    }
 
-    /* กล่องจังหวัดที่เลือกค้นหาแยก */
-    .pinned-province {
+    /* แถบจังหวัดที่ค้นหาแยก */
+    .pinned-box {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 11px 14px;
-      border-radius: var(--radius-sm);
-      background: var(--amber-soft);
-      border-left: 2px solid var(--amber);
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 13px;
+      background: rgba(245, 190, 124, 0.16);
+      border: 1px solid rgba(245, 190, 124, 0.34);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
     }
-    .pinned-province.hidden { display: none; }
-    .pinned-name {
-      font-size: 0.88rem;
-      font-weight: 500;
-      color: var(--text-primary);
-    }
-    .pinned-sub {
-      font-size: 0.73rem;
-      color: var(--text-secondary);
-      margin-top: 2px;
-    }
-    .pinned-metric {
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 1.48rem;
-      font-weight: 500;
-      color: var(--text-primary);
-      white-space: nowrap;
-      font-variant-numeric: tabular-nums;
+    .pinned-box.hidden { display: none; }
+    .pinned-title { font-size: 0.9rem; color: #FFF9F0; }
+    .pinned-sub { font-size: 0.76rem; color: var(--text-soft); }
+    .pinned-num { font-size: 1.32rem; color: var(--warm-honey); white-space: nowrap; }
+
+    /* เนื้อหาอุณหภูมิ (วงสีแดง) */
+    .temp-main-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
     }
 
-    /* ภาพรวมอุณหภูมิประเทศไทย */
-    .temp-overview {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 14px;
-      padding-bottom: 14px;
-      border-bottom: 1px solid var(--hairline);
-    }
-    .temp-avg-num {
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 2.35rem;
-      font-weight: 500;
+    .temp-avg-big {
+      font-size: 2.05rem;
       line-height: 1;
-      color: var(--text-primary);
-      font-variant-numeric: tabular-nums;
+      color: #FFFBF4;
     }
-    .temp-avg-sub {
-      font-size: 0.74rem;
+
+    .temp-avg-cap {
+      font-size: 0.78rem;
       color: var(--text-muted);
-      margin-top: 5px;
+      margin-top: 2px;
     }
+
     .temp-extremes {
       display: flex;
       flex-direction: column;
-      gap: 5px;
-      text-align: right;
-      font-size: 0.76rem;
-      color: var(--text-secondary);
+      align-items: flex-end;
+      gap: 2px;
+      font-size: 0.82rem;
+      color: var(--text-soft);
     }
-    .temp-extremes span strong {
-      font-family: 'IBM Plex Mono', monospace;
-      font-weight: 500;
-      color: var(--text-primary);
-    }
-    .ext-cold { color: var(--frost); }
-    .ext-hot { color: var(--amber); }
+    .cold-lbl { color: var(--winter-ice); }
+    .hot-lbl { color: var(--warm-honey); }
 
-    /* ตารางภูมิภาคเรียบๆ ไม่ซ้อนกรอบ */
     .region-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 10px 14px;
+      gap: 5px 12px;
+      padding-top: 7px;
+      border-top: 1px solid var(--lg-border-soft);
     }
+
     .region-item {
       display: flex;
       justify-content: space-between;
-      align-items: baseline;
-      padding: 6px 0;
-      border-bottom: 1px solid rgba(242, 236, 228, 0.06);
-      font-size: 0.78rem;
+      align-items: center;
+      font-size: 0.82rem;
+      color: var(--text-soft);
     }
-    .region-name { color: var(--text-secondary); }
-    .region-val {
-      font-family: 'IBM Plex Mono', monospace;
-      color: var(--text-primary);
-      font-variant-numeric: tabular-nums;
+    .region-val { color: var(--text-main); }
+
+    /* เนื้อหา AQI แบ่ง 2 คอลัมน์พร้อมกัน (วงสีเขียว) */
+    .aqi-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 0;
+      border-top: 1px solid var(--lg-border-soft);
+      padding-top: 8px;
     }
 
-    /* แท็บแบบเส้นขีดใต้ (Underline Tabs) */
-    .underline-tabs {
-      display: flex;
-      gap: 18px;
-      border-bottom: 1px solid var(--hairline);
-    }
-    .u-tab {
-      appearance: none;
-      background: transparent;
-      border: none;
-      border-bottom: 2px solid transparent;
-      padding: 4px 0 8px;
-      margin-bottom: -1px;
-      color: var(--text-muted);
-      font-family: inherit;
-      font-size: 0.77rem;
-      cursor: pointer;
-      transition: color 0.18s, border-color 0.18s;
-    }
-    .u-tab:hover { color: var(--text-secondary); }
-    .u-tab.active {
-      color: var(--text-primary);
-      border-bottom-color: var(--amber);
-      font-weight: 500;
-    }
-
-    /* รายการอันดับ AQI */
-    .aqi-list {
+    .aqi-col {
       display: flex;
       flex-direction: column;
+      gap: 3px;
+      min-width: 0;
     }
+    .aqi-col:first-child {
+      padding-right: 12px;
+      border-right: 1px solid var(--lg-border-soft);
+    }
+    .aqi-col:last-child {
+      padding-left: 12px;
+    }
+
+    .aqi-col-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      margin-bottom: 3px;
+    }
+    .aqi-col-head.high { color: var(--warm-rose); }
+    .aqi-col-head.clean { color: var(--winter-mint); }
+
     .aqi-row {
       display: grid;
-      grid-template-columns: 26px minmax(0, 1fr) auto auto;
+      grid-template-columns: 20px minmax(0, 1fr) auto;
       align-items: center;
-      gap: 10px;
-      padding: 8px 6px;
-      border-bottom: 1px solid rgba(242, 236, 228, 0.06);
-      font-size: 0.8rem;
+      gap: 6px;
+      padding: 3px 6px;
+      border-radius: 8px;
+      font-size: 0.82rem;
       cursor: pointer;
-      border-radius: 6px;
-      transition: background 0.15s;
+      transition: background 0.16s;
     }
-    .aqi-row:last-child { border-bottom: none; }
-    .aqi-row:hover { background: var(--surface-hover); }
-    .aqi-rank {
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 0.72rem;
-      color: var(--text-muted);
-    }
-    .aqi-name {
+    .aqi-row:hover { background: rgba(255, 255, 255, 0.10); }
+    .aqi-rank { font-size: 0.74rem; color: var(--text-muted); }
+    .aqi-prov {
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      color: var(--text-primary);
+      color: var(--text-main);
     }
-    .aqi-region {
-      font-size: 0.7rem;
-      color: var(--text-muted);
-      margin-left: 5px;
-    }
-    .aqi-pm {
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 0.71rem;
-      color: var(--text-muted);
-    }
-    .aqi-score {
+    .aqi-val-wrap {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 0.78rem;
-      font-weight: 500;
-      min-width: 44px;
-      justify-content: flex-end;
-      font-variant-numeric: tabular-nums;
+      gap: 5px;
+      font-size: 0.82rem;
+      white-space: nowrap;
     }
     .aqi-dot {
       width: 6px;
@@ -590,292 +500,469 @@
       flex-shrink: 0;
     }
 
-    /* แถบห้องเสียงคาเฟ่ด้านล่าง */
-    .voice-bar {
-      padding: 11px 18px;
-      border-radius: var(--radius-md);
+    /* แถบห้องเสียงคาเฟ่ด้านล่างซ้าย */
+    .voice-strip {
+      padding: 8px 14px;
+      border-radius: 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
+      gap: 10px;
     }
-    .voice-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.78rem;
-      color: var(--text-secondary);
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-    .voice-label svg {
-      width: 14px;
-      height: 14px;
-      stroke: var(--sage);
-      fill: none;
-      stroke-width: 1.5;
-    }
-    .voice-list {
+
+    .voice-left {
       display: flex;
       align-items: center;
-      gap: 10px;
-      overflow-x: auto;
+      gap: 8px;
       min-width: 0;
       flex: 1;
     }
-    .voice-member {
+
+    .voice-tag {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      font-size: 0.78rem;
-      color: var(--text-primary);
+      gap: 6px;
+      font-size: 0.84rem;
+      color: var(--text-soft);
       white-space: nowrap;
-      padding: 3px 10px 3px 3px;
-      border-radius: 999px;
-      background: rgba(242, 236, 228, 0.06);
-      border: 1px solid var(--hairline);
+      flex-shrink: 0;
     }
-    .voice-member img {
-      width: 20px;
-      height: 20px;
+    .voice-tag svg {
+      width: 14px;
+      height: 14px;
+      stroke: var(--winter-mint);
+      fill: none;
+      stroke-width: 1.8;
+    }
+
+    .voice-members {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      min-width: 0;
+    }
+    .voice-members::-webkit-scrollbar,
+    .feed-stream::-webkit-scrollbar { width: 4px; height: 4px; }
+    .voice-members::-webkit-scrollbar-thumb,
+    .feed-stream::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.22);
+      border-radius: 99px;
+    }
+
+    .voice-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px 2px 3px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      font-size: 0.8rem;
+      white-space: nowrap;
+    }
+    .voice-chip img {
+      width: 19px;
+      height: 19px;
       border-radius: 50%;
       object-fit: cover;
     }
-    .voice-empty {
-      font-size: 0.76rem;
-      color: var(--text-muted);
+
+    .voice-stats {
+      font-size: 0.8rem;
+      color: var(--warm-honey);
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
-    /* แถบขวาสุดเต็มความสูง: Live Chat & Cafe Feed */
-    .sidebar {
+    /* ปุ่มปรับแต่งจิ๋วแบบโปร่งแสงมุมขวาล่าง (ซ่อนกลมกลืนไปกับวอลล์เปเปอร์จนกว่าจะชี้) */
+    .corner-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      opacity: 0.34;
+      transition: opacity 0.25s ease;
+    }
+    .corner-tools:hover { opacity: 1; }
+
+    .mini-orb-btn {
+      appearance: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(20, 18, 22, 0.40);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      transition: transform 0.18s, border-color 0.18s;
+    }
+    .mini-orb-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--warm-honey);
+    }
+    .mini-orb-btn svg {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.7;
+    }
+
+    /* แถบขวาสุด: Live Feed เต็มความสูง (Liquid Glass, ไม่มีฟิลเตอร์) */
+    .live-sidebar {
+      position: relative;
       display: flex;
       flex-direction: column;
       height: 100vh;
       min-height: 0;
-      background: var(--surface-strong);
-      backdrop-filter: blur(26px) saturate(115%);
-      -webkit-backdrop-filter: blur(26px) saturate(115%);
-      border-left: 1px solid var(--hairline);
+      background:
+        linear-gradient(165deg, rgba(20, 18, 24, 0.56) 0%, rgba(16, 15, 22, 0.44) 100%),
+        linear-gradient(180deg, rgba(255, 252, 248, 0.12) 0%, rgba(255, 252, 248, 0.03) 40%, rgba(210, 232, 255, 0.06) 100%);
+      backdrop-filter: blur(28px) saturate(160%);
+      -webkit-backdrop-filter: blur(28px) saturate(160%);
+      border-left: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.18);
     }
 
-    .sidebar-head {
-      padding: 18px 20px 0;
-      border-bottom: 1px solid var(--hairline);
+    .feed-head {
+      padding: 16px 20px 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
       display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .sidebar-title-row {
-      display: flex;
-      align-items: baseline;
+      align-items: center;
       justify-content: space-between;
       gap: 10px;
     }
-    .sidebar-title {
-      font-size: 0.92rem;
-      font-weight: 500;
-      letter-spacing: 0.01em;
+
+    .feed-head-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
     }
-    .sidebar-channel {
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 0.7rem;
+
+    .live-pulse {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--winter-mint);
+      box-shadow: 0 0 10px rgba(143, 227, 192, 0.75);
+      animation: pulseSoft 2s ease-in-out infinite;
+    }
+    .live-pulse.offline {
+      background: #f08a8a;
+      box-shadow: none;
+      animation: none;
+    }
+    @keyframes pulseSoft {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.2); }
+    }
+
+    .feed-title {
+      font-size: 1.08rem;
+      color: var(--text-main);
+    }
+
+    .feed-channel {
+      font-size: 0.8rem;
       color: var(--text-muted);
+      max-width: 170px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 170px;
     }
 
-    .feed-scroll {
+    .feed-stream {
       flex: 1;
       min-height: 0;
       overflow-y: auto;
-      padding: 10px 18px 16px;
+      padding: 14px 16px;
       display: flex;
       flex-direction: column;
+      gap: 12px;
     }
 
     .feed-empty {
       margin: auto;
       text-align: center;
       color: var(--text-muted);
-      font-size: 0.8rem;
+      font-size: 0.92rem;
       line-height: 1.7;
-      padding: 24px 12px;
+      padding: 20px;
     }
 
-    /* รูปแบบรายการแชทและแจ้งเตือนแบบ Broadcast Log (ไม่ใส่กรอบกล่องหนารอบทุกข้อความ) */
-    .feed-row {
-      padding: 10px 0;
-      border-bottom: 1px solid rgba(242, 236, 228, 0.06);
-      animation: fadeRise 0.24s ease-out;
-    }
-    .feed-row:last-child { border-bottom: none; }
-    @keyframes fadeRise {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
-    .feed-row.is-join_order {
-      margin: 6px 0;
-      padding: 10px 12px;
-      border-bottom: none;
-      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-      border-left: 2px solid var(--sage);
-      background: var(--sage-soft);
+    /* 1) แชทคุย & AI อเลสเทีย = กล่องความคิด (Thought Bubble) */
+    .thought-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      animation: popIn 0.28s ease-out;
     }
 
-    .feed-row.is-ai {
-      margin: 6px 0;
-      padding: 10px 12px;
-      border-bottom: none;
-      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-      border-left: 2px solid var(--amber);
-      background: var(--amber-soft);
+    .thought-avatar-col {
+      position: relative;
+      flex-shrink: 0;
+      padding-top: 4px;
     }
 
-    .feed-row.is-leave {
-      padding: 7px 0;
+    .thought-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid rgba(255, 255, 255, 0.34);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+    }
+
+    .thought-row.is-ai .thought-avatar {
+      border-color: rgba(255, 183, 200, 0.75);
+      box-shadow: 0 0 14px rgba(255, 183, 200, 0.35);
+    }
+
+    .thought-bubble-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+      padding-left: 8px;
+    }
+
+    /* เม็ดฟองความคิด 2 จุดเชื่อมจากรูปโปรไฟล์เข้าสู่กล่องความคิด */
+    .thought-bubble-wrap::before,
+    .thought-bubble-wrap::after {
+      content: '';
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 250, 244, 0.24);
+      border: 1px solid rgba(255, 255, 255, 0.30);
+      backdrop-filter: blur(8px);
+    }
+    .thought-bubble-wrap::before {
+      width: 8px;
+      height: 8px;
+      left: 0;
+      top: 14px;
+    }
+    .thought-bubble-wrap::after {
+      width: 5px;
+      height: 5px;
+      left: -6px;
+      top: 22px;
+    }
+
+    .thought-row.is-ai .thought-bubble-wrap::before,
+    .thought-row.is-ai .thought-bubble-wrap::after {
+      background: rgba(255, 183, 200, 0.30);
+      border-color: rgba(255, 183, 200, 0.50);
+    }
+
+    .thought-bubble {
+      position: relative;
+      padding: 10px 14px;
+      border-radius: 22px 22px 22px 10px;
+      background: linear-gradient(
+        145deg,
+        rgba(255, 252, 248, 0.16) 0%,
+        rgba(255, 248, 242, 0.08) 100%
+      );
+      backdrop-filter: blur(18px) saturate(150%);
+      -webkit-backdrop-filter: blur(18px) saturate(150%);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow:
+        0 8px 20px rgba(0, 0, 0, 0.20),
+        inset 0 1px 0 rgba(255, 255, 255, 0.34);
+    }
+
+    .thought-row.is-ai .thought-bubble {
+      background: linear-gradient(
+        145deg,
+        rgba(255, 183, 200, 0.22) 0%,
+        rgba(245, 190, 124, 0.14) 100%
+      );
+      border-color: rgba(255, 198, 212, 0.42);
+    }
+
+    .thought-meta {
       display: flex;
       align-items: baseline;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
+      margin-bottom: 3px;
     }
 
-    .feed-meta {
+    .thought-name {
+      font-size: 0.9rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ai-pill {
+      display: inline-block;
+      margin-left: 5px;
+      padding: 0 7px;
+      border-radius: 999px;
+      background: rgba(255, 183, 200, 0.25);
+      border: 1px solid rgba(255, 198, 212, 0.45);
+      font-size: 0.72rem;
+      color: #FFE4EC;
+    }
+
+    .feed-ts {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .thought-reply {
+      font-size: 0.76rem;
+      color: #FFE2C2;
+      margin-bottom: 3px;
+    }
+
+    .thought-text {
+      font-size: 0.94rem;
+      line-height: 1.48;
+      color: var(--text-main);
+      word-break: break-word;
+      white-space: pre-wrap;
+    }
+
+    .dc-emoji {
+      width: 1.25em;
+      height: 1.25em;
+      vertical-align: -0.24em;
+      object-fit: contain;
+    }
+
+    .feed-img {
+      display: block;
+      margin-top: 7px;
+      max-width: 100%;
+      max-height: 155px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 1px solid rgba(255, 255, 255, 0.20);
+    }
+
+    /* 2) แจ้งเตือนคนเข้า-ออก = กล่องข้อความแจ้งเตือน (Notice Box) */
+    .notice-box {
+      padding: 10px 13px;
+      border-radius: 12px;
+      background: rgba(16, 20, 28, 0.46);
+      backdrop-filter: blur(18px) saturate(145%);
+      -webkit-backdrop-filter: blur(18px) saturate(145%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow:
+        0 6px 16px rgba(0, 0, 0, 0.22),
+        inset 0 1px 0 rgba(255, 255, 255, 0.20);
+      animation: popIn 0.26s ease-out;
+    }
+
+    .notice-box.is-join {
+      border-left: 3px solid var(--winter-mint);
+      background: linear-gradient(
+        135deg,
+        rgba(143, 227, 192, 0.16) 0%,
+        rgba(18, 22, 28, 0.44) 100%
+      );
+    }
+
+    .notice-box.is-leave {
+      border-left: 3px solid var(--winter-ice);
+      background: linear-gradient(
+        135deg,
+        rgba(168, 216, 255, 0.12) 0%,
+        rgba(18, 20, 26, 0.40) 100%
+      );
+      padding: 8px 13px;
+    }
+
+    .notice-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 4px;
     }
-    .feed-author {
+
+    .notice-user {
       display: flex;
       align-items: center;
       gap: 8px;
       min-width: 0;
     }
-    .feed-avatar {
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
+
+    .notice-avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
       object-fit: cover;
+      border: 1px solid rgba(255, 255, 255, 0.24);
       flex-shrink: 0;
-      opacity: 0.92;
     }
-    .feed-name {
-      font-size: 0.8rem;
-      font-weight: 500;
+
+    .notice-label {
+      font-size: 0.88rem;
+      color: var(--text-main);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .micro-tag {
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 0.62rem;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      padding: 1px 5px;
-      border-radius: 4px;
-      flex-shrink: 0;
-    }
-    .tag-ai {
-      color: var(--amber);
-      border: 1px solid rgba(216, 154, 91, 0.35);
-    }
-    .tag-join {
-      color: var(--sage);
-      border: 1px solid rgba(134, 184, 158, 0.35);
-    }
 
-    .feed-ts {
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 0.68rem;
-      color: var(--text-muted);
-      font-variant-numeric: tabular-nums;
-      flex-shrink: 0;
-    }
-
-    .feed-reply-hint {
-      font-size: 0.7rem;
-      color: var(--text-muted);
-      margin-bottom: 3px;
-      padding-left: 30px;
-    }
-
-    .feed-text {
-      font-size: 0.82rem;
-      line-height: 1.55;
-      color: var(--text-primary);
-      padding-left: 30px;
-      word-break: break-word;
-      white-space: pre-wrap;
-    }
-
-    .feed-row.is-join_order .feed-text,
-    .feed-row.is-ai .feed-text,
-    .feed-row.is-ai .feed-reply-hint {
-      padding-left: 0;
-    }
-
-    .order-meta {
-      margin-top: 3px;
-      font-size: 0.78rem;
-      color: var(--text-secondary);
-      line-height: 1.55;
-    }
-    .order-meta strong { color: var(--text-primary); font-weight: 500; }
-    .order-price {
-      font-family: 'IBM Plex Mono', monospace;
+    .notice-badge {
+      padding: 1px 7px;
+      border-radius: 6px;
       font-size: 0.72rem;
-      color: var(--amber);
-      margin-top: 3px;
+      flex-shrink: 0;
+    }
+    .notice-badge.join {
+      background: rgba(143, 227, 192, 0.20);
+      color: #C8F7E3;
+    }
+    .notice-badge.leave {
+      background: rgba(168, 216, 255, 0.18);
+      color: #D7ECFF;
     }
 
-    .leave-text {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+    .notice-body {
+      margin-top: 5px;
+      padding-left: 32px;
+      font-size: 0.86rem;
+      color: var(--text-soft);
+      line-height: 1.45;
     }
-    .leave-text strong { color: var(--text-secondary); font-weight: 500; }
-
-    .dc-emoji {
-      width: 1.2em;
-      height: 1.2em;
-      vertical-align: -0.22em;
-      object-fit: contain;
-    }
-    .feed-img {
-      display: block;
-      margin-top: 7px;
-      margin-left: 30px;
-      max-width: calc(100% - 30px);
-      max-height: 155px;
-      border-radius: var(--radius-sm);
-      object-fit: cover;
-      border: 1px solid var(--hairline);
+    .notice-price {
+      margin-top: 2px;
+      font-size: 0.8rem;
+      color: var(--warm-honey);
     }
 
-    .sidebar-foot {
-      padding: 10px 20px;
-      border-top: 1px solid var(--hairline);
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 0.68rem;
+    .feed-foot {
+      padding: 9px 18px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 0.78rem;
       color: var(--text-muted);
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
 
-    /* โมดอลตั้งค่าพื้นหลัง */
+    /* โมดอลปรับภาพพื้นหลัง (Liquid Glass) */
     .modal-backdrop {
       position: fixed;
       inset: 0;
       z-index: 30;
-      background: rgba(10, 9, 9, 0.68);
-      backdrop-filter: blur(8px);
+      background: rgba(10, 10, 14, 0.62);
+      backdrop-filter: blur(10px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -886,56 +973,49 @@
       width: 100%;
       max-width: 420px;
       padding: 22px;
-      background: rgba(20, 18, 17, 0.92);
-      border: 1px solid var(--hairline-strong);
-      border-radius: var(--radius-lg);
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 13px;
     }
-    .modal-card h3 { font-size: 0.96rem; font-weight: 500; }
-    .modal-card p { font-size: 0.78rem; color: var(--text-secondary); line-height: 1.6; }
-    .modal-card code {
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 0.74rem;
-      color: var(--amber);
-    }
+    .modal-card h3 { font-size: 1.15rem; color: #FFF8EE; }
+    .modal-card p { font-size: 0.88rem; color: var(--text-soft); line-height: 1.55; }
+    .modal-card code { color: var(--warm-honey); }
     .range-row {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      font-size: 0.78rem;
-      color: var(--text-secondary);
+      gap: 10px;
+      font-size: 0.88rem;
+      color: var(--text-soft);
     }
-    .range-row input[type="range"] { flex: 1; accent-color: var(--amber); }
+    .range-row input[type="range"] { flex: 1; accent-color: var(--warm-honey); }
     .modal-actions {
       display: flex;
       justify-content: flex-end;
       gap: 8px;
       margin-top: 4px;
     }
-    .btn-primary {
-      appearance: none;
-      padding: 7px 14px;
-      border-radius: var(--radius-sm);
-      border: 1px solid rgba(216, 154, 91, 0.45);
-      background: rgba(216, 154, 91, 0.20);
-      color: var(--text-primary);
-      font-family: inherit;
-      font-size: 0.78rem;
+    .modal-btn {
+      padding: 6px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      font-size: 0.88rem;
       cursor: pointer;
     }
-    .btn-primary:hover { background: rgba(216, 154, 91, 0.32); }
+    .modal-btn.primary {
+      background: rgba(245, 190, 124, 0.28);
+      border-color: rgba(245, 190, 124, 0.56);
+    }
 
     @media (max-width: 1080px) {
       html, body { overflow: auto; height: auto; }
-      .shell { grid-template-columns: 1fr; height: auto; }
-      .clock-panel { grid-template-columns: 1fr; align-items: start; }
-      .clock-telemetry { justify-content: flex-start; }
-      .tele-item { align-items: flex-start; }
-      .widgets-grid { grid-template-columns: 1fr; }
-      .sidebar { height: 540px; border-left: none; border-top: 1px solid var(--hairline); }
+      .desktop-shell { grid-template-columns: 1fr; height: auto; }
+      .left-widgets-stack { width: 100%; }
+      .aqi-split { grid-template-columns: 1fr; gap: 10px; }
+      .aqi-col:first-child { padding-right: 0; border-right: none; border-bottom: 1px solid var(--lg-border-soft); padding-bottom: 8px; }
+      .aqi-col:last-child { padding-left: 0; }
+      .live-sidebar { height: 540px; border-left: none; border-top: 1px solid rgba(255, 255, 255, 0.2); }
     }
   </style>
 </head>
@@ -943,191 +1023,168 @@
   <div class="bg-stage"></div>
   <div class="bg-custom-image" id="bgCustomLayer"></div>
   <div class="bg-vignette"></div>
-  <div class="grain-layer"></div>
   <canvas id="snow-canvas"></canvas>
 
-  <button class="zen-restore-btn" id="zenRestoreBtn" type="button">แสดงแถบเมนู (H)</button>
-
-  <main class="shell">
-    <!-- ฝั่งซ้าย: แดชบอร์ดเวลาและสภาพอากาศ -->
-    <section class="stage">
-      <header class="panel topbar">
-        <div class="brand-group">
-          <span class="live-indicator" id="sseIndicator">
-            <span class="live-dot"></span>
-            <span id="sseLabel">LIVE</span>
-          </span>
-          <span class="brand-sep"></span>
-          <span class="brand-name">Horizontal Cafe</span>
-          <span class="brand-season">Winter Feast</span>
+  <main class="desktop-shell">
+    <!-- พื้นที่หลักฝั่งซ้ายแบบ Wallpaper Desktop (ไม่มี Navbar) -->
+    <section class="wallpaper-stage">
+      <!-- นาฬิกาใหญ่กลางจอ (ไม่มีพื้นหลังการ์ด) + ห้อยอุณหภูมิประเทศไทย -->
+      <header class="clock-hero">
+        <div class="clock-time" id="clockDigits">--:--<span class="clock-sec">:00</span></div>
+        <div class="clock-date" id="clockDate">กำลังโหลดเวลาประเทศไทย...</div>
+        <div class="temp-pendant-wrap">
+          <div class="temp-pendant-stem"></div>
+          <div class="temp-pendant">
+            <svg viewBox="0 0 24 24"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>
+            <span>ประเทศไทย</span>
+            <span class="temp-pendant-val" id="clockHangTemp">--°C</span>
+            <span class="temp-pendant-sep"></span>
+            <span class="temp-pendant-sub" id="clockHangAqi">AQI --</span>
+          </div>
         </div>
-
-        <nav class="top-actions">
-          <button class="btn-ghost" id="snowToggleBtn" type="button">
-            <svg viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93 4.93 19.07"/></svg>
-            <span id="snowBtnText">หิมะ: กลาง</span>
-          </button>
-          <button class="btn-ghost" id="bgConfigBtn" type="button">
-            <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 16-5-5-6 6-2-2-5 5"/></svg>
-            <span>พื้นหลัง</span>
-          </button>
-          <button class="btn-ghost" id="zenToggleBtn" type="button" title="ซ่อนแถบเมนูด้านบน (กด H)">
-            <svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
-            <span>โหมดสตรีม</span>
-          </button>
-          <a class="btn-ghost" href="/">บอร์ดใบเสร็จ</a>
-          <a class="btn-ghost" href="/menu">สมุดเมนู</a>
-        </nav>
       </header>
 
-      <!-- นาฬิกาเวลาประเทศไทยขนาดใหญ่ + สถิติรอบสด -->
-      <section class="panel clock-panel">
-        <div>
-          <div class="clock-meta-label">Bangkok, Thailand &middot; UTC+07:00</div>
-          <div class="clock-time" id="clockDigits">--:--<span class="clock-sec">:00</span></div>
-          <div class="clock-date" id="clockDate">กำลังซิงก์เวลาประเทศไทย...</div>
+      <!-- โซนล่าง: การ์ดฝั่งซ้าย (วงสีแดง + วงสีเขียว + แถบห้องเสียง) และปุ่มปรับแต่งจิ๋วมุมขวาล่าง -->
+      <section class="bottom-dock">
+        <div class="left-widgets-stack">
+          <!-- วงสีแดง: อุณหภูมิประเทศไทย -->
+          <article class="liquid-glass temp-card">
+            <div class="card-head">
+              <div class="card-title">
+                <svg viewBox="0 0 24 24"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>
+                <span>อุณหภูมิประเทศไทย</span>
+              </div>
+              <span class="card-meta" id="weatherUpdated">กำลังอัปเดต...</span>
+            </div>
+
+            <div class="glass-search">
+              <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input
+                type="text"
+                class="glass-input"
+                id="tempProvinceInput"
+                list="thProvinceList"
+                placeholder="ค้นหาจังหวัดเพื่อดูอุณหภูมิแยก (77 จังหวัด)"
+                autocomplete="off"
+              />
+              <button class="glass-clear-btn" id="clearTempProvince" type="button">ล้าง</button>
+            </div>
+
+            <div class="pinned-box hidden" id="selectedTempCard">
+              <div>
+                <div class="pinned-title" id="spTempName">-</div>
+                <div class="pinned-sub" id="spTempMeta">-</div>
+              </div>
+              <div class="pinned-num" id="spTempVal">--°C</div>
+            </div>
+
+            <div class="temp-main-row">
+              <div>
+                <div class="temp-avg-big" id="thAvgTemp">--°C</div>
+                <div class="temp-avg-cap">ค่าเฉลี่ยรวม 77 จังหวัด</div>
+              </div>
+              <div class="temp-extremes" id="thTempExtremes">
+                <span><span class="cold-lbl">เย็นสุด</span> —</span>
+                <span><span class="hot-lbl">ร้อนสุด</span> —</span>
+              </div>
+            </div>
+
+            <div class="region-grid" id="regionTempGrid"></div>
+          </article>
+
+          <!-- วงสีเขียว: ดัชนีคุณภาพอากาศ (ค้นหาข้างบน + แสดง 2 คอลัมน์พร้อมกัน) -->
+          <article class="liquid-glass aqi-card">
+            <div class="card-head">
+              <div class="card-title">
+                <svg viewBox="0 0 24 24"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/></svg>
+                <span>ดัชนีคุณภาพอากาศ (US AQI)</span>
+              </div>
+              <span class="card-meta" id="thAvgAqiLabel">เฉลี่ยไทย --</span>
+            </div>
+
+            <div class="glass-search">
+              <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input
+                type="text"
+                class="glass-input"
+                id="aqiProvinceInput"
+                list="thProvinceList"
+                placeholder="ค้นหาจังหวัดเพื่อดูอันดับ AQI แยก (77 จังหวัด)"
+                autocomplete="off"
+              />
+              <button class="glass-clear-btn" id="clearAqiProvince" type="button">ล้าง</button>
+            </div>
+
+            <div class="pinned-box hidden" id="selectedAqiCard">
+              <div>
+                <div class="pinned-title" id="spAqiName">-</div>
+                <div class="pinned-sub" id="spAqiMeta">-</div>
+              </div>
+              <div class="pinned-num" id="spAqiVal">--</div>
+            </div>
+
+            <div class="aqi-split">
+              <div class="aqi-col">
+                <div class="aqi-col-head high">
+                  <span>ค่าฝุ่นสูงสุดในไทย</span>
+                  <span class="card-meta">AQI</span>
+                </div>
+                <div id="aqiHighList"><span class="card-meta">กำลังโหลด...</span></div>
+              </div>
+              <div class="aqi-col">
+                <div class="aqi-col-head clean">
+                  <span>อากาศดีที่สุดในไทย</span>
+                  <span class="card-meta">AQI</span>
+                </div>
+                <div id="aqiCleanList"><span class="card-meta">กำลังโหลด...</span></div>
+              </div>
+            </div>
+          </article>
+
+          <!-- แถบห้องเสียงคาเฟ่ด้านล่าง -->
+          <footer class="liquid-glass voice-strip">
+            <div class="voice-left">
+              <span class="voice-tag">
+                <svg viewBox="0 0 24 24"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+                <span>ห้องเสียงคาเฟ่</span>
+              </span>
+              <div class="voice-members" id="voiceAvatars">
+                <span class="card-meta">ยังไม่มีสมาชิกในห้องเสียง</span>
+              </div>
+            </div>
+            <div class="voice-stats" id="sessionMiniStats">0 แก้ว · 0 เหรียญ</div>
+          </footer>
         </div>
 
-        <div class="clock-telemetry">
-          <div class="tele-item">
-            <span class="tele-label">ในห้องเสียง</span>
-            <span class="tele-value" id="teleVoiceCount">0</span>
-          </div>
-          <div class="tele-divider"></div>
-          <div class="tele-item">
-            <span class="tele-label">ออเดอร์รอบนี้</span>
-            <span class="tele-value" id="teleOrders">0</span>
-          </div>
-          <div class="tele-divider"></div>
-          <div class="tele-item">
-            <span class="tele-label">ยอดขาย (เหรียญ)</span>
-            <span class="tele-value warm" id="teleRevenue">0</span>
-          </div>
+        <!-- ปุ่มปรับแต่งจิ๋วแบบโปร่งแสงมุมขวาล่าง (ไม่มี Navbar) -->
+        <div class="corner-tools">
+          <button class="mini-orb-btn" id="snowToggleBtn" type="button" title="สลับระดับหิมะตก (กลาง / หนัก / เบา / ปิด)">
+            <svg viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93 4.93 19.07"/></svg>
+          </button>
+          <button class="mini-orb-btn" id="bgConfigBtn" type="button" title="ตั้งค่าภาพพื้นหลัง">
+            <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 16-5-5-6 6-2-2-5 5"/></svg>
+          </button>
         </div>
       </section>
-
-      <!-- 2 Widgets หลัก: อุณหภูมิประเทศไทย และ อันดับคุณภาพอากาศ -->
-      <section class="widgets-grid">
-        <!-- อุณหภูมิประเทศไทย -->
-        <article class="panel widget">
-          <div class="widget-head">
-            <h2 class="widget-title">
-              <svg viewBox="0 0 24 24"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>
-              อุณหภูมิประเทศไทย
-            </h2>
-            <span class="widget-caption" id="weatherUpdated">--:--</span>
-          </div>
-
-          <div class="search-field">
-            <svg class="search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-            <input
-              type="text"
-              class="search-input"
-              id="tempProvinceInput"
-              list="thProvinceList"
-              placeholder="ค้นหาจังหวัดเพื่อแสดงอุณหภูมิแยก (77 จังหวัด)"
-              autocomplete="off"
-            />
-            <button class="search-clear" id="clearTempProvince" type="button">ล้าง</button>
-          </div>
-
-          <div class="pinned-province hidden" id="selectedTempCard">
-            <div>
-              <div class="pinned-name" id="spTempName">-</div>
-              <div class="pinned-sub" id="spTempMeta">-</div>
-            </div>
-            <div class="pinned-metric" id="spTempVal">--°C</div>
-          </div>
-
-          <div class="temp-overview">
-            <div>
-              <div class="temp-avg-num" id="thAvgTemp">--°C</div>
-              <div class="temp-avg-sub">ค่าเฉลี่ยรวม 77 จังหวัด</div>
-            </div>
-            <div class="temp-extremes" id="thTempExtremes">
-              <span>เย็นสุด —</span>
-              <span>ร้อนสุด —</span>
-            </div>
-          </div>
-
-          <div class="region-grid" id="regionTempGrid"></div>
-        </article>
-
-        <!-- คุณภาพอากาศและอันดับประเทศไทย -->
-        <article class="panel widget">
-          <div class="widget-head">
-            <h2 class="widget-title">
-              <svg viewBox="0 0 24 24"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/></svg>
-              ดัชนีคุณภาพอากาศ (US AQI)
-            </h2>
-            <span class="widget-caption" id="thAvgAqiLabel">เฉลี่ยไทย --</span>
-          </div>
-
-          <div class="search-field">
-            <svg class="search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-            <input
-              type="text"
-              class="search-input"
-              id="aqiProvinceInput"
-              list="thProvinceList"
-              placeholder="ค้นหาจังหวัดเพื่อดูอันดับ AQI แยก (77 จังหวัด)"
-              autocomplete="off"
-            />
-            <button class="search-clear" id="clearAqiProvince" type="button">ล้าง</button>
-          </div>
-
-          <div class="pinned-province hidden" id="selectedAqiCard">
-            <div>
-              <div class="pinned-name" id="spAqiName">-</div>
-              <div class="pinned-sub" id="spAqiMeta">-</div>
-            </div>
-            <div class="pinned-metric" id="spAqiVal">--</div>
-          </div>
-
-          <div class="underline-tabs">
-            <button class="u-tab active" data-mode="high" type="button">ค่าฝุ่นสูงสุดในไทย</button>
-            <button class="u-tab" data-mode="clean" type="button">อากาศดีที่สุดในไทย</button>
-          </div>
-
-          <div class="aqi-list" id="aqiRankList">
-            <span class="widget-caption">กำลังโหลดข้อมูลคุณภาพอากาศ...</span>
-          </div>
-        </article>
-      </section>
-
-      <!-- แถบสมาชิกที่อยู่ในห้องเสียงคาเฟ่ -->
-      <footer class="panel voice-bar">
-        <div class="voice-label">
-          <svg viewBox="0 0 24 24"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
-          <span id="voiceBarTitle">ห้องเสียงคาเฟ่</span>
-        </div>
-        <div class="voice-list" id="voiceAvatars">
-          <span class="voice-empty">ยังไม่มีสมาชิกอยู่ในห้องเสียงคาเฟ่ในขณะนี้</span>
-        </div>
-      </footer>
     </section>
 
-    <!-- แถบขวาสุดเต็มความสูง: Live Chat & แจ้งเตือนเข้า-ออก -->
-    <aside class="sidebar">
-      <div class="sidebar-head">
-        <div class="sidebar-title-row">
-          <h2 class="sidebar-title">Live Feed</h2>
-          <span class="sidebar-channel" id="cafeChannelPill">#995629374722297946</span>
+    <!-- แถบขวาสุด: Live Feed แสดงทั้งหมดเสมอ ไม่มีฟิลเตอร์ -->
+    <aside class="live-sidebar">
+      <div class="feed-head">
+        <div class="feed-head-left">
+          <span class="live-pulse" id="sseDot"></span>
+          <span class="feed-title">Live Feed</span>
         </div>
-        <div class="underline-tabs">
-          <button class="u-tab active" data-filter="all" type="button">ทั้งหมด</button>
-          <button class="u-tab" data-filter="chat" type="button">แชท &amp; AI</button>
-          <button class="u-tab" data-filter="activity" type="button">เข้า-ออกร้าน</button>
-        </div>
+        <span class="feed-channel" id="cafeChannelPill">ห้องคาเฟ่</span>
       </div>
 
-      <div class="feed-scroll" id="chatStream">
+      <div class="feed-stream" id="chatStream">
         <div class="feed-empty">กำลังเชื่อมต่อฟีดห้องคาเฟ่...</div>
       </div>
 
-      <div class="sidebar-foot">
-        <span>CH 995629374722297946</span>
-        <span id="feedRetentionText">ย้อนหลัง 50 รายการ / 3 ชม.</span>
+      <div class="feed-foot">
+        <span>ห้อง 995629374722297946</span>
+        <span id="feedRetentionText">ย้อนหลังสูงสุด 50 รายการ</span>
       </div>
     </aside>
   </main>
@@ -1136,34 +1193,34 @@
 
   <!-- โมดอลตั้งค่ารูปพื้นหลัง -->
   <div class="modal-backdrop" id="bgModalBackdrop">
-    <div class="modal-card">
+    <div class="liquid-glass modal-card">
       <h3>ตั้งค่าภาพพื้นหลัง</h3>
       <p>
-        วาง URL รูปภาพหรือ GIF ที่ต้องการ หรือนำไฟล์ชื่อ <code>winter-bg.jpg</code> ไปวางในโฟลเดอร์ <code>src/public/assets/</code> เอฟเฟกต์หิมะตกจะยังแสดงซ้อนด้านหน้าตามปกติ
+        วางลิงก์รูปภาพหรือ GIF ฤดูหนาวที่ต้องการ หรือนำไฟล์ชื่อ <code>winter-bg.jpg</code> ไปวางในโฟลเดอร์ <code>src/public/assets/</code>
       </p>
       <input
         type="url"
-        class="search-input"
+        class="glass-input"
         style="padding-left:12px;padding-right:12px;"
         id="customBgUrlInput"
-        placeholder="https://example.com/winter-scene.jpg"
+        placeholder="https://example.com/winter-wallpaper.jpg"
       />
       <div class="range-row">
         <span>ความสว่างภาพ</span>
-        <input type="range" id="bgOpacitySlider" min="15" max="90" value="48" />
-        <span id="bgOpacityVal" style="font-family:'IBM Plex Mono',monospace;min-width:34px;text-align:right;">48%</span>
+        <input type="range" id="bgOpacitySlider" min="20" max="95" value="62" />
+        <span id="bgOpacityVal" style="min-width:36px;text-align:right;">62%</span>
       </div>
       <div class="modal-actions">
-        <button class="btn-ghost" id="resetBgBtn" type="button">รีเซ็ต</button>
-        <button class="btn-ghost" id="closeBgBtn" type="button">ยกเลิก</button>
-        <button class="btn-primary" id="saveBgBtn" type="button">บันทึก</button>
+        <button class="modal-btn" id="resetBgBtn" type="button">รีเซ็ต</button>
+        <button class="modal-btn" id="closeBgBtn" type="button">ปิด</button>
+        <button class="modal-btn primary" id="saveBgBtn" type="button">บันทึก</button>
       </div>
     </div>
   </div>
 
   <script>
     // =========================================================================
-    // 1. นาฬิกาเวลาประเทศไทย (วัน วันที่ เดือน ปี ค.ศ.)
+    // 1. นาฬิกาเวลาประเทศไทย (ตัวอย่าง: วันศุกร์ที่ 25 ธันวาคม 2026)
     // =========================================================================
     const TH_DAYS = ['วันอาทิตย์', 'วันจันทร์', 'วันอังคาร', 'วันพุธ', 'วันพฤหัสบดี', 'วันศุกร์', 'วันเสาร์'];
     const TH_MONTHS = [
@@ -1191,21 +1248,21 @@
       document.getElementById('clockDigits').innerHTML =
         `${map.hour}:${map.minute}<span class="clock-sec">:${map.second}</span>`;
       document.getElementById('clockDate').textContent =
-        `${TH_DAYS[wkIdx]}ที่ ${Number(map.day)} ${TH_MONTHS[Number(map.month) - 1] || ''} ค.ศ. ${Number(map.year)}`;
+        `${TH_DAYS[wkIdx]}ที่ ${Number(map.day)} ${TH_MONTHS[Number(map.month) - 1] || ''} ${Number(map.year)}`;
     }
     updateClock();
     setInterval(updateClock, 1000);
 
     // =========================================================================
-    // 2. หิมะตกแบบ 3 ระยะความลึก + โหมดสตรีม + พื้นหลัง
+    // 2. หิมะตกแบบละมุน 3 ระยะความลึก + ตั้งค่าพื้นหลัง
     // =========================================================================
     const canvas = document.getElementById('snow-canvas');
     const ctx = canvas.getContext('2d');
     const SNOW_MODES = [
-      { label: 'หิมะ: กลาง', count: 85, speed: 0.9 },
-      { label: 'หิมะ: หนัก', count: 160, speed: 1.35 },
-      { label: 'หิมะ: เบา', count: 38, speed: 0.65 },
-      { label: 'หิมะ: ปิด', count: 0, speed: 0 }
+      { count: 95, speed: 0.9 },
+      { count: 175, speed: 1.35 },
+      { count: 42, speed: 0.65 },
+      { count: 0, speed: 0 }
     ];
     let snowIdx = 0;
     let flakes = [];
@@ -1213,16 +1270,16 @@
     function buildFlakes() {
       const cfg = SNOW_MODES[snowIdx];
       flakes = Array.from({ length: cfg.count }, () => {
-        const depth = Math.random(); // 0 = ไกล, 1 = ใกล้
+        const depth = Math.random();
         return {
           x: Math.random() * canvas.width,
           y: Math.random() * canvas.height,
-          r: 0.7 + depth * 2.1,
-          vy: (0.28 + depth * 0.72) * cfg.speed,
-          vx: -0.18 + Math.random() * 0.42,
+          r: 0.8 + depth * 2.4,
+          vy: (0.28 + depth * 0.78) * cfg.speed,
+          vx: -0.2 + Math.random() * 0.48,
           phase: Math.random() * Math.PI * 2,
-          amp: 0.12 + depth * 0.32,
-          alpha: 0.16 + depth * 0.46
+          amp: 0.14 + depth * 0.36,
+          alpha: 0.22 + depth * 0.52
         };
       });
     }
@@ -1235,24 +1292,22 @@
 
     function drawSnow() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      if (flakes.length > 0) {
-        for (const f of flakes) {
-          f.phase += 0.009;
-          f.y += f.vy;
-          f.x += f.vx + Math.sin(f.phase) * f.amp;
+      for (const f of flakes) {
+        f.phase += 0.01;
+        f.y += f.vy;
+        f.x += f.vx + Math.sin(f.phase) * f.amp;
 
-          if (f.y > canvas.height + 6) {
-            f.y = -6;
-            f.x = Math.random() * canvas.width;
-          }
-          if (f.x > canvas.width + 6) f.x = -6;
-          if (f.x < -6) f.x = canvas.width + 6;
-
-          ctx.beginPath();
-          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(246, 242, 236, ${f.alpha})`;
-          ctx.fill();
+        if (f.y > canvas.height + 6) {
+          f.y = -6;
+          f.x = Math.random() * canvas.width;
         }
+        if (f.x > canvas.width + 6) f.x = -6;
+        if (f.x < -6) f.x = canvas.width + 6;
+
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 252, 248, ${f.alpha})`;
+        ctx.fill();
       }
       requestAnimationFrame(drawSnow);
     }
@@ -1263,22 +1318,9 @@
 
     document.getElementById('snowToggleBtn').addEventListener('click', () => {
       snowIdx = (snowIdx + 1) % SNOW_MODES.length;
-      document.getElementById('snowBtnText').textContent = SNOW_MODES[snowIdx].label;
       buildFlakes();
     });
 
-    // โหมดสตรีม (ซ่อนแถบเมนูด้านบน)
-    function toggleZenMode() {
-      document.body.classList.toggle('zen-mode');
-    }
-    document.getElementById('zenToggleBtn').addEventListener('click', toggleZenMode);
-    document.getElementById('zenRestoreBtn').addEventListener('click', toggleZenMode);
-    document.addEventListener('keydown', (e) => {
-      if (e.target && ['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
-      if (e.key === 'h' || e.key === 'H') toggleZenMode();
-    });
-
-    // ตั้งค่าภาพพื้นหลังและความสว่าง
     const bgLayer = document.getElementById('bgCustomLayer');
     const bgModal = document.getElementById('bgModalBackdrop');
     const bgInput = document.getElementById('customBgUrlInput');
@@ -1286,7 +1328,7 @@
     const bgOpVal = document.getElementById('bgOpacityVal');
 
     const savedBg = localStorage.getItem('liveboard_custom_bg') || '';
-    const savedOp = localStorage.getItem('liveboard_bg_opacity') || '48';
+    const savedOp = localStorage.getItem('liveboard_bg_opacity') || '62';
     if (savedBg) {
       bgLayer.style.backgroundImage = `url("${savedBg.replace(/"/g, '%22')}")`;
       bgInput.value = savedBg;
@@ -1321,17 +1363,16 @@
       localStorage.removeItem('liveboard_bg_opacity');
       bgInput.value = '';
       bgLayer.style.backgroundImage = '';
-      bgSlider.value = '48';
-      bgOpVal.textContent = '48%';
-      document.documentElement.style.setProperty('--bg-image-opacity', '0.48');
+      bgSlider.value = '62';
+      bgOpVal.textContent = '62%';
+      document.documentElement.style.setProperty('--bg-image-opacity', '0.62');
       bgModal.classList.remove('open');
     });
 
     // =========================================================================
-    // 3. อุณหภูมิและคุณภาพอากาศประเทศไทย (77 จังหวัด + ค้นหาแยก)
+    // 3. อุณหภูมิประเทศไทย (วงสีแดง) + คุณภาพอากาศ 2 คอลัมน์พร้อมกัน (วงสีเขียว)
     // =========================================================================
     let envData = null;
-    let aqiMode = 'high';
     let selectedTempProv = localStorage.getItem('liveboard_temp_prov') || '';
     let selectedAqiProv = localStorage.getItem('liveboard_aqi_prov') || '';
 
@@ -1340,14 +1381,13 @@
     if (selectedTempProv) tempInput.value = selectedTempProv;
     if (selectedAqiProv) aqiInput.value = selectedAqiProv;
 
-    // โทนสี AQI แบบนุ่มตา (ไม่สะท้อนแสง)
-    function mutedAqiColor(aqi) {
+    function aqiColor(aqi) {
       const v = Number(aqi || 0);
-      if (v <= 50) return '#7CB89E';
-      if (v <= 100) return '#D8B464';
-      if (v <= 150) return '#D98A56';
-      if (v <= 200) return '#C96868';
-      return '#A978B4';
+      if (v <= 50) return '#8FE3C0';
+      if (v <= 100) return '#F5D076';
+      if (v <= 150) return '#F5A06A';
+      if (v <= 200) return '#F27D7D';
+      return '#CFA0F5';
     }
 
     function escapeHtml(str) {
@@ -1380,7 +1420,7 @@
       card.classList.remove('hidden');
       document.getElementById('spTempName').textContent = `${p.th} · ภาค${p.region}`;
       document.getElementById('spTempMeta').textContent =
-        `${p.weatherLabel} · รู้สึกเหมือน ${p.feelsLike ?? p.temp}°C · ความชื้น ${p.humidity ?? '--'}% · ลม ${p.windSpeed ?? '--'} กม./ชม.`;
+        `${p.weatherLabel} · รู้สึกเหมือน ${p.feelsLike ?? p.temp}°C · ความชื้น ${p.humidity ?? '--'}%`;
       document.getElementById('spTempVal').textContent = p.temp !== null ? `${p.temp}°C` : '--°C';
     }
 
@@ -1393,38 +1433,42 @@
       }
       card.classList.remove('hidden');
       document.getElementById('spAqiName').textContent =
-        `${p.th} · อันดับที่ ${p.aqiRankHigh} จาก ${envData.totalProvinces} จังหวัด`;
+        `${p.th} · อันดับที่ ${p.aqiRankHigh}/${envData.totalProvinces} ของไทย`;
       document.getElementById('spAqiMeta').textContent =
         `ระดับ${p.aqiInfo.level} · PM2.5 ${p.pm25} µg/m³ · PM10 ${p.pm10} µg/m³`;
       const valEl = document.getElementById('spAqiVal');
-      valEl.textContent = String(p.usAqi);
-      valEl.style.color = mutedAqiColor(p.usAqi);
+      valEl.textContent = `AQI ${p.usAqi}`;
+      valEl.style.color = aqiColor(p.usAqi);
     }
 
-    function renderAqiRanking() {
-      const listEl = document.getElementById('aqiRankList');
-      if (!envData) return;
-      const items = (aqiMode === 'high' ? envData.topHighAqi : envData.topCleanAqi).slice(0, 6);
-
-      listEl.innerHTML = items
+    function buildAqiListHtml(items, useHighRank) {
+      return items
+        .slice(0, 5)
         .map((p, idx) => {
-          const rankNo = String(aqiMode === 'high' ? p.aqiRankHigh : idx + 1).padStart(2, '0');
-          const dotColor = mutedAqiColor(p.usAqi);
+          const rankNo = useHighRank ? p.aqiRankHigh : idx + 1;
+          const color = aqiColor(p.usAqi);
           return `
             <div class="aqi-row" data-prov="${escapeHtml(p.th)}">
-              <span class="aqi-rank">${rankNo}</span>
-              <span class="aqi-name">${escapeHtml(p.th)}<span class="aqi-region">${escapeHtml(p.region)}</span></span>
-              <span class="aqi-pm">PM2.5 ${p.pm25}</span>
-              <span class="aqi-score">
-                <span class="aqi-dot" style="background:${dotColor};"></span>
+              <span class="aqi-rank">${rankNo}.</span>
+              <span class="aqi-prov">${escapeHtml(p.th)}</span>
+              <span class="aqi-val-wrap">
+                <span class="aqi-dot" style="background:${color};"></span>
                 <span>${p.usAqi}</span>
               </span>
             </div>
           `;
         })
         .join('');
+    }
 
-      listEl.querySelectorAll('.aqi-row').forEach((row) => {
+    function renderAqiBothColumns() {
+      if (!envData) return;
+      const highEl = document.getElementById('aqiHighList');
+      const cleanEl = document.getElementById('aqiCleanList');
+      highEl.innerHTML = buildAqiListHtml(envData.topHighAqi || [], true);
+      cleanEl.innerHTML = buildAqiListHtml(envData.topCleanAqi || [], false);
+
+      document.querySelectorAll('.aqi-row[data-prov]').forEach((row) => {
         row.addEventListener('click', () => {
           selectedAqiProv = row.dataset.prov;
           aqiInput.value = selectedAqiProv;
@@ -1449,15 +1493,18 @@
         }
 
         const ov = data.thailandOverview;
+        document.getElementById('clockHangTemp').textContent = `${ov.avgTemp}°C`;
+        document.getElementById('clockHangAqi').textContent = `AQI ${ov.avgAqi} (${ov.avgAqiInfo?.level || '-'})`;
+
         document.getElementById('thAvgTemp').textContent = `${ov.avgTemp}°C`;
         document.getElementById('weatherUpdated').textContent =
-          `อัปเดต ${new Date(data.updatedAt).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })}`;
+          `อัปเดต ${new Date(data.updatedAt).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })} น.`;
 
         const coldHtml = ov.coldest
-          ? `<span><span class="ext-cold">เย็นสุด</span> ${escapeHtml(ov.coldest.th)} <strong>${ov.coldest.temp}°C</strong></span>`
+          ? `<span><span class="cold-lbl">เย็นสุด</span> ${escapeHtml(ov.coldest.th)} ${ov.coldest.temp}°C</span>`
           : '';
         const hotHtml = ov.hottest
-          ? `<span><span class="ext-hot">ร้อนสุด</span> ${escapeHtml(ov.hottest.th)} <strong>${ov.hottest.temp}°C</strong></span>`
+          ? `<span><span class="hot-lbl">ร้อนสุด</span> ${escapeHtml(ov.hottest.th)} ${ov.hottest.temp}°C</span>`
           : '';
         document.getElementById('thTempExtremes').innerHTML = coldHtml + hotHtml;
 
@@ -1465,7 +1512,7 @@
           .map(
             (r) => `
               <div class="region-item">
-                <span class="region-name">ภาค${escapeHtml(r.region)}</span>
+                <span>ภาค${escapeHtml(r.region)}</span>
                 <span class="region-val">${r.avgTemp ?? '--'}°</span>
               </div>
             `
@@ -1477,7 +1524,7 @@
 
         renderSelectedTemp();
         renderSelectedAqi();
-        renderAqiRanking();
+        renderAqiBothColumns();
       } catch (err) {
         console.warn('Environment fetch error:', err);
       }
@@ -1507,24 +1554,14 @@
       renderSelectedAqi();
     });
 
-    document.querySelectorAll('.u-tab[data-mode]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.u-tab[data-mode]').forEach((b) => b.classList.remove('active'));
-        btn.classList.add('active');
-        aqiMode = btn.dataset.mode;
-        renderAqiRanking();
-      });
-    });
-
     loadEnvironment();
     setInterval(loadEnvironment, 10 * 60 * 1000);
 
     // =========================================================================
-    // 4. แถบขวาสุด: Live Chat & แจ้งเตือนเข้า-ออกห้องคาเฟ่ (SSE Real-Time)
+    // 4. Live Feed แสดงทั้งหมดเสมอ: แชทเป็นกล่องความคิด / แจ้งเตือนเป็นกล่องข้อความ
     // =========================================================================
     const MAX_CLIENT_EVENTS = 50;
     let feedEvents = [];
-    let currentFilter = 'all';
 
     function formatDiscordContent(rawText) {
       let safe = escapeHtml(rawText || '');
@@ -1536,40 +1573,32 @@
       return safe;
     }
 
-    function renderFeedRow(ev) {
+    function renderFeedItem(ev) {
       const avatar = escapeHtml(ev.avatarUrl || 'https://cdn.discordapp.com/embed/avatars/0.png');
       const name = escapeHtml(ev.userName || 'สมาชิกคาเฟ่');
       const time = escapeHtml(ev.timeText || '--:--:--');
 
-      if (ev.type === 'leave') {
-        return `
-          <div class="feed-row is-leave">
-            <span class="leave-text"><strong>${name}</strong> — ${escapeHtml(ev.content || 'ออกจากคาเฟ่แล้ว')}</span>
-            <span class="feed-ts">${time}</span>
-          </div>
-        `;
-      }
-
+      // แจ้งเตือนเข้า-ออกร้าน -> กล่องข้อความแจ้งเตือน (Notice Box)
       if (ev.type === 'join_order') {
         const m = ev.meta || {};
         const drink = `${m.drinkName || 'เมนูซิกเนเจอร์'}${m.sweetness ? ' ' + m.sweetness : ''}${m.toppingName ? ' + ' + m.toppingName : ''}`;
         const dessertLine = m.dessertName ? `<div>ของทานเล่น: ${escapeHtml(m.dessertName)}</div>` : '';
         const priceLine = m.totalPrice
-          ? `<div class="order-price">${Number(m.totalPrice).toLocaleString('en-US')} เหรียญทอง</div>`
+          ? `<div class="notice-price">ราคา ${Number(m.totalPrice).toLocaleString('en-US')} เหรียญทอง</div>`
           : '';
 
         return `
-          <div class="feed-row is-join_order">
-            <div class="feed-meta">
-              <div class="feed-author">
-                <img class="feed-avatar" src="${avatar}" alt="" />
-                <span class="feed-name">${name}</span>
-                <span class="micro-tag tag-join">CHECK-IN</span>
+          <div class="notice-box is-join">
+            <div class="notice-head">
+              <div class="notice-user">
+                <img class="notice-avatar" src="${avatar}" alt="" />
+                <span class="notice-label">${name}</span>
+                <span class="notice-badge join">เข้าคาเฟ่</span>
               </div>
               <span class="feed-ts">${time}</span>
             </div>
-            <div class="order-meta">
-              <div>สั่ง <strong>${escapeHtml(drink)}</strong></div>
+            <div class="notice-body">
+              <div>สั่ง ${escapeHtml(drink)}</div>
               ${dessertLine}
               ${priceLine}
             </div>
@@ -1577,67 +1606,87 @@
         `;
       }
 
+      if (ev.type === 'leave') {
+        return `
+          <div class="notice-box is-leave">
+            <div class="notice-head">
+              <div class="notice-user">
+                <img class="notice-avatar" src="${avatar}" alt="" />
+                <span class="notice-label">${name}</span>
+                <span class="notice-badge leave">ออกจากร้าน</span>
+              </div>
+              <span class="feed-ts">${time}</span>
+            </div>
+            <div class="notice-body">${escapeHtml(ev.content || 'ออกจากคาเฟ่แล้ว')}</div>
+          </div>
+        `;
+      }
+
+      // แชทคุย & คำตอบ AI อเลสเทีย -> กล่องความคิด (Thought Bubble)
       const isAi = ev.type === 'ai';
-      const aiTag = isAi ? '<span class="micro-tag tag-ai">ALESTIA</span>' : '';
-      const replyHint = isAi && ev.replyToName
-        ? `<div class="feed-reply-hint">ตอบกลับ ${escapeHtml(ev.replyToName)}</div>`
-        : '';
+      const nameColor = isAi
+        ? '#FFD3DF'
+        : /^#[0-9a-f]{3,6}$/i.test(ev.roleColor || '')
+          ? ev.roleColor
+          : '#FFF3E4';
+
+      const aiTag = isAi ? '<span class="ai-pill">อเลสเทีย</span>' : '';
+      const replyLine =
+        isAi && ev.replyToName
+          ? `<div class="thought-reply">ตอบกลับ ${escapeHtml(ev.replyToName)}</div>`
+          : '';
 
       const imgs = Array.isArray(ev.meta?.attachments)
         ? ev.meta.attachments.map((a) => `<img class="feed-img" src="${escapeHtml(a.url)}" alt="" />`).join('')
         : '';
 
       return `
-        <div class="feed-row ${isAi ? 'is-ai' : 'is-chat'}">
-          <div class="feed-meta">
-            <div class="feed-author">
-              <img class="feed-avatar" src="${avatar}" alt="" />
-              <span class="feed-name" style="color:${isAi ? 'var(--amber)' : 'var(--text-primary)'};">${name}</span>
-              ${aiTag}
-            </div>
-            <span class="feed-ts">${time}</span>
+        <div class="thought-row ${isAi ? 'is-ai' : 'is-chat'}">
+          <div class="thought-avatar-col">
+            <img class="thought-avatar" src="${avatar}" alt="" />
           </div>
-          ${replyHint}
-          <div class="feed-text">${formatDiscordContent(ev.content)}</div>
-          ${imgs}
+          <div class="thought-bubble-wrap">
+            <div class="thought-bubble">
+              <div class="thought-meta">
+                <span class="thought-name" style="color:${nameColor};">${name}${aiTag}</span>
+                <span class="feed-ts">${time}</span>
+              </div>
+              ${replyLine}
+              <div class="thought-text">${formatDiscordContent(ev.content)}</div>
+              ${imgs}
+            </div>
+          </div>
         </div>
       `;
     }
 
     function renderFeed(scrollBottom = true) {
       const container = document.getElementById('chatStream');
-      const filtered = feedEvents.filter((ev) => {
-        if (currentFilter === 'chat') return ev.type === 'chat' || ev.type === 'ai';
-        if (currentFilter === 'activity') return ev.type === 'join_order' || ev.type === 'leave';
-        return true;
-      });
-
-      if (filtered.length === 0) {
+      if (feedEvents.length === 0) {
         container.innerHTML =
-          '<div class="feed-empty">ยังไม่มีความเคลื่อนไหวในห้องคาเฟ่ช่วงนี้<br />แชท การเข้า-ออกร้าน และคำตอบอเลสเทียจะแสดงที่นี่แบบเรียลไทม์</div>';
+          '<div class="feed-empty">ยังไม่มีความเคลื่อนไหวในห้องคาเฟ่ช่วงนี้<br />แชท การเข้า-ออกร้าน และคำตอบอเลสเทียจะแสดงที่นี่ทันที</div>';
         return;
       }
-
-      container.innerHTML = filtered.map(renderFeedRow).join('');
+      container.innerHTML = feedEvents.map(renderFeedItem).join('');
       if (scrollBottom) container.scrollTop = container.scrollHeight;
     }
 
     function renderCafeSnapshot(cafeLive) {
       if (!cafeLive) return;
-      document.getElementById('cafeChannelPill').textContent = cafeLive.channelName || '#995629374722297946';
-      document.getElementById('teleVoiceCount').textContent = String(cafeLive.voiceCount || 0);
-      document.getElementById('teleOrders').textContent = Number(cafeLive.activeSession?.orderCount || 0).toLocaleString('en-US');
-      document.getElementById('teleRevenue').textContent = Number(cafeLive.activeSession?.totalRevenue || 0).toLocaleString('en-US');
+      document.getElementById('cafeChannelPill').textContent = cafeLive.channelName || 'ห้องคาเฟ่';
+      const orders = Number(cafeLive.activeSession?.orderCount || 0).toLocaleString('en-US');
+      const rev = Number(cafeLive.activeSession?.totalRevenue || 0).toLocaleString('en-US');
+      document.getElementById('sessionMiniStats').textContent = `${orders} แก้ว · ${rev} เหรียญ`;
 
       const box = document.getElementById('voiceAvatars');
       const members = Array.isArray(cafeLive.voiceMembers) ? cafeLive.voiceMembers : [];
       if (members.length === 0) {
-        box.innerHTML = '<span class="voice-empty">ยังไม่มีสมาชิกอยู่ในห้องเสียงคาเฟ่ในขณะนี้</span>';
+        box.innerHTML = '<span class="card-meta">ยังไม่มีสมาชิกในห้องเสียง</span>';
       } else {
         box.innerHTML = members
           .map(
             (m) => `
-              <span class="voice-member">
+              <span class="voice-chip">
                 <img src="${escapeHtml(m.avatarUrl)}" alt="" />
                 <span>${escapeHtml(m.displayName)}</span>
               </span>
@@ -1656,7 +1705,7 @@
         renderCafeSnapshot(data.cafeLive);
         if (data.retention) {
           document.getElementById('feedRetentionText').textContent =
-            `ย้อนหลัง ${data.retention.maxEvents} รายการ / ${data.retention.maxHours} ชม.`;
+            `ย้อนหลัง ${data.retention.maxEvents} รายการ (${data.retention.maxHours} ชม.)`;
         }
 
         if (Array.isArray(data.events)) {
@@ -1678,25 +1727,11 @@
       }
     }
 
-    document.querySelectorAll('.u-tab[data-filter]').forEach((tab) => {
-      tab.addEventListener('click', () => {
-        document.querySelectorAll('.u-tab[data-filter]').forEach((t) => t.classList.remove('active'));
-        tab.classList.add('active');
-        currentFilter = tab.dataset.filter;
-        renderFeed(true);
-      });
-    });
-
     function connectStream() {
-      const ind = document.getElementById('sseIndicator');
-      const lbl = document.getElementById('sseLabel');
+      const dot = document.getElementById('sseDot');
       const es = new EventSource('/api/liveboard/stream');
 
-      es.addEventListener('connected', () => {
-        ind.classList.remove('offline');
-        lbl.textContent = 'LIVE';
-      });
-
+      es.addEventListener('connected', () => dot.classList.remove('offline'));
       es.addEventListener('feed', (e) => {
         try {
           const ev = JSON.parse(e.data);
@@ -1709,13 +1744,8 @@
           }
         } catch (_) {}
       });
-
       es.addEventListener('presence_refresh', () => loadSnapshot(true));
-
-      es.onerror = () => {
-        ind.classList.add('offline');
-        lbl.textContent = 'RECONNECTING';
-      };
+      es.onerror = () => dot.classList.add('offline');
     }
 
     loadSnapshot(false);
