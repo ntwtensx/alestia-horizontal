@@ -109,6 +109,13 @@ function createWebServer(botClient) {
 
   app.use(express.json({ limit: '256kb' }));
   app.set('bot', botClient);
+  if (botClient) {
+    try {
+      require('../bot/modules/liveBoardPanel').attach(botClient);
+    } catch (err) {
+      console.error('⚠️ [LiveBoardPanel] เชื่อมต่อไม่สำเร็จ:', err?.message || err);
+    }
+  }
 
   const registeredSystemLinks = [];
   const registeredWebLinks = [];

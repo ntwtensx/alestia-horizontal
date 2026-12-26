@@ -9,6 +9,7 @@ const MAX_QUEUE_SIZE = 50;
 
 const events = [];
 const sseClients = new Set();
+const deckChangeListeners = new Set();
 
 function createDeckState(defaultVolume) {
   return {
@@ -112,7 +113,17 @@ function getAllDecksState() {
 }
 
 function broadcastDecksState() {
-  broadcast('deck_state', getAllDecksState());
+  const state = getAllDecksState();
+  broadcast('deck_state', state);
+  for (const cb of deckChangeListeners) {
+    try { cb(state); } catch (_) {}
+  }
+}
+
+function onDecksChange(cb) {
+  if (typeof cb !== 'function') return () => {};
+  deckChangeListeners.add(cb);
+  return () => deckChangeListeners.delete(cb);
 }
 
 function enqueueItem(deckName, itemInput) {
@@ -129,6 +140,7 @@ function enqueueItem(deckName, itemInput) {
     title: String(itemInput?.title || 'วิดีโอ YouTube').slice(0, 140),
     channelName: String(itemInput?.channelName || 'YouTube').slice(0, 90),
     requestedBy: String(itemInput?.requestedBy || 'สมาชิกคาเฟ่').slice(0, 60),
+    requestedById: String(itemInput?.requestedById || '').trim().slice(0, 30),
     durationSec: Number(itemInput?.durationSec || 0) > 0 ? Math.round(Number(itemInput.durationSec)) : 0,
     isLive: Boolean(itemInput?.isLive),
     addedAt: now
@@ -502,6 +514,7 @@ module.exports = {
   enqueueItem,
   controlDeck,
   getAllDecksState,
+  onDecksChange,
   getBoardSettings,
   setBoardSettings,
   setSharedYouTube,

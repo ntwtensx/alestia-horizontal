@@ -71,7 +71,7 @@ async function handleDeckCommand(message, deckName, arg) {
   }
 
   const requester = await resolveRequesterName(message);
-  const res = liveBoardHub.enqueueItem(deckName, { ...meta, requestedBy: requester });
+  const res = liveBoardHub.enqueueItem(deckName, { ...meta, requestedBy: requester, requestedById: message.author.id });
   const icon = isMusic ? '🎵' : '📺';
   const statusLine =
     res.status === 'playing'
