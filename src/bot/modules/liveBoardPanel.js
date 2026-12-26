@@ -59,10 +59,20 @@ function formatRequester(item) {
 }
 
 function getThumbUrl(item) {
+  if (item?.thumbnailUrl && /^https?:\/\//i.test(item.thumbnailUrl)) {
+    return item.thumbnailUrl;
+  }
   if (item?.videoId) {
     return `https://i.ytimg.com/vi/${encodeURIComponent(item.videoId)}/hqdefault.jpg`;
   }
   return DEFAULT_THUMBNAIL;
+}
+
+function getVolumeEmoji(vol) {
+  const v = Number(vol || 0);
+  if (v <= 0) return '🔇';
+  if (v <= 50) return '🔉';
+  return '🔊';
 }
 
 function buildQueueLines(queue, isMusic) {
@@ -121,25 +131,30 @@ function buildDeckContainer(deckName, deckState, accentColor) {
   const controlsRow = new ActionRowBuilder().addComponents(
     new ButtonBuilder()
       .setCustomId(`lbpanel:modal:${deckName}`)
+      .setEmoji(isMusic ? '🎵' : '📺')
       .setLabel(isMusic ? 'ส่งลิงก์เพลง' : 'ส่งลิงก์คลิป')
       .setStyle(ButtonStyle.Primary),
     new ButtonBuilder()
       .setCustomId(`lbpanel:toggle:${deckName}`)
+      .setEmoji(isPlaying ? '⏸️' : '▶️')
       .setLabel(isPlaying ? 'พัก' : 'เล่น')
       .setStyle(ButtonStyle.Secondary)
       .setDisabled(!cur && queue.length === 0),
     new ButtonBuilder()
       .setCustomId(`lbpanel:skip:${deckName}`)
+      .setEmoji('⏭️')
       .setLabel(isMusic ? 'ข้ามเพลง' : 'ข้ามคลิป')
       .setStyle(ButtonStyle.Secondary)
       .setDisabled(!cur),
     new ButtonBuilder()
       .setCustomId(`lbpanel:loop:${deckName}`)
+      .setEmoji('🔁')
       .setLabel(loop ? 'วนซ้ำ: เปิด' : 'วนซ้ำ')
       .setStyle(loop ? ButtonStyle.Success : ButtonStyle.Secondary),
     new ButtonBuilder()
       .setCustomId(`lbpanel:volmenu:${deckName}`)
-      .setLabel(volume <= 0 ? 'เสียง: ปิด' : `เสียง ${volume}%`)
+      .setEmoji(getVolumeEmoji(volume))
+      .setLabel(volume <= 0 ? 'ปิดเสียง' : `${volume}%`)
       .setStyle(ButtonStyle.Secondary)
   );
 
@@ -175,7 +190,8 @@ function buildVolumePopupPayload(deckName) {
     presets.map((p) =>
       new ButtonBuilder()
         .setCustomId(`lbpanel:volset:${deckName}:${p}`)
-        .setLabel(p === 0 ? '0% (ปิด)' : `${p}%`)
+        .setEmoji(getVolumeEmoji(p))
+        .setLabel(p === 0 ? 'ปิดเสียง' : `${p}%`)
         .setStyle(vol === p ? ButtonStyle.Success : ButtonStyle.Secondary)
     )
   );
@@ -183,22 +199,25 @@ function buildVolumePopupPayload(deckName) {
   const row2 = new ActionRowBuilder().addComponents(
     new ButtonBuilder()
       .setCustomId(`lbpanel:volstep:${deckName}:-10`)
-      .setLabel('-10%')
+      .setEmoji('➖')
+      .setLabel('10%')
       .setStyle(ButtonStyle.Primary)
       .setDisabled(vol <= 0),
     new ButtonBuilder()
       .setCustomId(`lbpanel:volstep:${deckName}:10`)
-      .setLabel('+10%')
+      .setEmoji('➕')
+      .setLabel('10%')
       .setStyle(ButtonStyle.Primary)
       .setDisabled(vol >= 100),
     new ButtonBuilder()
       .setCustomId(`lbpanel:volmodal:${deckName}`)
+      .setEmoji('⌨️')
       .setLabel('พิมพ์ตัวเลข (0-100)')
       .setStyle(ButtonStyle.Secondary)
   );
 
   return {
-    content: `**ปรับระดับ${label}** · ปัจจุบัน: **${vol}%**\nเลือกค่าระดับเสียงที่ต้องการด้านล่าง (ปรับสดขึ้นหน้าเว็บไลฟ์ทันที)`,
+    content: `${getVolumeEmoji(vol)} **ปรับระดับ${label}** · ปัจจุบัน: **${vol}%**\nเลือกค่าระดับเสียงที่ต้องการด้านล่าง (ปรับสดขึ้นหน้าเว็บไลฟ์ทันที)`,
     components: [row1, row2]
   };
 }
@@ -252,7 +271,6 @@ async function findExistingPanelMessage(client, channel) {
     }
   }
 
-  // สำรอง: สแกนข้อความล่าสุดของบอทในห้อง เพื่อไม่ให้ส่งซ้ำหากข้อมูล DB ยังไม่เคยบันทึก
   const recent = await channel.messages.fetch({ limit: 15 }).catch(() => null);
   if (recent) {
     const existing = recent.find(
@@ -349,7 +367,6 @@ async function handleInteraction(interaction) {
   const isMusic = deckName === 'music';
 
   try {
-    // 1. กดปุ่มส่งลิงก์ -> เปิด Modal แบบฟอร์มกรอกลิงก์ YouTube
     if (interaction.isButton() && action === 'modal') {
       const modal = new ModalBuilder()
         .setCustomId(`lbpanel:submitlink:${deckName}`)
@@ -368,7 +385,6 @@ async function handleInteraction(interaction) {
       return true;
     }
 
-    // 2. กดปุ่มปรับระดับเสียง -> เปิดแผงปรับเสียงส่วนตัว (Ephemeral)
     if (interaction.isButton() && action === 'volmenu') {
       await interaction.reply({
         ...buildVolumePopupPayload(deckName),
@@ -377,7 +393,6 @@ async function handleInteraction(interaction) {
       return true;
     }
 
-    // 3. กดปุ่มพิมพ์ตัวเลขระดับเสียงเอง -> เปิด Modal กรอก 0-100
     if (interaction.isButton() && action === 'volmodal') {
       const curVol = liveBoardHub.getAllDecksState()[deckName]?.volume ?? 50;
       const modal = new ModalBuilder()
@@ -398,7 +413,6 @@ async function handleInteraction(interaction) {
       return true;
     }
 
-    // 4. กดปุ่ม Preset ระดับเสียง หรือ +/-10% ในแผงส่วนตัว
     if (interaction.isButton() && (action === 'volset' || action === 'volstep')) {
       const argNum = Number(parts[3]);
       let targetVol = argNum;
@@ -411,7 +425,6 @@ async function handleInteraction(interaction) {
       return true;
     }
 
-    // 5. ปุ่มควบคุมบนแผงหลัก: พัก/เล่น, ข้าม, วนซ้ำ
     if (interaction.isButton() && ['toggle', 'skip', 'loop'].includes(action)) {
       await interaction.deferUpdate();
       liveBoardHub.controlDeck(deckName, action);
@@ -419,7 +432,6 @@ async function handleInteraction(interaction) {
       return true;
     }
 
-    // 6. ส่งฟอร์มลิงก์ YouTube จาก Modal
     if (interaction.isModalSubmit() && action === 'submitlink') {
       await interaction.deferReply({ flags: MessageFlags.Ephemeral });
       const rawUrl = interaction.fields.getTextInputValue('yt_url').trim();
@@ -449,7 +461,6 @@ async function handleInteraction(interaction) {
       return true;
     }
 
-    // 7. ส่งตัวเลขระดับเสียงจาก Modal
     if (interaction.isModalSubmit() && action === 'submitvol') {
       const raw = interaction.fields.getTextInputValue('vol_value').trim();
       const val = Number(raw);
@@ -484,7 +495,6 @@ function attach(botClient) {
   if (!botClient || attachedClient === botClient) return;
   attachedClient = botClient;
 
-  // อัปเดตพาเนลอัตโนมัติเมื่อมีการเปลี่ยนคิว/เพลง/เสียงจากทุกช่องทาง (/page/liveset, !yt, !music, จบคลิป)
   if (typeof liveBoardHub.onDecksChange === 'function') {
     liveBoardHub.onDecksChange(() => schedulePanelSync(900));
   }

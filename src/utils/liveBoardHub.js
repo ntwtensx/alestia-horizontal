@@ -137,6 +137,7 @@ function enqueueItem(deckName, itemInput) {
     id: `${now}-${crypto.randomBytes(3).toString('hex')}`,
     videoId,
     url: `https://www.youtube.com/watch?v=${videoId}`,
+    thumbnailUrl: String(itemInput?.thumbnailUrl || '').trim() || `https://i.ytimg.com/vi/${encodeURIComponent(videoId)}/hqdefault.jpg`,
     title: String(itemInput?.title || 'วิดีโอ YouTube').slice(0, 140),
     channelName: String(itemInput?.channelName || 'YouTube').slice(0, 90),
     requestedBy: String(itemInput?.requestedBy || 'สมาชิกคาเฟ่').slice(0, 60),

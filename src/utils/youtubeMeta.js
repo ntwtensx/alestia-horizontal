@@ -48,7 +48,8 @@ async function fetchOEmbed(videoId) {
     const data = await res.json().catch(() => ({}));
     return {
       title: String(data?.title || '').trim(),
-      channelName: String(data?.author_name || '').trim()
+      channelName: String(data?.author_name || '').trim(),
+      thumbnailUrl: String(data?.thumbnail_url || '').trim()
     };
   } catch (_) {
     return {};
@@ -100,10 +101,12 @@ async function fetchYouTubeMeta(rawInput) {
   if (!videoId) return null;
 
   const [oembed, watch] = await Promise.all([fetchOEmbed(videoId), fetchWatchDetails(videoId)]);
+  const fallbackThumb = `https://i.ytimg.com/vi/${encodeURIComponent(videoId)}/hqdefault.jpg`;
 
   return {
     videoId,
     url: `https://www.youtube.com/watch?v=${videoId}`,
+    thumbnailUrl: oembed.thumbnailUrl || fallbackThumb,
     title: (oembed.title || 'วิดีโอ YouTube').slice(0, 140),
     channelName: (oembed.channelName || watch.channelName || 'YouTube').slice(0, 90),
     durationSec: watch.durationSec || 0,
