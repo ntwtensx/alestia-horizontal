@@ -3,9 +3,11 @@ const priceCatalog = require('../../utils/menuPriceCatalog');
 const memory = require('../../utils/sharedMemory');
 const voiceTracker = require('../modules/voiceTracker');
 const aiBarista = require('../modules/aiBarista');
+const { invalidateMemoryCache } = require('../modules/alestiaContext');
 const liveBoardHub = require('../../utils/liveBoardHub');
 const { fetchYouTubeMeta } = require('../../utils/youtubeMeta');
 const UserDB = require('../../models/User');
+const AlestiaMemory = require('../../models/AlestiaMemory');
 const theme = require('../../config/theme');
 
 const CAFE_CHANNEL_ID = theme.discordConfig?.cafeVoiceChannelId || '995629374722297946';
@@ -71,7 +73,11 @@ async function handleDeckCommand(message, deckName, arg) {
   }
 
   const requester = await resolveRequesterName(message);
-  const res = liveBoardHub.enqueueItem(deckName, { ...meta, requestedBy: requester, requestedById: message.author.id });
+  const res = liveBoardHub.enqueueItem(deckName, {
+    ...meta,
+    requestedBy: requester,
+    requestedById: message.author.id
+  });
   const icon = isMusic ? '🎵' : '📺';
   const statusLine =
     res.status === 'playing'
@@ -85,6 +91,138 @@ async function handleDeckCommand(message, deckName, arg) {
     })
     .catch(() => null);
   if (okMsg) setTimeout(() => okMsg.delete().catch(() => null), 7500);
+}
+
+async function handleMemoryCommand(message, rawArgs) {
+  const isStaff = hasCafeStaffPermission(message);
+  const parts = String(rawArgs || '').trim().split(/\s+/).filter(Boolean);
+  const sub = (parts[0] || 'list').toLowerCase();
+
+  if (sub === 'help') {
+    return message.reply({
+      content:
+        '🧠 **คำสั่งความจำและชื่อเรียกเล่นของอเลสเทีย (`!mem`):**\n' +
+        '• `!mem` — ดูชื่อเรียกเล่นและความจำที่อเลสเทียจำไว้เกี่ยวกับคุณ\n' +
+        '• `!mem alias <ชื่อเล่น>` — เพิ่มชื่อเรียกเล่น (คั่นหลายชื่อด้วย `,` เช่น `!mem alias เอ, A`)\n' +
+        '• `!mem unalias <ชื่อเล่น>` — ลบชื่อเรียกเล่นออก\n' +
+        '• `!mem add <ข้อความ>` — เพิ่มเกร็ดความจำให้อเลสเทียจำไว้\n' +
+        '• `!mem del <เลขข้อ>` — ลบความจำตามลำดับ\n' +
+        '• `!mem clear` — ล้างความจำทั้งหมด (แอดมินสามารถแท็ก `@user` ต่อท้ายคำสั่งเพื่อจัดการให้เพื่อนได้)',
+      allowedMentions: { repliedUser: true, parse: [] }
+    });
+  }
+
+  // รองรับแอดมินแท็ก @user เป็นอาร์กิวเมนต์ตัวแรกหลัง sub-command
+  let targetId = message.author.id;
+  let valueTokens = parts.slice(1);
+  if (sub === 'list' && /^<@!?(\d{15,22})>$/.test(parts[0] || '')) {
+    targetId = parts[0].match(/\d+/)[0];
+    valueTokens = [];
+  } else if (valueTokens[0] && /^<@!?(\d{15,22})>$/.test(valueTokens[0])) {
+    const mentionedId = valueTokens[0].match(/\d+/)[0];
+    if (mentionedId === message.author.id || isStaff || sub === 'list') {
+      targetId = mentionedId;
+      valueTokens = valueTokens.slice(1);
+    } else {
+      return message.reply('🔐 เฉพาะผู้ดูแลระบบเท่านั้นที่แก้ไขความจำหรือชื่อเรียกเล่นของคนอื่นได้ค่ะ');
+    }
+  }
+
+  const valueText = valueTokens.join(' ').trim();
+
+  if (sub === 'list' || /^<@!?(\d{15,22})>$/.test(sub)) {
+    const doc = await AlestiaMemory.findOne({ discordId: targetId }).lean().catch(() => null);
+    const aliases = Array.isArray(doc?.aliases) && doc.aliases.length > 0 ? doc.aliases.join(', ') : 'ยังไม่มี';
+    const notes =
+      Array.isArray(doc?.notes) && doc.notes.length > 0
+        ? doc.notes.map((n, i) => `${i + 1}. ${n}`).join('\n')
+        : '- ยังไม่มีความจำที่บันทึกไว้';
+
+    return message.reply({
+      content: `🧠 **ความจำของอเลสเทียเกี่ยวกับ <@${targetId}>**\n**ชื่อเรียกเล่น:** ${aliases}\n**สิ่งที่จำได้:**\n${notes}`,
+      allowedMentions: { repliedUser: true, parse: [] }
+    });
+  }
+
+  if (sub === 'alias') {
+    const list = valueText
+      .split(',')
+      .map((s) => s.trim().replace(/^คุณ\s*/, '').slice(0, 32))
+      .filter(Boolean);
+    if (list.length === 0) return message.reply('⚠️ พิมพ์ชื่อเรียกเล่นที่ต้องการเพิ่ม เช่น `!mem alias เอ`');
+
+    const doc = (await AlestiaMemory.findOne({ discordId: targetId })) || new AlestiaMemory({ discordId: targetId });
+    for (const a of list) {
+      if (!doc.aliases.some((old) => old.toLowerCase() === a.toLowerCase())) {
+        doc.aliases.push(a);
+      }
+    }
+    doc.aliases = doc.aliases.slice(-8);
+    await doc.save();
+    invalidateMemoryCache();
+
+    return message.reply({
+      content: `✅ บันทึกชื่อเรียกเล่นของ <@${targetId}> แล้วค่ะ: **${doc.aliases.join(', ')}**`,
+      allowedMentions: { repliedUser: true, parse: [] }
+    });
+  }
+
+  if (sub === 'unalias') {
+    const clean = valueText.replace(/^คุณ\s*/, '').trim().toLowerCase();
+    if (!clean) return message.reply('⚠️ พิมพ์ชื่อเรียกเล่นที่ต้องการลบ เช่น `!mem unalias เอ`');
+
+    const doc = await AlestiaMemory.findOne({ discordId: targetId });
+    if (!doc) return message.reply('ยังไม่มีชื่อเรียกเล่นบันทึกไว้ค่ะ');
+    doc.aliases = doc.aliases.filter((a) => a.toLowerCase() !== clean);
+    await doc.save();
+    invalidateMemoryCache();
+    return message.reply({
+      content: `🗑️ ลบชื่อเรียกเล่นเรียบร้อยแล้วค่ะ (คงเหลือ: ${doc.aliases.join(', ') || 'ไม่มี'})`,
+      allowedMentions: { repliedUser: true, parse: [] }
+    });
+  }
+
+  if (sub === 'add') {
+    if (valueText.length < 2) return message.reply('⚠️ พิมพ์ข้อความที่อยากให้อเลสเทียจำ เช่น `!mem add ชอบกินชาเขียวไม่หวาน`');
+    const doc = (await AlestiaMemory.findOne({ discordId: targetId })) || new AlestiaMemory({ discordId: targetId });
+    const cleanNote = valueText.slice(0, 120);
+    if (!doc.notes.some((n) => n.toLowerCase() === cleanNote.toLowerCase())) {
+      doc.notes.push(cleanNote);
+    }
+    doc.notes = doc.notes.slice(-10);
+    await doc.save();
+    invalidateMemoryCache();
+    return message.reply({
+      content: `✅ อเลสเทียจำไว้ให้ <@${targetId}> แล้วค่ะ: "${cleanNote}"`,
+      allowedMentions: { repliedUser: true, parse: [] }
+    });
+  }
+
+  if (sub === 'del' || sub === 'remove') {
+    const idx = Number(valueText) - 1;
+    const doc = await AlestiaMemory.findOne({ discordId: targetId });
+    if (!doc || !Number.isInteger(idx) || idx < 0 || idx >= doc.notes.length) {
+      return message.reply('⚠️ ระบุเลขข้อที่ถูกต้องจากคำสั่ง `!mem` ค่ะ');
+    }
+    const [removed] = doc.notes.splice(idx, 1);
+    await doc.save();
+    invalidateMemoryCache();
+    return message.reply({
+      content: `🗑️ ลบความจำข้อที่ ${idx + 1} ("${removed}") เรียบร้อยแล้วค่ะ`,
+      allowedMentions: { repliedUser: true, parse: [] }
+    });
+  }
+
+  if (sub === 'clear') {
+    await AlestiaMemory.findOneAndUpdate({ discordId: targetId }, { $set: { notes: [] } });
+    invalidateMemoryCache();
+    return message.reply({
+      content: `🧹 ล้างโน้ตความจำทั้งหมดของ <@${targetId}> เรียบร้อยแล้วค่ะ (ยังคงชื่อเรียกเล่นไว้)`,
+      allowedMentions: { repliedUser: true, parse: [] }
+    });
+  }
+
+  return message.reply('❓ ไม่พบคำสั่งย่อยนี้ พิมพ์ `!mem help` เพื่อดูวิธีใช้งานค่ะ');
 }
 
 module.exports = {
@@ -152,13 +290,19 @@ module.exports = {
       return;
     }
 
-    // 4. ส่งข้อความแชทสดจากห้องคาเฟ่ (995629374722297946) ขึ้น Live Board
+    // 4. คำสั่งจัดการความจำและชื่อเรียกเล่นของอเลสเทีย (!mem)
+    if (/^!mem(?:ory)?(?:\s+|$)/i.test(content)) {
+      const args = content.replace(/^!mem(?:ory)?/i, '').trim();
+      return handleMemoryCommand(message, args);
+    }
+
+    // 5. ส่งข้อความแชทสดจากห้องคาเฟ่ (995629374722297946) ขึ้น Live Board
     if (message.channel.id === CAFE_CHANNEL_ID) {
       const liveDisplayName = await resolveRequesterName(message);
       liveBoardHub.pushChatMessage(message, liveDisplayName);
     }
 
-    // 5. ระบบ AI บาริสต้าอเลสเทีย (ทำงานเฉพาะข้อความที่ขึ้นต้นด้วย "อเลสเทีย")
+    // 6. ระบบ AI บาริสต้าอเลสเทีย (ทำงานเฉพาะข้อความที่ขึ้นต้นด้วย "อเลสเทีย")
     if (content) {
       const aiMatch = content.match(ALESTIA_TRIGGER_REGEX);
       if (aiMatch) {

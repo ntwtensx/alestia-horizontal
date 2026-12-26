@@ -1,5 +1,7 @@
 const { ChannelType, PermissionFlagsBits, ActivityType } = require('discord.js');
+const mongoose = require('mongoose');
 const UserDB = require('../../models/User');
+const AlestiaMemory = require('../../models/AlestiaMemory');
 const CafeSession = require('../../models/CafeSession');
 const liveBoardHub = require('../../utils/liveBoardHub');
 const theme = require('../../config/theme');
@@ -8,11 +10,54 @@ const CAFE_CHANNEL_ID = theme.discordConfig?.cafeVoiceChannelId || '995629374722
 const SAFE_USER_FIELDS =
   'discordId name username nickname inviter birthdayDay birthdayMonth birthdayText favoriteMenu likedMenu1 likedMenu2 likedMenus walletBalance isRegistered registeredAt';
 
-const USER_CACHE_TTL_MS = 60 * 1000;
-let userDirectoryCache = { list: [], byId: new Map(), updatedAt: 0 };
+const DIR_CACHE_TTL_MS = 30 * 1000;
+let directoryCache = {
+  users: [],
+  userById: new Map(),
+  memById: new Map(),
+  updatedAt: 0
+};
+
+function invalidateMemoryCache() {
+  directoryCache.updatedAt = 0;
+}
 
 function cleanNick(raw) {
   return String(raw || '').trim().replace(/^คุณ\s*/, '');
+}
+
+function escapeRegExp(str) {
+  return String(str || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function promptMatchesName(lowerPrompt, rawCandidate) {
+  const term = String(rawCandidate || '').trim().toLowerCase();
+  if (!term) return false;
+
+  const escaped = escapeRegExp(term);
+  const isAscii = /^[a-z0-9._-]+$/i.test(term);
+
+  // ชื่อสั้น 1-2 ตัวอักษร: ต้องมีคำนำหน้า (คุณ/พี่/น้อง/ฯลฯ) หรือเป็นคำเดี่ยว มีตัวกันคำไทยทั่วไป เช่น "เอาข้าว", "คุณเอง"
+  if (term.length <= 2) {
+    const suffixGuard = isAscii
+      ? '(?![a-z0-9])'
+      : term === 'เอ'
+        ? '(?![าิีึืุู็์ะั]|ง(?:\\s|$|ก็|แหละ|นะ|สิ|หรอ))'
+        : '(?![าิีึืุู็์ะั])';
+
+    const prefixRe = new RegExp(`(?:คุณ|พี่|น้อง|ไอ้|ตา|ยาย|นาย|เจ้า)\\s*${escaped}${suffixGuard}`, 'i');
+    if (prefixRe.test(lowerPrompt)) return true;
+
+    const standaloneRe = new RegExp(`(?:^|\\s)${escaped}(?=$|\\s|[?!.,~])`, 'i');
+    return standaloneRe.test(lowerPrompt);
+  }
+
+  // ชื่อยาว 3 ตัวอักษรขึ้นไป
+  if (isAscii) {
+    const wordRe = new RegExp(`(?<![a-z0-9])${escaped}(?![a-z0-9])`, 'i');
+    return wordRe.test(lowerPrompt);
+  }
+  return lowerPrompt.includes(term);
 }
 
 function getThaiDateParts() {
@@ -45,23 +90,32 @@ function getThaiDateParts() {
   };
 }
 
-async function getUserDirectory() {
+async function getDirectory() {
   const now = Date.now();
-  if (userDirectoryCache.list.length > 0 && now - userDirectoryCache.updatedAt < USER_CACHE_TTL_MS) {
-    return userDirectoryCache;
+  if (directoryCache.updatedAt > 0 && now - directoryCache.updatedAt < DIR_CACHE_TTL_MS) {
+    return directoryCache;
   }
 
-  const docs = await UserDB.find({})
-    .select(SAFE_USER_FIELDS)
-    .lean()
-    .catch(() => []);
+  const dbReady = mongoose.connection.readyState === 1;
+  const [users, memories] = dbReady
+    ? await Promise.all([
+        UserDB.find({}).select(SAFE_USER_FIELDS).lean().catch(() => []),
+        AlestiaMemory.find({}).select('discordId aliases notes').lean().catch(() => [])
+      ])
+    : [[], []];
 
-  const byId = new Map();
-  for (const d of docs) {
-    if (d?.discordId) byId.set(d.discordId, d);
+  const userById = new Map();
+  for (const u of users) {
+    if (u?.discordId) userById.set(u.discordId, u);
   }
-  userDirectoryCache = { list: docs, byId, updatedAt: now };
-  return userDirectoryCache;
+
+  const memById = new Map();
+  for (const m of memories) {
+    if (m?.discordId) memById.set(m.discordId, m);
+  }
+
+  directoryCache = { users, userById, memById, updatedAt: now };
+  return directoryCache;
 }
 
 function formatDisplayName(member, userDoc, fallbackUser = null) {
@@ -92,26 +146,14 @@ function describeActivity(member) {
   const acts = member?.presence?.activities;
   if (!Array.isArray(acts) || acts.length === 0) return '';
   const picked = acts.find(
-    (a) =>
-      a &&
-      a.type !== ActivityType.Custom &&
-      a.name &&
-      !/^custom status$/i.test(a.name)
+    (a) => a && a.type !== ActivityType.Custom && a.name && !/^custom status$/i.test(a.name)
   );
   if (!picked) return '';
 
-  if (picked.type === ActivityType.Listening) {
-    return `ฟัง ${picked.details || picked.name}`;
-  }
-  if (picked.type === ActivityType.Playing) {
-    return `เล่น ${picked.name}`;
-  }
-  if (picked.type === ActivityType.Watching) {
-    return `ดู ${picked.name}`;
-  }
-  if (picked.type === ActivityType.Streaming) {
-    return `สตรีม ${picked.name}`;
-  }
+  if (picked.type === ActivityType.Listening) return `ฟัง ${picked.details || picked.name}`;
+  if (picked.type === ActivityType.Playing) return `เล่น ${picked.name}`;
+  if (picked.type === ActivityType.Watching) return `ดู ${picked.name}`;
+  if (picked.type === ActivityType.Streaming) return `สตรีม ${picked.name}`;
   return '';
 }
 
@@ -120,8 +162,8 @@ function isBirthdayToday(userDoc, thaiNow) {
   return Number(userDoc.birthdayDay) === thaiNow.day && Number(userDoc.birthdayMonth) === thaiNow.month;
 }
 
-function formatMemberSummary(member, userDoc, receiptMap, thaiNow, includeCafeDetails = false) {
-  const uid = member?.id || userDoc?.discordId || '';
+function formatMemberSummary(member, userDoc, memDoc, receiptMap, thaiNow, includeCafeDetails = false) {
+  const uid = member?.id || userDoc?.discordId || memDoc?.discordId || '';
   const name = formatDisplayName(member, userDoc, member?.user);
   const parts = [];
 
@@ -129,21 +171,29 @@ function formatMemberSummary(member, userDoc, receiptMap, thaiNow, includeCafeDe
     const ch = member.voice.channel;
     const isCafe = ch.id === CAFE_CHANNEL_ID;
     const vFlags = describeVoiceFlags(member.voice);
-    const vTxt = `อยู่ในห้องเสียง ${isCafe ? 'คาเฟ่' : `"${ch.name}"`}${vFlags.length ? ` (${vFlags.join(', ')})` : ''}`;
-    parts.push(vTxt);
+    parts.push(
+      `อยู่ในห้องเสียง ${isCafe ? 'คาเฟ่' : `"${ch.name}"`}${vFlags.length ? ` (${vFlags.join(', ')})` : ''}`
+    );
   } else if (member) {
     const statusMap = { online: 'ออนไลน์', idle: 'ไม่อยู่ (Idle)', dnd: 'ห้ามรบกวน (DND)', offline: 'ออฟไลน์' };
-    const st = statusMap[member.presence?.status] || 'ไม่ได้อยู่ในห้องเสียง';
-    parts.push(st);
+    parts.push(statusMap[member.presence?.status] || 'ไม่ได้อยู่ในห้องเสียง');
   }
 
   const act = describeActivity(member);
   if (act) parts.push(act);
 
+  if (Array.isArray(memDoc?.aliases) && memDoc.aliases.length > 0) {
+    parts.push(`ชื่อเรียกเล่น: ${memDoc.aliases.join(', ')}`);
+  }
+
   if (userDoc?.isRegistered) {
     if (userDoc.inviter) parts.push(`คนชวนเข้าเซิร์ฟ: ${userDoc.inviter}`);
     if (userDoc.birthdayText) {
-      parts.push(isBirthdayToday(userDoc, thaiNow) ? `วันนี้เป็นวันเกิด! (${userDoc.birthdayText})` : `วันเกิด: ${userDoc.birthdayText}`);
+      parts.push(
+        isBirthdayToday(userDoc, thaiNow)
+          ? `วันนี้เป็นวันเกิด! (${userDoc.birthdayText})`
+          : `วันเกิด: ${userDoc.birthdayText}`
+      );
     }
   } else {
     parts.push('ยังไม่ได้ลงทะเบียนบัตรสมาชิก');
@@ -157,6 +207,10 @@ function formatMemberSummary(member, userDoc, receiptMap, thaiNow, includeCafeDe
     parts.push(`เมนูโปรด: ${userDoc.favoriteMenu}`);
   }
 
+  if (Array.isArray(memDoc?.notes) && memDoc.notes.length > 0) {
+    parts.push(`สิ่งที่อเลสเทียจำได้: ${memDoc.notes.join(' ; ')}`);
+  }
+
   return `- ${name}: ${parts.join(' | ')}`;
 }
 
@@ -168,16 +222,14 @@ async function resolveReferencedMembers(message, promptText, directory) {
   const botId = message.client?.user?.id;
   const foundIds = new Set();
 
-  // 1. สมาชิกที่ถูก @mention โดยตรงในข้อความ
+  // 1. สมาชิกที่ถูก @mention โดยตรง
   if (message.mentions?.users?.size) {
     for (const u of message.mentions.users.values()) {
-      if (u.id !== speakerId && u.id !== botId && !u.bot) {
-        foundIds.add(u.id);
-      }
+      if (u.id !== speakerId && u.id !== botId && !u.bot) foundIds.add(u.id);
     }
   }
 
-  // 2. เจ้าของข้อความที่ผู้พูดกด Reply ตอบกลับ
+  // 2. เจ้าของข้อความที่กด Reply
   if (message.reference?.messageId) {
     const refMsg = await message.fetchReference().catch(() => null);
     if (refMsg?.author && refMsg.author.id !== speakerId && refMsg.author.id !== botId && !refMsg.author.bot) {
@@ -185,19 +237,25 @@ async function resolveReferencedMembers(message, promptText, directory) {
     }
   }
 
-  // 3. สแกนชื่อเล่น/ชื่อในข้อความเทียบกับฐานข้อมูลสมาชิกและคนในห้องเสียง
+  // 3. สแกนจาก Aliases ใน AlestiaMemory, ชื่อใน UserDB และ displayName ในเซิร์ฟเวอร์
   const lowerPrompt = String(promptText || '').toLowerCase();
   if (lowerPrompt.length >= 2) {
-    for (const doc of directory.list) {
+    for (const [uid, mem] of directory.memById.entries()) {
       if (foundIds.size >= 4) break;
-      if (!doc.discordId || doc.discordId === speakerId || foundIds.has(doc.discordId)) continue;
+      if (uid === speakerId || foundIds.has(uid)) continue;
+      if (Array.isArray(mem.aliases) && mem.aliases.some((a) => promptMatchesName(lowerPrompt, cleanNick(a)))) {
+        foundIds.add(uid);
+      }
+    }
 
-      const candidates = [cleanNick(doc.nickname), doc.name, doc.username]
-        .map((s) => String(s || '').trim().toLowerCase())
-        .filter((s) => s.length >= 2);
-
-      if (candidates.some((c) => lowerPrompt.includes(c))) {
-        foundIds.add(doc.discordId);
+    if (foundIds.size < 4) {
+      for (const doc of directory.users) {
+        if (foundIds.size >= 4) break;
+        if (!doc.discordId || doc.discordId === speakerId || foundIds.has(doc.discordId)) continue;
+        const candidates = [cleanNick(doc.nickname), doc.name, doc.username].filter(Boolean);
+        if (candidates.some((c) => promptMatchesName(lowerPrompt, c))) {
+          foundIds.add(doc.discordId);
+        }
       }
     }
 
@@ -205,9 +263,8 @@ async function resolveReferencedMembers(message, promptText, directory) {
       for (const m of guild.members.cache.values()) {
         if (foundIds.size >= 4) break;
         if (m.user?.bot || m.id === speakerId || foundIds.has(m.id)) continue;
-        const dn = String(m.displayName || '').trim().toLowerCase();
-        const un = String(m.user?.username || '').trim().toLowerCase();
-        if ((dn.length >= 2 && lowerPrompt.includes(dn)) || (un.length >= 2 && lowerPrompt.includes(un))) {
+        const candidates = [cleanNick(m.displayName), m.user?.globalName, m.user?.username].filter(Boolean);
+        if (candidates.some((c) => promptMatchesName(lowerPrompt, c))) {
           foundIds.add(m.id);
         }
       }
@@ -216,11 +273,11 @@ async function resolveReferencedMembers(message, promptText, directory) {
 
   const results = [];
   for (const uid of [...foundIds].slice(0, 4)) {
-    const member =
-      guild.members.cache.get(uid) || (await guild.members.fetch(uid).catch(() => null));
-    const doc = directory.byId.get(uid) || null;
-    if (member || doc) {
-      results.push({ member, doc });
+    const member = guild.members.cache.get(uid) || (await guild.members.fetch(uid).catch(() => null));
+    const doc = directory.userById.get(uid) || null;
+    const mem = directory.memById.get(uid) || null;
+    if (member || doc || mem) {
+      results.push({ member, doc, mem });
     }
   }
   return results;
@@ -245,13 +302,13 @@ function buildVoiceSnapshot(message, directory, receiptMap) {
   const speakerVoice = requesterMember?.voice;
   if (speakerVoice?.channel) {
     const flags = describeVoiceFlags(speakerVoice);
-    const chLabel = speakerVoice.channel.id === CAFE_CHANNEL_ID ? 'ห้องเสียงคาเฟ่' : `ห้องเสียง "${speakerVoice.channel.name}"`;
+    const chLabel =
+      speakerVoice.channel.id === CAFE_CHANNEL_ID ? 'ห้องเสียงคาเฟ่' : `ห้องเสียง "${speakerVoice.channel.name}"`;
     speakerVoiceText = `${chLabel}${flags.length ? ` (${flags.join(', ')})` : ''}`;
   }
 
   for (const ch of voiceChannels.values()) {
     const isCafe = ch.id === CAFE_CHANNEL_ID;
-    // ป้องกันการหลุดรายชื่อจากห้องเสียงลับที่ผู้ถามไม่มีสิทธิ์มองเห็น
     if (!isCafe && requesterMember) {
       const perms = ch.permissionsFor(requesterMember);
       if (!perms || !perms.has(PermissionFlagsBits.ViewChannel)) continue;
@@ -261,8 +318,11 @@ function buildVoiceSnapshot(message, directory, receiptMap) {
     if (humans.length === 0) continue;
 
     const memberTexts = humans.slice(0, 15).map((m) => {
-      const doc = directory.byId.get(m.id);
+      const doc = directory.userById.get(m.id);
+      const mem = directory.memById.get(m.id);
       const name = formatDisplayName(m, doc, m.user);
+      const aliasTxt =
+        Array.isArray(mem?.aliases) && mem.aliases.length > 0 ? `[${mem.aliases.slice(0, 2).join('/')}]` : '';
       const details = [];
       const vFlags = describeVoiceFlags(m.voice);
       if (vFlags.length) details.push(vFlags.join(', '));
@@ -272,14 +332,12 @@ function buildVoiceSnapshot(message, directory, receiptMap) {
         const rec = receiptMap.get(m.id);
         if (rec?.drinkName) details.push(`สั่ง ${rec.drinkName}`);
       }
-      return details.length > 0 ? `${name} (${details.join(' · ')})` : name;
+      const label = aliasTxt ? `${name}${aliasTxt}` : name;
+      return details.length > 0 ? `${label} (${details.join(' · ')})` : label;
     });
 
-    if (isCafe) {
-      cafeLines.push(`ห้องเสียงคาเฟ่ (${humans.length} คน): ${memberTexts.join(', ')}`);
-    } else {
-      otherVoiceLines.push(`ห้อง "${ch.name}" (${humans.length} คน): ${memberTexts.join(', ')}`);
-    }
+    if (isCafe) cafeLines.push(`ห้องเสียงคาเฟ่ (${humans.length} คน): ${memberTexts.join(', ')}`);
+    else otherVoiceLines.push(`ห้อง "${ch.name}" (${humans.length} คน): ${memberTexts.join(', ')}`);
   }
 
   return { cafeLines, otherVoiceLines, speakerVoiceText };
@@ -308,7 +366,7 @@ function buildLiveBoardStateLines() {
 async function buildAlestiaLiveContext(message, promptText, includeCafeContext = false) {
   const thaiNow = getThaiDateParts();
   const [directory, activeSession] = await Promise.all([
-    getUserDirectory(),
+    getDirectory(),
     CafeSession.findOne({ channelId: CAFE_CHANNEL_ID, isActive: { $ne: false } })
       .sort({ createdAt: -1 })
       .select('totalRevenue receipts startTimeText')
@@ -323,12 +381,13 @@ async function buildAlestiaLiveContext(message, promptText, includeCafeContext =
     }
   }
 
-  const speakerDoc = directory.byId.get(message.author.id) || null;
+  const speakerDoc = directory.userById.get(message.author.id) || null;
+  const speakerMem = directory.memById.get(message.author.id) || null;
   const speakerName = formatDisplayName(message.member, speakerDoc, message.author);
   const voiceSnap = buildVoiceSnapshot(message, directory, receiptMap);
   const mentionedMembers = await resolveReferencedMembers(message, promptText, directory);
 
-  const todayBirthdays = directory.list
+  const todayBirthdays = directory.users
     .filter((d) => isBirthdayToday(d, thaiNow))
     .slice(0, 5)
     .map((d) => {
@@ -341,11 +400,13 @@ async function buildAlestiaLiveContext(message, promptText, includeCafeContext =
     `เวลาปัจจุบัน (ไทย): ${thaiNow.weekdayTh}ที่ ${thaiNow.day}/${thaiNow.month}/${thaiNow.year} เวลา ${thaiNow.timeText}`
   );
 
-  // ข้อมูลผู้พูด
   const speakerExtras = [
     `ตำแหน่งเสียงผู้พูดตอนนี้: ${voiceSnap.speakerVoiceText}`,
     speakerDoc?.isRegistered ? 'สถานะสมาชิก: ลงทะเบียนบัตรสมาชิกแล้ว' : 'สถานะสมาชิก: ยังไม่ได้ลงทะเบียนบัตรสมาชิก'
   ];
+  if (Array.isArray(speakerMem?.aliases) && speakerMem.aliases.length > 0) {
+    speakerExtras.push(`ชื่อเรียกเล่นของผู้พูด: ${speakerMem.aliases.join(', ')}`);
+  }
   if (speakerDoc?.inviter) speakerExtras.push(`คนชวนเข้าเซิร์ฟ: ${speakerDoc.inviter}`);
   if (speakerDoc?.birthdayText) {
     speakerExtras.push(
@@ -362,29 +423,24 @@ async function buildAlestiaLiveContext(message, promptText, includeCafeContext =
       `ออเดอร์ในรอบนี้: ${speakerReceipt.drinkName}${speakerReceipt.sweetness ? ' ' + speakerReceipt.sweetness : ''}${speakerReceipt.dessertName ? ' + ' + speakerReceipt.dessertName : ''}`
     );
   }
+  if (Array.isArray(speakerMem?.notes) && speakerMem.notes.length > 0) {
+    speakerExtras.push(`ความจำระยะยาวเกี่ยวกับผู้พูด: ${speakerMem.notes.join(' ; ')}`);
+  }
   sections.push(`ข้อมูลผู้พูด (${speakerName}):\n- ${speakerExtras.join('\n- ')}`);
 
-  // สถานะห้องเสียงทั้งหมดในเซิร์ฟเวอร์ (เฉพาะห้องที่ผู้พูดมองเห็นได้)
   const voiceLines = [];
-  if (voiceSnap.cafeLines.length > 0) {
-    voiceLines.push(...voiceSnap.cafeLines);
-  } else {
-    voiceLines.push('ห้องเสียงคาเฟ่: ตอนนี้ยังไม่มีใครนั่งอยู่ในห้องเสียงคาเฟ่');
-  }
-  if (voiceSnap.otherVoiceLines.length > 0) {
-    voiceLines.push(...voiceSnap.otherVoiceLines.slice(0, 6));
-  }
+  if (voiceSnap.cafeLines.length > 0) voiceLines.push(...voiceSnap.cafeLines);
+  else voiceLines.push('ห้องเสียงคาเฟ่: ตอนนี้ยังไม่มีใครนั่งอยู่ในห้องเสียงคาเฟ่');
+  if (voiceSnap.otherVoiceLines.length > 0) voiceLines.push(...voiceSnap.otherVoiceLines.slice(0, 6));
   sections.push(`สถานการณ์ห้องเสียงในเซิร์ฟเวอร์ตอนนี้:\n- ${voiceLines.join('\n- ')}`);
 
-  // รายละเอียดคนที่ถูกแท็กหรือถูกเอ่ยชื่อถึง
   if (mentionedMembers.length > 0) {
-    const refLines = mentionedMembers.map(({ member, doc }) =>
-      formatMemberSummary(member, doc, receiptMap, thaiNow, includeCafeContext)
+    const refLines = mentionedMembers.map(({ member, doc, mem }) =>
+      formatMemberSummary(member, doc, mem, receiptMap, thaiNow, includeCafeContext)
     );
     sections.push(`ข้อมูลสมาชิกที่ถูกพูดถึงในข้อความนี้:\n${refLines.join('\n')}`);
   }
 
-  // บรรยากาศหน้าร้านสด (คลิป/เพลงบนเว็บไลฟ์ + ยอดรอบนี้ + วันเกิดวันนี้)
   const cafeStateLines = [...buildLiveBoardStateLines()];
   if (activeSession) {
     const orderCount = Array.isArray(activeSession.receipts) ? activeSession.receipts.length : 0;
@@ -406,5 +462,6 @@ async function buildAlestiaLiveContext(message, promptText, includeCafeContext =
 }
 
 module.exports = {
-  buildAlestiaLiveContext
+  buildAlestiaLiveContext,
+  invalidateMemoryCache
 };
