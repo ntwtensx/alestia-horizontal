@@ -93,6 +93,136 @@ async function handleDeckCommand(message, deckName, arg) {
   if (okMsg) setTimeout(() => okMsg.delete().catch(() => null), 7500);
 }
 
+async function handleSetNickCommand(message, rawArgs, activeClient) {
+  if (!hasCafeStaffPermission(message)) {
+    return message.reply({
+      content: '🔐 คำสั่ง `!setnick` สงวนไว้สำหรับผู้ดูแลเซิร์ฟเวอร์ (Manage Server) เท่านั้นค่ะ',
+      allowedMentions: { repliedUser: true, parse: [] }
+    });
+  }
+
+  const text = String(rawArgs || '').trim();
+  if (!text || /^help$/i.test(text)) {
+    return message.reply({
+      content:
+        '📝 **คำสั่งบันทึกชื่อเล่นสมาชิกเก่าขึ้นระบบ (`!setnick`):**\n' +
+        '• เพิ่มทีละคน: `!setnick @user ชื่อเล่น` หรือ `!setnick <DiscordID> ชื่อเล่น`\n' +
+        '• เพิ่มหลายคนพร้อมกัน (ขึ้นบรรทัดใหม่):\n' +
+        '```\n!setnick\n@คน1 มายด์\n@คน2 เมฆ\n```\n' +
+        '• เช็กคนที่ยังไม่มีชื่อเล่นในระบบ: `!setnick missing`',
+      allowedMentions: { repliedUser: true, parse: [] }
+    });
+  }
+
+  // ดูรายชื่อสมาชิกในเซิร์ฟเวอร์ที่ยังไม่มี nickname ใน UserDB
+  if (/^(?:missing|list|check)$/i.test(text)) {
+    if (!message.guild) return message.reply('คำสั่งนี้ใช้ได้เฉพาะในเซิร์ฟเวอร์ค่ะ');
+    await message.guild.members.fetch({ time: 4000 }).catch(() => null);
+
+    const docs = await UserDB.find({ nickname: { $nin: ['', null] } })
+      .select('discordId')
+      .lean()
+      .catch(() => []);
+    const hasNickSet = new Set(docs.map((d) => String(d.discordId)));
+
+    const missing = [...message.guild.members.cache.values()]
+      .filter((m) => !m.user?.bot && !hasNickSet.has(m.id))
+      .sort((a, b) => (a.displayName || '').localeCompare(b.displayName || ''));
+
+    if (missing.length === 0) {
+      return message.reply({
+        content: '✅ สมาชิกทุกคนในเซิร์ฟเวอร์มีชื่อเล่นในระบบครบแล้วค่ะ!',
+        allowedMentions: { repliedUser: true, parse: [] }
+      });
+    }
+
+    const preview = missing
+      .slice(0, 30)
+      .map((m) => `- <@${m.id}> (${m.displayName || m.user.username})`)
+      .join('\n');
+    const extra = missing.length > 30 ? `\n-# ...และอีก ${missing.length - 30} คน` : '';
+
+    return message.reply({
+      content: `📋 **สมาชิกที่ยังไม่มีชื่อเล่นในระบบ (${missing.length} คน):**\n${preview}${extra}`,
+      allowedMentions: { repliedUser: true, parse: [] }
+    });
+  }
+
+  const lines = text
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+
+  const saved = [];
+  const failed = [];
+
+  for (const line of lines.slice(0, 40)) {
+    const match = line.match(/^(?:<@!?(\d{15,22})>|(\d{15,22}))[\s,:-]+(.+)$/);
+    if (!match) {
+      failed.push(`\`${line.slice(0, 45)}\` (รูปแบบไม่ถูกต้อง)`);
+      continue;
+    }
+
+    const discordId = match[1] || match[2];
+    const nickname = match[3].trim().slice(0, 60);
+    if (!nickname) {
+      failed.push(`<@${discordId}> (ไม่ได้ระบุชื่อเล่น)`);
+      continue;
+    }
+
+    try {
+      const member =
+        message.guild?.members?.cache?.get(discordId) ||
+        (await message.guild?.members?.fetch(discordId).catch(() => null));
+      const userObj = member?.user || (await activeClient?.users?.fetch(discordId).catch(() => null));
+
+      const fallbackName = member?.displayName || userObj?.globalName || userObj?.username || '';
+      const fallbackUsername = userObj?.username || '';
+      const fallbackAvatar = userObj?.displayAvatarURL?.({ extension: 'png', size: 256 }) || '';
+
+      const existing = await UserDB.findOne({ discordId });
+      if (existing) {
+        existing.nickname = nickname;
+        if (!existing.name && fallbackName) existing.name = fallbackName;
+        if (!existing.username && fallbackUsername) existing.username = fallbackUsername;
+        if (!existing.avatarUrl && fallbackAvatar) existing.avatarUrl = fallbackAvatar;
+        await existing.save();
+        saved.push(`• <@${discordId}> → **${nickname}** (อัปเดต)`);
+      } else {
+        await UserDB.create({
+          discordId,
+          nickname,
+          name: fallbackName,
+          username: fallbackUsername,
+          avatarUrl: fallbackAvatar,
+          isRegistered: false
+        });
+        saved.push(`• <@${discordId}> → **${nickname}** (เพิ่มใหม่)`);
+      }
+    } catch (err) {
+      failed.push(`<@${discordId}> (${err?.message || 'บันทึกไม่สำเร็จ'})`);
+    }
+  }
+
+  if (saved.length > 0) {
+    invalidateMemoryCache();
+  }
+
+  const parts = [];
+  if (saved.length > 0) {
+    parts.push(`✅ **บันทึกชื่อเล่นขึ้นระบบเรียบร้อย (${saved.length} คน):**\n${saved.slice(0, 25).join('\n')}`);
+    if (saved.length > 25) parts.push(`-# ...และอีก ${saved.length - 25} คน`);
+  }
+  if (failed.length > 0) {
+    parts.push(`⚠️ **ไม่สำเร็จ (${failed.length} รายการ):**\n${failed.slice(0, 10).join('\n')}`);
+  }
+
+  return message.reply({
+    content: parts.join('\n\n') || '⚠️ ไม่พบข้อมูลที่บันทึกได้ค่ะ พิมพ์ `!setnick help` เพื่อดูตัวอย่าง',
+    allowedMentions: { repliedUser: true, parse: [] }
+  });
+}
+
 async function handleMemoryCommand(message, rawArgs) {
   const isStaff = hasCafeStaffPermission(message);
   const parts = String(rawArgs || '').trim().split(/\s+/).filter(Boolean);
@@ -112,7 +242,6 @@ async function handleMemoryCommand(message, rawArgs) {
     });
   }
 
-  // รองรับแอดมินแท็ก @user เป็นอาร์กิวเมนต์ตัวแรกหลัง sub-command
   let targetId = message.author.id;
   let valueTokens = parts.slice(1);
   if (sub === 'list' && /^<@!?(\d{15,22})>$/.test(parts[0] || '')) {
@@ -258,7 +387,13 @@ module.exports = {
       return handleDeckCommand(message, 'music', arg);
     }
 
-    // 3. คำสั่งจัดการเมนูพิเศษ (!cafe add / !cafe remove — เฉพาะผู้ดูแลระบบ)
+    // 3. คำสั่งบันทึกชื่อเล่นสมาชิกเก่าขึ้นระบบ (!setnick / !addnick / !nick — Admin)
+    if (/^!(?:setnick|addnick|nick)(?:\s+|$)/i.test(content)) {
+      const args = content.replace(/^!(?:setnick|addnick|nick)/i, '').trim();
+      return handleSetNickCommand(message, args, activeClient);
+    }
+
+    // 4. คำสั่งจัดการเมนูพิเศษ (!cafe add / !cafe remove — เฉพาะผู้ดูแลระบบ)
     if (/^!cafe(?:\s+|$)/i.test(content)) {
       if (!hasCafeStaffPermission(message)) {
         return message.reply('🔐 คำสั่ง `!cafe` สงวนไว้สำหรับผู้ดูแลเซิร์ฟเวอร์ (Manage Server) เท่านั้นค่ะ');
@@ -290,19 +425,19 @@ module.exports = {
       return;
     }
 
-    // 4. คำสั่งจัดการความจำและชื่อเรียกเล่นของอเลสเทีย (!mem)
+    // 5. คำสั่งจัดการความจำและชื่อเรียกเล่นของอเลสเทีย (!mem)
     if (/^!mem(?:ory)?(?:\s+|$)/i.test(content)) {
       const args = content.replace(/^!mem(?:ory)?/i, '').trim();
       return handleMemoryCommand(message, args);
     }
 
-    // 5. ส่งข้อความแชทสดจากห้องคาเฟ่ (995629374722297946) ขึ้น Live Board
+    // 6. ส่งข้อความแชทสดจากห้องคาเฟ่ (995629374722297946) ขึ้น Live Board
     if (message.channel.id === CAFE_CHANNEL_ID) {
       const liveDisplayName = await resolveRequesterName(message);
       liveBoardHub.pushChatMessage(message, liveDisplayName);
     }
 
-    // 6. ระบบ AI บาริสต้าอเลสเทีย (ทำงานเฉพาะข้อความที่ขึ้นต้นด้วย "อเลสเทีย")
+    // 7. ระบบ AI บาริสต้าอเลสเทีย (ทำงานเฉพาะข้อความที่ขึ้นต้นด้วย "อเลสเทีย")
     if (content) {
       const aiMatch = content.match(ALESTIA_TRIGGER_REGEX);
       if (aiMatch) {
