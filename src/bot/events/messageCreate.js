@@ -11,7 +11,37 @@ const AlestiaMemory = require('../../models/AlestiaMemory');
 const theme = require('../../config/theme');
 
 const CAFE_CHANNEL_ID = theme.discordConfig?.cafeVoiceChannelId || '995629374722297946';
-const ALESTIA_TRIGGER_REGEX = /^อเลสเทีย(?:[\s,!?:;~…]*([\s\S]*))?$/i;
+function extractAlestiaPrompt(content, botId) {
+  const raw = String(content || '').trim();
+  if (!raw || raw.startsWith('!')) return null;
+
+  const hasBotMention = Boolean(botId && new RegExp(`<@!?${botId}>`).test(raw));
+  const startsWithName = /^(?:อเลสเทีย|alestia)/i.test(raw);
+  if (!startsWithName && !hasBotMention) return null;
+
+  // แปลง @แท็กบอท และ Alestia เป็น "อเลสเทีย" เพื่อให้ AI เห็นประธานของประโยคครบถ้วน
+  let normalized = raw;
+  if (hasBotMention) {
+    normalized = normalized.replace(new RegExp(`<@!?${botId}>`, 'g'), 'อเลสเทีย');
+  }
+  normalized = normalized
+    .replace(/^alestia/i, 'อเลสเทีย')
+    .replace(/\balestia\b/gi, 'อเลสเทีย')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  // เช็กว่าพิมพ์เรียกชื่อเฉยๆ หรือมีข้อความต่อท้าย
+  const remainder = normalized
+    .replace(/อเลสเทีย/gi, '')
+    .replace(/[\s,!?:;~….]+/g, '')
+    .trim();
+
+  // เรียกชื่อเฉยๆ -> ส่งค่าว่างให้ aiBarista ใช้โหมดทักกลับกวนๆ (หรือดูรูปแนบ)
+  if (!remainder) return '';
+
+  // ส่งข้อความเต็มทั้งประโยคโดยไม่ตัดคำว่า "อเลสเทีย" ออก
+  return normalized;
+}
 
 function hasCafeStaffPermission(message) {
   const perms = message?.member?.permissions;
@@ -437,11 +467,10 @@ module.exports = {
       liveBoardHub.pushChatMessage(message, liveDisplayName);
     }
 
-    // 7. ระบบ AI บาริสต้าอเลสเทีย (ทำงานเฉพาะข้อความที่ขึ้นต้นด้วย "อเลสเทีย")
+    // 7. ระบบ AI บาริสต้าอเลสเทีย (รองรับขึ้นต้น "อเลสเทีย" / "Alestia" หรือ @แท็กบอท พร้อมส่งประโยคเต็ม)
     if (content) {
-      const aiMatch = content.match(ALESTIA_TRIGGER_REGEX);
-      if (aiMatch) {
-        const prompt = (aiMatch[1] || '').trim();
+      const prompt = extractAlestiaPrompt(content, activeClient?.user?.id);
+      if (prompt !== null) {
         await aiBarista.handleAlestiaChat(message, prompt);
       }
     }
