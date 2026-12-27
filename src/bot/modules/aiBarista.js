@@ -34,6 +34,56 @@ const SAFETY_SETTINGS = [
 if (!memory.aiChatHistory) memory.aiChatHistory = new Map();
 if (!memory.aiCooldowns) memory.aiCooldowns = new Map();
 if (!memory.aiInFlight) memory.aiInFlight = new Set();
+if (!memory.aiAutoChatUsers) memory.aiAutoChatUsers = new Set();
+
+let autoChatHydrated = false;
+let autoChatHydratePromise = null;
+
+async function ensureAutoChatHydrated() {
+  if (autoChatHydrated || mongoose.connection.readyState !== 1) return;
+  if (!autoChatHydratePromise) {
+    autoChatHydratePromise = AlestiaMemory.find({ autoChatEnabled: true })
+      .select('discordId')
+      .lean()
+      .then((docs) => {
+        for (const d of docs) {
+          if (d?.discordId) memory.aiAutoChatUsers.add(String(d.discordId));
+        }
+        autoChatHydrated = true;
+      })
+      .catch(() => null)
+      .finally(() => {
+        autoChatHydratePromise = null;
+      });
+  }
+  await autoChatHydratePromise;
+}
+
+async function isAutoChatEnabled(userId) {
+  if (!userId) return false;
+  await ensureAutoChatHydrated();
+  return memory.aiAutoChatUsers.has(String(userId));
+}
+
+async function setAutoChatMode(userId, enabled) {
+  const uid = String(userId || '').trim();
+  if (!uid) return false;
+  const flag = Boolean(enabled);
+
+  if (flag) memory.aiAutoChatUsers.add(uid);
+  else memory.aiAutoChatUsers.delete(uid);
+
+  if (mongoose.connection.readyState === 1) {
+    await AlestiaMemory.findOneAndUpdate(
+      { discordId: uid },
+      { $set: { autoChatEnabled: flag } },
+      { upsert: true, new: true }
+    ).catch((err) => {
+      console.warn('⚠️ [AlestiaAutoChat Save Error]:', err?.message || err);
+    });
+  }
+  return flag;
+}
 
 let cachedMenuSummary = { text: '', updatedAt: 0 };
 
@@ -495,7 +545,8 @@ async function generateOrderClosingRemark(orderInfo = {}) {
   return clean;
 }
 
-async function handleAlestiaChat(message, rawPrompt) {
+async function handleAlestiaChat(message, rawPrompt, options = {}) {
+  const isAutoChat = Boolean(options?.isAutoChat);
   const userId = message.author.id;
   const apiKey = String(process.env.GEMINI_API_KEY || '').trim();
 
@@ -524,12 +575,30 @@ async function handleAlestiaChat(message, rawPrompt) {
     }, 7000);
     if (typeof typingTimer.unref === 'function') typingTimer.unref();
 
-    const hasAttachedImage = Boolean(message?.attachments?.size);
-    const promptText =
-      String(rawPrompt || '').trim() ||
-      (hasAttachedImage
-        ? 'ผู้ใช้ส่งรูปภาพมาให้ดูโดยไม่ได้พิมพ์คำถาม ช่วยดูรูปแล้วคอมเมนต์หรือแซวสั้นๆ ตามสไตล์อเลสเทีย'
-        : 'เรียกชื่อเฉยๆ ทักกลับสั้นๆ กวนๆ ปากดีนิดนึงว่าเรียกอเลสเทียทำไม มีอะไรก็ว่ามา');
+    const attachments = message?.attachments ? [...message.attachments.values()] : [];
+    const isImageAtt = (att) =>
+      /^image\/(png|jpeg|jpg|webp|gif)$/i.test(String(att?.contentType || '').split(';')[0].trim());
+    const hasAttachedImage = attachments.some(isImageAtt);
+    const nonImageFiles = attachments
+      .filter((att) => !isImageAtt(att))
+      .map((att) => att?.name || 'ไฟล์แนบ')
+      .slice(0, 3);
+    const stickerNames = message?.stickers?.size
+      ? [...message.stickers.values()].map((s) => s?.name).filter(Boolean).slice(0, 3)
+      : [];
+
+    let promptText = String(rawPrompt || '').trim();
+    if (!promptText) {
+      if (hasAttachedImage) {
+        promptText = 'ผู้ใช้ส่งรูปภาพมาให้ดูโดยไม่ได้พิมพ์คำถาม ช่วยดูรูปแล้วคอมเมนต์หรือแซวสั้นๆ ตามสไตล์อเลสเทีย';
+      } else if (stickerNames.length > 0) {
+        promptText = `ผู้ใช้ส่งสติกเกอร์ "${stickerNames.join(', ')}" ลงมาในแชท ช่วยทักหรือแซวสั้นๆ ตามสไตล์อเลสเทีย`;
+      } else if (nonImageFiles.length > 0) {
+        promptText = `ผู้ใช้ส่งไฟล์ "${nonImageFiles.join(', ')}" ลงมาในแชท ช่วยทักหรือแซวสั้นๆ ตามสไตล์อเลสเทีย`;
+      } else {
+        promptText = 'เรียกชื่อเฉยๆ ทักกลับสั้นๆ กวนๆ ปากดีนิดนึงว่าเรียกอเลสเทียทำไม มีอะไรก็ว่ามา';
+      }
+    }
 
     const historyTurns = getUserHistory(userId);
     const includeCafeContext = shouldIncludeCafeContext(promptText, historyTurns);
@@ -638,6 +707,7 @@ async function handleAlestiaChat(message, rawPrompt) {
 
     console.error('❌ [AI Barista Error]:', err?.message || err);
 
+    if (isAutoChat) return;
     await message.delete().catch(() => null);
 
     const noticeMsg = await message.channel
@@ -661,5 +731,7 @@ async function handleAlestiaChat(message, rawPrompt) {
 
 module.exports = {
   handleAlestiaChat,
-  generateOrderClosingRemark
+  generateOrderClosingRemark,
+  isAutoChatEnabled,
+  setAutoChatMode
 };

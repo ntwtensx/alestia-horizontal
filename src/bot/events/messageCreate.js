@@ -390,8 +390,9 @@ module.exports = {
   async execute(message, client) {
     if (!message || message.author?.bot) return;
     const content = String(message.content || '').trim();
-    const hasImageAttachment = Boolean(message.attachments?.size);
-    if (!content && !hasImageAttachment) return;
+    const hasAttachment = Boolean(message.attachments?.size);
+    const hasSticker = Boolean(message.stickers?.size);
+    if (!content && !hasAttachment && !hasSticker) return;
     const activeClient = client || message.client;
 
     // 1. รับระดับความหวานจากสมาชิกที่กำลังรอปลดไมค์ในห้องเสียงคาเฟ่
@@ -467,11 +468,14 @@ module.exports = {
       liveBoardHub.pushChatMessage(message, liveDisplayName);
     }
 
-    // 7. ระบบ AI บาริสต้าอเลสเทีย (รองรับขึ้นต้น "อเลสเทีย" / "Alestia" หรือ @แท็กบอท พร้อมส่งประโยคเต็ม)
-    if (content) {
-      const prompt = extractAlestiaPrompt(content, activeClient?.user?.id);
-      if (prompt !== null) {
-        await aiBarista.handleAlestiaChat(message, prompt);
+    // 7. ระบบ AI บาริสต้าอเลสเทีย (เรียกชื่อ/@แท็ก หรือเปิดโหมด /alestia-ai on ไว้)
+    const directPrompt = content ? extractAlestiaPrompt(content, activeClient?.user?.id) : null;
+    if (directPrompt !== null) {
+      await aiBarista.handleAlestiaChat(message, directPrompt, { isAutoChat: false });
+    } else if (!content.startsWith('!')) {
+      const autoEnabled = await aiBarista.isAutoChatEnabled(message.author.id);
+      if (autoEnabled) {
+        await aiBarista.handleAlestiaChat(message, content, { isAutoChat: true });
       }
     }
   }
