@@ -12,6 +12,7 @@ const FALLBACK_MODEL = (process.env.GEMINI_FALLBACK_MODEL || 'gemini-3.5-flash-l
 const COOLDOWN_MS = Number(process.env.GEMINI_COOLDOWN_MS) || 5000;
 const PRIMARY_TIMEOUT_MS = Number(process.env.GEMINI_PRIMARY_TIMEOUT_MS) || 15000;
 const FALLBACK_TIMEOUT_MS = Number(process.env.GEMINI_FALLBACK_TIMEOUT_MS) || 15000;
+const ORDER_AI_TIMEOUT_MS = Number(process.env.GEMINI_ORDER_TIMEOUT_MS) || 8500;
 const ERROR_NOTICE_DELETE_MS = 5000;
 const MAX_HISTORY_TURNS = 8;
 const HISTORY_TTL_MS = 20 * 60 * 1000;
@@ -262,12 +263,20 @@ async function extractImageParts(message) {
   return parts;
 }
 
-async function callGeminiModel({ apiKey, model, systemInstruction, contents, timeoutMs = PRIMARY_TIMEOUT_MS }) {
+async function callGeminiModel({
+  apiKey,
+  model,
+  systemInstruction,
+  contents,
+  timeoutMs = PRIMARY_TIMEOUT_MS,
+  maxOutputTokens = 900,
+  temperature = 0.9
+}) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
-    const generationConfig = { temperature: 0.9, maxOutputTokens: 900 };
+    const generationConfig = { temperature, maxOutputTokens };
     const thinkingConfig = getThinkingConfigForModel(model);
     if (thinkingConfig) generationConfig.thinkingConfig = thinkingConfig;
 
@@ -352,6 +361,137 @@ function saveUserHistory(userId, userText, modelText) {
     const oldestKey = memory.aiChatHistory.keys().next().value;
     if (oldestKey) memory.aiChatHistory.delete(oldestKey);
   }
+}
+
+function buildFallbackOrderRemark({ userName, drinkName, sweetness, dessertName, rerollCount }) {
+  const callName = String(userName || 'คุณลูกค้า').trim();
+  if (rerollCount >= 2) {
+    return `เปลี่ยนเมนูตั้ง ${rerollCount} รอบกว่าจะยอมจบที่ ${drinkName}${sweetness} ได้นะคะ ${callName} ถือว่าอเลสเทียใจดีไม่เตะออกแล้วนะ~✦`;
+  }
+  if (dessertName) {
+    return `เสิร์ฟ ${drinkName}${sweetness} คู่กับ ${dessertName} เรียบร้อยค่ะ ${callName} นั่งชิลให้คุ้มมื้อนี้หน่อยนะคะ~✦`;
+  }
+  return `จัด ${drinkName}${sweetness} ให้เรียบร้อยแล้วค่ะ ${callName} ดื่มแล้วอย่าเอาแต่นั่งเงียบในห้องเสียงล่ะ~✦`;
+}
+
+// พูดคุย/แซวทิ้งท้ายสั้นๆ หลังรับออเดอร์และลงความหวานเรียบร้อยแล้ว
+async function generateOrderClosingRemark(orderInfo = {}) {
+  const {
+    userId = '',
+    userName = 'คุณลูกค้า',
+    drinkName = 'เครื่องดื่มซิกเนเจอร์',
+    sweetness = 'หวานปกติ',
+    rawSweetness = '',
+    toppingName = '',
+    dessertName = '',
+    totalPrice = 0,
+    rerollCount = 0,
+    isFavorite = false,
+    timeText = ''
+  } = orderInfo;
+
+  const fallbackText = buildFallbackOrderRemark({
+    userName,
+    drinkName,
+    sweetness,
+    dessertName,
+    rerollCount
+  });
+
+  const apiKey = String(process.env.GEMINI_API_KEY || '').trim();
+  if (!apiKey) return fallbackText;
+
+  let memNotesText = '';
+  if (userId && mongoose.connection.readyState === 1) {
+    const memDoc = await AlestiaMemory.findOne({ discordId: userId })
+      .select('notes')
+      .lean()
+      .catch(() => null);
+    if (Array.isArray(memDoc?.notes) && memDoc.notes.length > 0) {
+      memNotesText = memDoc.notes.slice(-5).join(' ; ');
+    }
+  }
+
+  const systemInstruction = [
+    `คุณคือ "อเลสเทีย" บาริสต้าสาวปากดี ขี้แกล้ง แซวเก่งแต่ใส่ใจลูกค้าประจำคาเฟ่ Horizontal บน Discord`,
+    `สถานการณ์: ลูกค้าเพิ่งเดินเข้าห้องเสียงคาเฟ่ ระบุระดับความหวาน และระบบเพิ่งบันทึกออเดอร์เสิร์ฟเสร็จเรียบร้อยแล้ว คุณกำลังตอบกลับข้อความบอกความหวานของลูกค้าเพื่อคุย/แซวทิ้งท้ายเกี่ยวกับเมนูที่เขาได้รับ`,
+    `กติกาการตอบ:`,
+    `- แทนตัวเองว่า "อเลสเทีย" ภาษาไทยเท่านั้น ห้ามพิมพ์ Alestia`,
+    `- เรียกชื่อลูกค้าตามชื่อเล่นที่ให้ไว้เป๊ะๆ ห้ามแต่งชื่อเอง`,
+    `- เขียนสั้น กระชับ แค่ 1–2 ประโยค (ไม่เกิน 200 ตัวอักษร)`,
+    `- พูดถึงหรือแซวเรื่องเมนูเครื่องดื่ม ระดับความหวานที่พิมพ์มา ท็อปปิ้ง/ขนม ช่วงเวลา หรือการกดรีโรลเปลี่ยนเมนูอย่างเป็นธรรมชาติ`,
+    `- ไม่ต้องสรุปชื่อเมนู ราคา หรือบอกให้ย้ายห้องซ้ำ เพราะการ์ดใบเสร็จด้านบนแสดงครบอยู่แล้ว`,
+    `- หากลูกค้าพิมพ์ระดับความหวานแบบกวนประสาทหรือหยาบคายเล่นๆ ให้สวนกลับแบบแสบๆ คันๆ ตามสไตล์อเลสเทียได้เลย (ห้ามใช้คำข่มขู่รุนแรงหรือเหยียด)`,
+    `- ห้ามใส่แท็ก [[MEM:...]] หรือ [[ALIAS:...]] และห้ามพิมพ์ @everyone หรือ @here`
+  ].join('\n');
+
+  const detailLines = [
+    `ชื่อเล่นลูกค้า: ${userName}`,
+    `เวลาปัจจุบัน (ไทย): ${timeText || '-'}`,
+    `เครื่องดื่มที่ได้: ${drinkName}`,
+    `ความหวานที่บันทึกลงใบเสร็จ: ${sweetness}`,
+    `ข้อความความหวานที่ลูกค้าพิมพ์มาจริง: "${rawSweetness || sweetness}"`,
+    toppingName ? `ท็อปปิ้งที่สุ่มได้: ${toppingName}` : 'ท็อปปิ้ง: ไม่มี',
+    dessertName ? `ขนม/ของทานเล่นที่สุ่มได้: ${dessertName}` : 'ขนม: ไม่มี',
+    `ราคารวม: ${Number(totalPrice || 0)} เหรียญทอง`,
+    rerollCount > 0 ? `จำนวนครั้งที่กดรีโรลเปลี่ยนเมนูก่อนตกลง: ${rerollCount} ครั้ง (รอดไม่โดนเตะ)` : 'กดรับเมนูตั้งแต่ครั้งแรกเลย',
+    isFavorite ? 'หมายเหตุพิเศษ: สุ่มได้ตรงกับเมนูโปรดประจำตัวของลูกค้าพอดี!' : '',
+    memNotesText ? `ความจำระยะยาวเกี่ยวกับลูกค้าคนนี้: ${memNotesText}` : ''
+  ].filter(Boolean);
+
+  const contents = [
+    {
+      role: 'user',
+      parts: [{ text: `ช่วยพูดคุยหรือแซวทิ้งท้ายสั้นๆ ให้ลูกค้าจากออเดอร์นี้:\n${detailLines.join('\n')}` }]
+    }
+  ];
+
+  let replyText = '';
+  try {
+    replyText = await callGeminiModel({
+      apiKey,
+      model: PRIMARY_MODEL,
+      systemInstruction,
+      contents,
+      timeoutMs: ORDER_AI_TIMEOUT_MS,
+      maxOutputTokens: 260,
+      temperature: 0.95
+    });
+  } catch (primaryErr) {
+    if (FALLBACK_MODEL && FALLBACK_MODEL !== PRIMARY_MODEL) {
+      try {
+        replyText = await callGeminiModel({
+          apiKey,
+          model: FALLBACK_MODEL,
+          systemInstruction,
+          contents,
+          timeoutMs: ORDER_AI_TIMEOUT_MS,
+          maxOutputTokens: 260,
+          temperature: 0.95
+        });
+      } catch (_) {}
+    }
+  }
+
+  let clean = String(replyText || '')
+    .replace(/\[\[(?:MEM|ALIAS):[^\]]*\]\]/gi, '')
+    .replace(/\bAlestia\b/gi, 'อเลสเทีย')
+    .replace(/@everyone/gi, 'ทุกคน')
+    .replace(/@here/gi, 'คนที่นี่')
+    .replace(/<@&\d+>/g, '')
+    .replace(/^["'「『]+|["'」』]+$/g, '')
+    .trim();
+
+  if (!clean) clean = fallbackText;
+  if (clean.length > 360) clean = `${clean.slice(0, 357)}...`;
+
+  // บันทึกเข้าประวัติแชทระยะสั้นของสมาชิกคนนี้ เพื่อให้พิมพ์คุยต่อกับอเลสเทียได้ต่อเนื่อง
+  if (userId) {
+    const orderContextTurn = `[ออเดอร์เข้าคาเฟ่] ได้เมนู ${drinkName} (${sweetness}${toppingName ? ` + ${toppingName}` : ''}${dessertName ? `, ขนม: ${dessertName}` : ''}) โดยพิมพ์บอกความหวานว่า "${rawSweetness || sweetness}"`;
+    saveUserHistory(userId, orderContextTurn, clean);
+  }
+
+  return clean;
 }
 
 async function handleAlestiaChat(message, rawPrompt) {
@@ -516,5 +656,6 @@ async function handleAlestiaChat(message, rawPrompt) {
 }
 
 module.exports = {
-  handleAlestiaChat
+  handleAlestiaChat,
+  generateOrderClosingRemark
 };

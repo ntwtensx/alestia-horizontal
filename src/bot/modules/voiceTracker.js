@@ -13,6 +13,7 @@ const memory = require('../../utils/sharedMemory');
 const priceCatalog = require('../../utils/menuPriceCatalog');
 const theme = require('../../config/theme');
 const liveBoardHub = require('../../utils/liveBoardHub');
+const aiBarista = require('./aiBarista');
 
 const CAFE_CHANNEL_ID = theme.discordConfig?.cafeVoiceChannelId || '995629374722297946';
 const FOOTER_ICON_URL = 'https://i.ibb.co/nMzNwcw0/119111-softbunnyinlove.png';
@@ -34,7 +35,6 @@ const DESSERT_CHANCE = 0.50; // โอกาสสุ่มมีขนม/ข�
 const REROLL_ANGRY_CHANCES = [0.50, 0.75, 0.90]; // โอกาสไม่พอใจ: ครั้งที่ 1 (50%), ครั้งที่ 2 (75%), ครั้งที่ 3 (90%)
 const MAX_REROLLS = REROLL_ANGRY_CHANCES.length; // ขอเปลี่ยนเมนูได้สูงสุด 3 ครั้ง
 const REROLL_COLLECTOR_MS = 10 * 60 * 1000; // เปิดรับการกดปุ่มรีโรลนาน 10 นาที
-const CONFIRM_DELETE_MS = 7000; // ลบข้อความยืนยันออเดอร์หลัง 7 วินาที
 const KICK_NOTICE_DELETE_MS = 10000; // ลบข้อความแจ้งเตือนอเลสเทียไม่พอใจหลัง 10 วินาที
 const MIN_VALID_STAY_MS = 60 * 1000; // อยู่ต่ำกว่า 1 นาทีแล้วตัดการเชื่อมต่อถือเป็นข้อมูลขยะ -> ลบประวัติทิ้ง
 const MAX_DISPLAY_RECEIPTS = 18; // จำนวนรายการสูงสุดที่แสดงบนการ์ด V2 เพื่อคุมความยาวไม่เกิน 4,000 ตัวอักษร
@@ -66,6 +66,11 @@ const getDashboardUrl = () => {
 
 const safeThumbUrl = (url) =>
   typeof url === 'string' && /^https?:\/\//i.test(url) ? url : FOOTER_ICON_URL;
+
+const formatPoliteCustomerName = (rawName) => {
+  const clean = String(rawName || 'ลูกค้าคาเฟ่').trim();
+  return /^คุณ/.test(clean) ? clean : `คุณ${clean}`;
+};
 
 const createWebButtonRow = () => {
   const baseUrl = getDashboardUrl();
@@ -245,17 +250,28 @@ function buildSweetnessPromptPayload({
   };
 }
 
-// 0.2 การ์ดยืนยันรับออเดอร์ (ลบอัตโนมัติใน 7 วินาที)
-function buildOrderConfirmPayload({ userId, userName, avatarUrl, drinkWithTopping, dessertName, totalPrice }) {
+// 0.2 การ์ดยืนยันรับออเดอร์ + ข้อความพูดคุยทิ้งท้ายจาก AI อเลสเทีย (ตอบกลับลงข้อความบอกความหวาน ไม่ลบทิ้ง)
+function buildOrderConfirmPayload({
+  userId,
+  userName,
+  avatarUrl,
+  drinkWithTopping,
+  dessertName,
+  totalPrice,
+  aiComment = ''
+}) {
+  const customerLabel = formatPoliteCustomerName(userName);
   const lines = [
     `-# <@${userId}>`,
-    `### ☕ เสิร์ฟออเดอร์คุณ${userName} เรียบร้อยแล้วค่ะ~✦`,
+    `### ☕ เสิร์ฟออเดอร์${customerLabel} เรียบร้อยแล้วค่ะ~✦`,
     `> ~✦ **${drinkWithTopping}**`
   ];
   if (dessertName) {
     lines.push(`> 🥐 พร้อมของทานเล่น **${dessertName}**`);
   }
-  lines.push(`-# ราคารวม ${Number(totalPrice || 0).toLocaleString('en-US')} ${COIN_EMOJI} • สามารถย้ายไปใช้งานห้องเสียงอื่นได้แล้วค่ะ`);
+  lines.push(
+    `-# ราคารวม ${Number(totalPrice || 0).toLocaleString('en-US')} ${COIN_EMOJI} • สามารถย้ายไปใช้งานห้องเสียงอื่นได้แล้วค่ะ`
+  );
 
   const container = new ContainerBuilder()
     .setAccentColor(ACCENT_COLORS.confirm)
@@ -265,6 +281,13 @@ function buildOrderConfirmPayload({ userId, userName, avatarUrl, drinkWithToppin
         .setThumbnailAccessory((thumb) => thumb.setURL(safeThumbUrl(avatarUrl)))
     );
 
+  const cleanComment = String(aiComment || '').trim();
+  if (cleanComment) {
+    container
+      .addSeparatorComponents((sep) => sep.setDivider(true).setSpacing(SeparatorSpacingSize.Small))
+      .addTextDisplayComponents((td) => td.setContent(`💬 ${cleanComment}`));
+  }
+
   return {
     components: [container],
     flags: MessageFlags.IsComponentsV2
@@ -273,6 +296,7 @@ function buildOrderConfirmPayload({ userId, userName, avatarUrl, drinkWithToppin
 
 // 0.3 การ์ดแจ้งเตือนอเลสเทียไม่พอใจจากการขอเปลี่ยนเมนู (ลบอัตโนมัติใน 10 วินาที)
 function buildAngryKickPayload({ userId, userName, avatarUrl, attemptNum, angryLine }) {
+  const customerLabel = formatPoliteCustomerName(userName);
   const container = new ContainerBuilder()
     .setAccentColor(ACCENT_COLORS.angry)
     .addSectionComponents((section) =>
@@ -281,7 +305,7 @@ function buildAngryKickPayload({ userId, userName, avatarUrl, attemptNum, angryL
           td.setContent(
             [
               `-# <@${userId}>`,
-              `<:xmark:1570079859454124082> **รายงาน คุณ${userName}** • ขอเปลี่ยนเมนูครั้งที่ ${attemptNum} — **ไม่สำเร็จ**`,
+              `<:xmark:1570079859454124082> **รายงาน ${customerLabel}** • ขอเปลี่ยนเมนูครั้งที่ ${attemptNum} — **ไม่สำเร็จ**`,
               angryLine
             ].join('\n')
           )
@@ -438,7 +462,6 @@ function buildSessionV2Payload(cafeChannel, session, isClosing = false) {
   const dateDisplay = formatDateKeyToDDMMYYYY(session.dateKey);
   const startTimeDisplay = session.startTimeText || getThaiDateTime().timeText;
 
-  // จัดรูปแบบรายการใบเสร็จจากล่าสุดย้อนขึ้นไป เพื่อคุมเพดานตัวอักษร V2 ให้ปลอดภัยเสมอ
   const recentSlice = receipts.slice(-MAX_DISPLAY_RECEIPTS);
   const baseOffset = Math.max(0, receipts.length - recentSlice.length);
 
@@ -463,7 +486,6 @@ function buildSessionV2Payload(cafeChannel, session, isClosing = false) {
     return lines.join('\n');
   });
 
-  // ตัดรายการเก่าสุดออกหากความยาวรวมเกิน MAX_RECEIPTS_CHARS
   const keptEntries = [];
   let charBudget = MAX_RECEIPTS_CHARS;
   for (let i = formattedEntries.length - 1; i >= 0; i--) {
@@ -647,7 +669,7 @@ async function handleAletheaDispleasedKick(pending, attemptNum, cafeChannel, cli
 }
 
 // ==========================================
-// ✅ 6. ยืนยันระดับความหวาน -> ปลด Mute -> มอบสิทธิ์ย้ายห้อง -> การ์ดยืนยัน V2 -> บันทึก DB & อัปเดตบอร์ด V2
+// ✅ 6. ยืนยันระดับความหวาน -> ปลด Mute -> บันทึก DB & บอร์ด V2 -> อเลสเทียตอบกลับพร้อมคุยทิ้งท้าย
 // ==========================================
 async function confirmMemberSweetness(userId, rawSweetnessText, client, memberMessage = null) {
   const pending = memory.pendingOrders.get(userId);
@@ -656,10 +678,10 @@ async function confirmMemberSweetness(userId, rawSweetnessText, client, memberMe
   cleanupPendingEntry(pending);
   memory.pendingOrders.delete(userId);
 
-  return (trackerQueue = trackerQueue.then(async () => {
+  const savedResult = await (trackerQueue = trackerQueue.then(async () => {
     try {
       const cafeChannel = await getCafeChannel(client);
-      if (!cafeChannel) return false;
+      if (!cafeChannel) return null;
 
       const sweetness = formatProfessionalSweetness(rawSweetnessText);
       const { rolledMenu, userName, actorUser, joinedAt } = pending;
@@ -679,12 +701,9 @@ async function confirmMemberSweetness(userId, rawSweetnessText, client, memberMe
       }
       memory.pendingUnmuteUsers.delete(userId);
 
-      // 2. ลบทั้งการ์ดแจ้งเตือนของบอทและข้อความระบุความหวานของสมาชิก
+      // 2. ลบเฉพาะการ์ดถามความหวานของบอท (เก็บข้อความบอกความหวานของสมาชิกไว้เพื่อตอบกลับ)
       if (pending.promptMsg) {
         await pending.promptMsg.delete().catch(() => null);
-      }
-      if (memberMessage && typeof memberMessage.delete === 'function') {
-        await memberMessage.delete().catch(() => null);
       }
 
       // เช็กเผื่อสมาชิกหลุดออกห้องเสียงไปพอดีในจังหวะพิมพ์ส่ง -> ไม่บันทึกประวัติและไม่มอบสิทธิ์
@@ -695,30 +714,13 @@ async function confirmMemberSweetness(userId, rawSweetnessText, client, memberMe
         if (hMembers.size === 0 && memory.draftSessionEmbeds.has(CAFE_CHANNEL_ID)) {
           await cleanupDraftEmbed(cafeChannel);
         }
-        return false;
+        return null;
       }
 
       // 🎟️ มอบสิทธิ์ผ่านด่านคาเฟ่ -> อนุญาตให้ย้ายไปใช้ห้องเสียงอื่นได้ในรอบการเชื่อมต่อนี้
       memory.cafeVerifiedUsers.add(userId);
 
-      // 3. ส่งการ์ด V2 ยืนยันรับออเดอร์ (ลบอัตโนมัติใน 7 วินาที)
-      const confirmPayload = buildOrderConfirmPayload({
-        userId,
-        userName,
-        avatarUrl: actorUser?.avatar,
-        drinkWithTopping,
-        dessertName: rolledMenu.dessertName,
-        totalPrice: rolledMenu.totalPrice
-      });
-
-      const confirmMsg = await sendWithRetry(cafeChannel, confirmPayload).catch(() => null);
-      if (confirmMsg) {
-        setTimeout(() => {
-          confirmMsg.delete().catch(() => null);
-        }, CONFIRM_DELETE_MS);
-      }
-
-      // 4. หักเหรียญทองจากกระเป๋าจริง (หากลงทะเบียนไว้แล้ว)
+      // 3. หักเหรียญทองจากกระเป๋าจริง (หากลงทะเบียนไว้แล้ว)
       let walletDeducted = 0;
       if (rolledMenu.totalPrice > 0) {
         const userDoc = await UserDB.findOne({ discordId: userId }).lean().catch(() => null);
@@ -729,7 +731,7 @@ async function confirmMemberSweetness(userId, rawSweetnessText, client, memberMe
         }
       }
 
-      // 5. บันทึกลง MongoDB และอัปเดตบอร์ด V2
+      // 4. บันทึกลง MongoDB และอัปเดตบอร์ด V2
       const { now, dateKey } = getThaiDateTime();
       const enteredDate = joinedAt ? new Date(joinedAt) : now;
       const enterTimeText = enteredDate.toLocaleTimeString('th-TH', {
@@ -840,12 +842,104 @@ async function confirmMemberSweetness(userId, rawSweetnessText, client, memberMe
       });
       liveBoardHub.broadcastPresenceUpdate();
 
-      return true;
+      return {
+        cafeChannel,
+        userName,
+        actorUser,
+        rolledMenu,
+        sweetness,
+        drinkWithTopping,
+        rerollCount: Number(pending.rerollCount || 0),
+        userDataDB: pending.userDataDB
+      };
     } catch (err) {
       console.error('❌ [confirmMemberSweetness Error]:', err.message);
-      return false;
+      return null;
     }
   }));
+
+  if (!savedResult) return false;
+
+  // 5. หลังใส่ความหวานและบันทึกออเดอร์เสร็จเรียบร้อย -> ให้ AI อเลสเทียพูดคุยทิ้งท้ายและตอบกลับลงข้อความเดิมของสมาชิก
+  try {
+    const {
+      cafeChannel,
+      userName,
+      actorUser,
+      rolledMenu,
+      sweetness,
+      drinkWithTopping,
+      rerollCount,
+      userDataDB
+    } = savedResult;
+
+    await cafeChannel.sendTyping().catch(() => null);
+
+    const isFavorite = Boolean(
+      userDataDB?.favoriteMenu &&
+      userDataDB.favoriteMenu !== 'ขอคิดดูก่อน' &&
+      String(userDataDB.favoriteMenu).trim() === rolledMenu.drinkName
+    );
+
+    const aiComment =
+      typeof aiBarista.generateOrderClosingRemark === 'function'
+        ? await aiBarista
+            .generateOrderClosingRemark({
+              userId,
+              userName,
+              drinkName: rolledMenu.drinkName,
+              sweetness,
+              rawSweetness: String(rawSweetnessText || '').trim(),
+              toppingName: rolledMenu.toppingName,
+              dessertName: rolledMenu.dessertName,
+              totalPrice: rolledMenu.totalPrice,
+              rerollCount,
+              isFavorite,
+              timeText: getThaiDateTime().timeText
+            })
+            .catch(() => '')
+        : '';
+
+    const confirmPayload = buildOrderConfirmPayload({
+      userId,
+      userName,
+      avatarUrl: actorUser?.avatar,
+      drinkWithTopping,
+      dessertName: rolledMenu.dessertName,
+      totalPrice: rolledMenu.totalPrice,
+      aiComment
+    });
+
+    let repliedMsg = null;
+    if (memberMessage && typeof memberMessage.reply === 'function') {
+      repliedMsg = await memberMessage
+        .reply({
+          ...confirmPayload,
+          allowedMentions: { repliedUser: true, parse: [] }
+        })
+        .catch(() => null);
+    }
+
+    if (!repliedMsg) {
+      await sendWithRetry(cafeChannel, {
+        ...confirmPayload,
+        allowedMentions: { parse: [] }
+      }).catch(() => null);
+    }
+
+    if (aiComment && CAFE_CHANNEL_ID === liveBoardHub.CAFE_CHANNEL_ID) {
+      liveBoardHub.pushAiReply({
+        channelId: CAFE_CHANNEL_ID,
+        replyToName: userName,
+        content: aiComment,
+        botUser: client?.user
+      });
+    }
+  } catch (replyErr) {
+    console.error('❌ [confirmMemberSweetness Reply Error]:', replyErr.message);
+  }
+
+  return true;
 }
 
 // ==========================================
