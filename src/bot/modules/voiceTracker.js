@@ -900,21 +900,22 @@ async function confirmMemberSweetness(userId, rawSweetnessText, client, memberMe
             .catch(() => '')
         : '';
 
-    const confirmPayload = buildOrderConfirmPayload({
-      userId,
-      userName,
-      avatarUrl: actorUser?.avatar,
-      drinkWithTopping,
-      dessertName: rolledMenu.dessertName,
-      totalPrice: rolledMenu.totalPrice,
-      aiComment
-    });
+    const customerLabel = formatPoliteCustomerName(userName);
+    const mainReply =
+      String(aiComment || '').trim() ||
+      `เสิร์ฟ ${drinkWithTopping}${rolledMenu.dessertName ? ` คู่กับ ${rolledMenu.dessertName}` : ''} ให้เรียบร้อยแล้วค่ะ ${customerLabel}~✦`;
+
+    const summaryParts = [`☕ ${drinkWithTopping}`];
+    if (rolledMenu.dessertName) summaryParts.push(`🥐 ${rolledMenu.dessertName}`);
+    summaryParts.push(`${Number(rolledMenu.totalPrice || 0).toLocaleString('en-US')} ${COIN_EMOJI}`);
+
+    const replyContent = `${mainReply}\n-# ${summaryParts.join(' • ')}`;
 
     let repliedMsg = null;
     if (memberMessage && typeof memberMessage.reply === 'function') {
       repliedMsg = await memberMessage
         .reply({
-          ...confirmPayload,
+          content: replyContent,
           allowedMentions: { repliedUser: true, parse: [] }
         })
         .catch(() => null);
@@ -922,16 +923,16 @@ async function confirmMemberSweetness(userId, rawSweetnessText, client, memberMe
 
     if (!repliedMsg) {
       await sendWithRetry(cafeChannel, {
-        ...confirmPayload,
-        allowedMentions: { parse: [] }
+        content: `<@${userId}> ${replyContent}`,
+        allowedMentions: { users: [userId] }
       }).catch(() => null);
     }
 
-    if (aiComment && CAFE_CHANNEL_ID === liveBoardHub.CAFE_CHANNEL_ID) {
+    if (CAFE_CHANNEL_ID === liveBoardHub.CAFE_CHANNEL_ID) {
       liveBoardHub.pushAiReply({
         channelId: CAFE_CHANNEL_ID,
         replyToName: userName,
-        content: aiComment,
+        content: mainReply,
         botUser: client?.user
       });
     }
