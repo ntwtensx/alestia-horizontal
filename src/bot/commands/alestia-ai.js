@@ -17,6 +17,8 @@ module.exports = {
     ),
 
   async execute(interaction) {
+    await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+
     const mode = interaction.options.getString('mode', true);
     const enabled = mode === 'on';
 
@@ -26,9 +28,6 @@ module.exports = {
       ? 'อเลสเทียจะพูดคุยตอบกลับคุณทุกข้อความที่คุณส่งมานะคะ'
       : 'อเลสเทียจะไม่ตอบกลับหรือพูดคุยทุกข้อความที่คุณส่งแล้วค่ะ';
 
-    await interaction.reply({
-      content: replyText,
-      flags: MessageFlags.Ephemeral
-    });
+    await interaction.editReply({ content: replyText });
   }
 };
