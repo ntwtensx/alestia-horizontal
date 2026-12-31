@@ -3,6 +3,7 @@ const priceCatalog = require('../../utils/menuPriceCatalog');
 const memory = require('../../utils/sharedMemory');
 const voiceTracker = require('../modules/voiceTracker');
 const aiBarista = require('../modules/aiBarista');
+const hny2027Event = require('../modules/hny2027Event');
 const { invalidateMemoryCache } = require('../modules/alestiaContext');
 const liveBoardHub = require('../../utils/liveBoardHub');
 const { fetchYouTubeMeta } = require('../../utils/youtubeMeta');
@@ -468,6 +469,10 @@ module.exports = {
       liveBoardHub.pushChatMessage(message, liveDisplayName);
     }
 
+    // 6.5 คำสั่งกรณีพิเศษ: สวัสดีปีใหม่ 2027 (ส่งคำอวยพรด้านบวกครั้งเดียวทั้งเซิร์ฟเวอร์ ไม่ผ่าน AI กวน)
+    if (content && (await hny2027Event.tryHandleHny2027Greeting(message, content))) {
+      return;
+    }
     // 7. ระบบ AI บาริสต้าอเลสเทีย (เรียกชื่อ/@แท็ก หรือเปิดโหมด /alestia-ai on ไว้)
     const directPrompt = content ? extractAlestiaPrompt(content, activeClient?.user?.id) : null;
     if (directPrompt !== null) {
